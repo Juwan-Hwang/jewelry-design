@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+.jkit/
+designs/*/out/gate_last.json

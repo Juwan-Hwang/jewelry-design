@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Juwan-Hwang/jewelry-design/jkit/schema/design.schema.json",
+  "title": "jkit design.json",
+  "description": "One jewelry piece. Units mm / degrees. jkit frame: finger axis +Y, ring top +Z, origin ring centre. Unknown keys are rejected (typos must not silently fall back to builder defaults). Free text goes in `intent` / `notes`.",
+  "type": "object",
+  "required": ["id", "type", "metal", "size", "stone"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {"type": "string"},
+    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$", "description": "== directory name designs/<id>/; lowercase, digits, hyphens"},
+    "type": {"enum": ["ring.solitaire"], "description": "registered builder (jkit types)"},
+    "intent": {"type": "string"},
+    "metal": {"enum": ["au750_white", "au750_yellow", "au750_rose", "pt950", "ag925"], "description": "key of jkit/tables/metals.json"},
+    "size": {
+      "type": "object", "additionalProperties": false,
+      "description": "Ring size. inner_circumference_mm is canonical (ISO 8653); declared is the claimed size the gate checks against.",
+      "anyOf": [{"required": ["inner_circumference_mm"]}, {"required": ["declared"]}, {"required": ["system", "value"]}],
+      "properties": {
+        "inner_circumference_mm": {"type": "number", "minimum": 35, "maximum": 80},
+        "declared": {"type": "object", "required": ["system", "value"], "additionalProperties": false,
+                     "properties": {"system": {"enum": ["hk", "cn", "us", "uk", "au", "jp", "eu", "iso", "circ", "mm"]},
+                                    "value": {"type": ["number", "string"]}}},
+        "system": {"enum": ["hk", "cn", "us", "uk", "au", "jp", "eu", "iso", "circ", "mm"], "description": "legacy; prefer declared"},
+        "value": {"type": ["number", "string"], "description": "legacy; prefer declared"}
+      }
+    },
+    "band": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "width": {"type": "number", "exclusiveMinimum": 0, "maximum": 12, "default": 2.0},
+        "thickness": {"type": "number", "exclusiveMinimum": 0, "maximum": 5, "default": 1.7},
+        "edge_fillet": {"type": "number", "minimum": 0, "maximum": 3, "default": 0.5}
+      }
+    },
+    "stone": {
+      "type": "object", "additionalProperties": false,
+      "anyOf": [{"required": ["carat"]}, {"required": ["diameter"], "properties": {"diameter": {"type": "number"}}}],
+      "properties": {
+        "cut": {"enum": ["round_brilliant"], "default": "round_brilliant"},
+        "material": {"type": "string", "default": "diamond", "description": "key of jkit/tables/gems_loupewise.json"},
+        "carat": {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 20},
+        "diameter": {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 25}
+      }
+    },
+    "head": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "prongs": {"type": "integer", "minimum": 3, "maximum": 8, "default": 4},
+        "prong_d": {"type": "number", "exclusiveMinimum": 0, "maximum": 3, "default": 1.0},
+        "prong_rotation_deg": {"type": "number", "default": 45},
+        "seat_overlap": {"type": "number", "minimum": 0, "maximum": 1.5, "default": 0.3},
+        "culet_clearance": {"type": "number", "minimum": 0, "maximum": 5, "default": 0.3},
+        "tip_over_crown": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.45},
+        "tip_d": {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 3},
+        "tip_bite": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
+        "pavilion_offset": {"type": ["number", "null"], "minimum": 0, "maximum": 3},
+        "gallery": {"type": "boolean", "default": true},
+        "gallery_wire_d": {"type": "number", "exclusiveMinimum": 0, "maximum": 3, "default": 0.9}
+      }
+    },
+    "notes": {"description": "free-form history for humans/agents; never read by builders or the gate"}
+  }
+}
