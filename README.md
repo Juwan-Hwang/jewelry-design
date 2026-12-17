@@ -1,40 +1,72 @@
-# 自主设计珠宝 Jewelry Design
+# jewelry-design · jkit
 
-自己设计的戒指、项链吊坠、耳环等首饰，最终产出可直接交给任意定制工坊生产的通用文件。
+> **中文摘要**：自主设计首饰（戒指、吊坠、耳环）的仓库，以及为 AI 设计的珠宝 CAD 工具 `jkit`。
+> 一个 `design.json` → 构建出 STEP / STL / GLB / 三视图 PDF → **确定性闸门 `jkit gate`** 在实测几何上验证可制造性
+> （壁厚、镶爪、石位、圈号、单体、封闭网格…）→ 通过才能提交/打 tag/交付工坊。阈值只在 `rules/gate.json`，
+> 每条都有出处 URL，并由 `rules/gate.lock` 锁定 —— **只有仓库主人（黄治文）可以修改阈值**。圈号以内圈周长 mm 存储，
+> 港码与内地码分表（周生生对照表）。最高原则：一切以 AI 用起来方便为准（[PHILOSOPHY.md](PHILOSOPHY.md)）。
 
-> **最高原则：一切以 AI 用起来方便为准，见 [PHILOSOPHY.md](PHILOSOPHY.md)。**
+Audience: an AI agent operating this repo. Humans only consume `out/drawing.pdf`, renders and `preview.glb`.
 
-## 用法（AI）
+## What it is
+- `jkit/` — Python package (CadQuery/OpenCASCADE + trimesh). Parametric builders, exporters, renderer, annotation resolver, and the **gate**.
+- `designs/<id>/design.json` — the single source of truth per piece. Everything in `out/` is derived.
+- `rules/gate.json` + `rules/gate.lock` — owner-locked manufacturing thresholds, each with a source URL.
+
+## Principles (summary of PHILOSOPHY.md)
+1. Everything optimised for an AI user: text in, exactly one JSON object out, headless, deterministic.
+2. **Deterministic gate over AI judgement**: a design is deliverable iff `jkit gate` passes on the *built* geometry. The agent fixes designs, never thresholds.
+3. **Attribution**: every borrowed code/data/rule/threshold/idea is cited (URL + license) in [CREDITS.md](CREDITS.md).
+4. External projects are a parts library: copy MIT/Apache with notice; GPL/LGPL/non-commercial = study and reimplement only.
+
+## Quick start
 ```bash
-source /workspace/tools/env.sh
-python -m jkit build designs/<id>/design.json   # 全量：STEP/STL/GLB/渲染/图纸/报告，输出一个 JSON 报告
-python -m jkit build designs/<id>/design.json --no-render --no-drawing   # 快速迭代（约 7 s + 导入）：STEP/STL/GLB/报告
-python -m jkit resolve designs/<id>/design.json designs/<id>/annotations/<x>.json   # 人工标注 → 部件 / spec 路径 / 局部几何
-python -m jkit types | python -m jkit data
+source /workspace/tools/env.sh            # sandbox; elsewhere: pip install cadquery && pip install -e ".[test]"
+jkit build designs/ring-01-solitaire/design.json --no-render --no-drawing   # ~7 s model + export
+jkit gate  designs/ring-01-solitaire/design.json                            # ~30-90 s, exit 0 = PASS
+ln -sf ../../scripts/pre-commit .git/hooks/pre-commit                       # gate on every commit touching designs/jkit/rules
+python -m pytest -q                                                         # unit + slow geometry tests
 ```
-每条命令 stdout 只输出一个 JSON。`report.json` 含 `timings_s`（各阶段秒数）与 `skipped`（被跳过、可能过期的产物）。
+`python -m jkit ...` is equivalent to `jkit ...`.
 
-### 人工标注回路
-`out/preview.glb`（每个命名部件一个节点：`band`、`prong[0..3]`、`gallery`、`stone[0]`；白金 PBR / 透明主石；mm，glTF Y-up）
-供任意 glTF 查看器打开；人在上面点选/圈选并写备注，存为 annotations JSON；AI 跑 `resolve` 得到对应部件、控制它的 spec 路径、
-当前值与工艺下限、局部壁厚和到主石距离，再改 `design.json` 快速重建。格式与坐标系见 [docs/annotations.md](docs/annotations.md)。
+## Commands (stdout = one JSON object; exit 0 ok, 1 failed verdict, 2 usage, 3 exception with `trace`)
+| command | does | key output fields |
+|---|---|---|
+| `jkit build <design.json> [--no-render] [--no-drawing]` | spec → `out/` (metal.step, assembly.step, `<id>`.stl, stone_i.stl, preview.glb, parts.json, renders/, drawing.pdf, report.json) | `ok` (mesh closed + single body only), `check`, `meta`, `files`, `timings_s`, `skipped` |
+| `jkit gate <design.json> [--build]` | measures built files against `rules/gate.json` | `ok`, `failed[]` (`rule@part.region`), `checks[]`, `measured`, `rules_sha256`, `rules_locked` |
+| `jkit resolve <design.json> <annotations.json>` | human viewer notes → part, spec paths, limits, local geometry | see [docs/annotations.md](docs/annotations.md) |
+| `jkit size <system> <value>` | ring size → inner circumference / diameter + equivalents | `inner_circumference_mm`, `step_mm`, `source`, `equivalents` |
+| `jkit types` / `jkit data` | registered builders / reference tables with sources | |
 
-## 分工
-- **设计**：黄治文（款式、尺寸、材质、主石）
-- **建模 / 出图 / 检查**：Hark，使用自研 AI 原生工具 `jkit`（Python + CadQuery/OpenCASCADE）
-
-## 目录
+Example:
+```bash
+$ jkit size hk 12
+{"ok": true, "system": "hk", "value": "12", "inner_circumference_mm": 50.9, "inner_diameter_mm": 16.202, "step_mm": 1.0,
+ "source": "https://cdn.chowsangsang.com/eshop/hk/web/Ring_Size_Chi.pdf", "equivalents": {"hk": 12.0, "cn": 11.0, "us": 5.5, "uk": "K", "jp": 10.0, "eu": 51.0}}
+$ jkit gate designs/ring-01-solitaire/design.json
+{"design": "ring-01-solitaire", "ok": true, "failed": [], "rules_locked": true, "n_checks": 49,
+ "checks": [{"id": "wall.prong_tip", "status": "pass", "measured": 1.198, "limit": 0.8, "cmp": ">=", "unit": "mm",
+             "part": "prong[0].tip", "source": ["https://i.materialise.com/en/3d-printing-materials/gold/design-guide", "..."]}, ...],
+ "measured": {"weight_g": 3.27, "inner_circumference_mm": 50.9, "walls": {...}, "stones": [...]}}
 ```
-designs/<作品名>/
-  design.json            唯一的设计源（参数化规格）
-  out/metal.step         金属精确实体（Rhino / JewelCAD / MatrixGold）
-  out/assembly.step      金属 + 主石装配
-  out/<作品名>.stl       交付打印蜡版/树脂版（封闭网格，mm）
-  out/drawing.pdf        标注尺寸的三视图 + 标题栏
-  out/preview.glb        网页预览（命名部件节点，≤3 MB）
-  out/parts.json         部件表：id、spec_paths、当前值、锚点、bbox、centroid（jkit 坐标系）
-  out/renders/*.png      渲染预览
-  annotations/*.json     人工标注（见 docs/annotations.md）
-  out/report.json        工艺检查、体积、估重
+
+## Workflow (mandatory order)
 ```
-规则详见 [RULES.md](RULES.md)。
+design.json ─▶ jkit build ─▶ jkit gate ──PASS──▶ (renders/drawing) ─▶ commit ─▶ tag <id>-v<n> ─▶ workshop
+     ▲              │             │FAIL: read failed[] + measured.walls → edit design.json (never rules/)
+     │              ▼             ▼
+     └── jkit resolve ◀── human annotations on out/preview.glb
+```
+Tag / deliver only when the gate passes on the tagged commit (RULES.md §5). Store `gate.json` next to the design.
+
+## Repo layout
+```
+PHILOSOPHY.md  RULES.md  CREDITS.md  pyproject.toml
+rules/gate.json  rules/gate.lock          owner-locked thresholds (+ sha256)
+jkit/  __main__.py build.py gate.py designs.py parts.py sizes.py data.py check.py annotate.py web.py render.py drawing.py
+jkit/tables/  ring_sizes.json metals.json gems_loupewise.json gem_proportions.json   (each carries its source)
+designs/<id>/ design.json  gate.json (latest PASS)  gate-v<n>.json (recorded failures)  annotations/*.json  out/*
+docs/  spec.md gate.md annotations.md
+tests/  scripts/pre-commit  ci/github-actions-ci.yml (install as .github/workflows/ci.yml; needs token with workflow scope)
+```
+Designer: 黄治文 (style, size, metal, stone). Modelling/drawing/gating: Hark via jkit.
