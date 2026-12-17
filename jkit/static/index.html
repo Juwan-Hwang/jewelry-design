@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jkit 工作台</title>
+<style>
+  :root { --bg:#f6f5f2; --panel:#fff; --ink:#1d1d1f; --mute:#6e6e73; --line:#e3e1dc; --ok:#1f8a4c; --bad:#c62828; --warn:#b26a00; --acc:#2f5fd0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; color:var(--ink); background:var(--bg); height:100vh; display:flex; flex-direction:column; }
+  header { display:flex; gap:10px; align-items:center; padding:8px 12px; border-bottom:1px solid var(--line); background:var(--panel); flex-wrap:wrap; }
+  header h1 { font-size:15px; margin:0 8px 0 0; }
+  select, button, textarea { font:inherit; }
+  button { border:1px solid var(--line); background:#fff; border-radius:6px; padding:4px 10px; cursor:pointer; }
+  button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  button:disabled { opacity:.45; cursor:default; }
+  .grp { display:flex; gap:4px; align-items:center; }
+  .badge { padding:2px 8px; border-radius:10px; font-size:12px; color:#fff; background:var(--mute); }
+  .badge.ok { background:var(--ok); } .badge.bad { background:var(--bad); } .badge.warn { background:var(--warn); }
+  main { flex:1; display:flex; min-height:0; }
+  #view { flex:1; position:relative; min-width:0; }
+  #view canvas { display:block; width:100%; height:100%; }
+  #hud { position:absolute; left:10px; bottom:10px; background:rgba(255,255,255,.88); border:1px solid var(--line); border-radius:6px; padding:6px 10px; font-size:12px; color:var(--mute); max-width:70%; }
+  #toast { position:absolute; right:10px; top:10px; background:var(--ink); color:#fff; border-radius:6px; padding:6px 12px; font-size:13px; display:none; }
+  aside { width:420px; max-width:45vw; display:flex; flex-direction:column; border-left:1px solid var(--line); background:var(--panel); min-height:0; }
+  .tabs { display:flex; border-bottom:1px solid var(--line); }
+  .tabs button { flex:1; border:0; border-radius:0; padding:8px; background:none; border-bottom:2px solid transparent; }
+  .tabs button.on { color:var(--ink); background:none; border-bottom-color:var(--ink); font-weight:600; }
+  .pane { flex:1; overflow:auto; padding:10px 12px; display:none; }
+  .pane.on { display:block; }
+  .item { border:1px solid var(--line); border-radius:6px; padding:6px 8px; margin-bottom:8px; }
+  .item .meta { font-size:12px; color:var(--mute); display:flex; justify-content:space-between; gap:6px; }
+  .item textarea { width:100%; min-height:44px; margin-top:4px; border:1px solid var(--line); border-radius:4px; padding:4px; resize:vertical; }
+  table { border-collapse:collapse; width:100%; font-size:12px; }
+  td, th { border-bottom:1px solid var(--line); padding:3px 4px; text-align:left; vertical-align:top; }
+  tr.fail td, tr.not_evaluated td { color:var(--bad); } tr.warn td { color:var(--warn); }
+  .ev { border-bottom:1px solid var(--line); padding:5px 0; font-size:12px; }
+  .ev .t { color:var(--mute); } .ev .tool { font-weight:600; } .ev .bad { color:var(--bad); } .ev .ok { color:var(--ok); }
+  .ev pre { margin:2px 0 0; white-space:pre-wrap; word-break:break-all; color:var(--mute); font-size:11px; }
+  .muted { color:var(--mute); font-size:12px; }
+  .row { display:flex; gap:6px; align-items:center; margin:6px 0; flex-wrap:wrap; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<header>
+  <h1>jkit 工作台</h1>
+  <select id="design" title="设计"></select>
+  <div class="grp" title="前后对比：最近两次构建">
+    <button id="vCur" class="on">当前构建</button><button id="vPrev">上一版</button>
+  </div>
+  <div class="grp" title="批注模式">
+    <button id="mView" class="on">查看</button><button id="mPoint">点选</button><button id="mCircle">圈选</button>
+  </div>
+  <span id="gateBadge" class="badge">闸门：—</span>
+  <span id="buildInfo" class="muted"></span>
+  <span id="conn" class="muted" style="margin-left:auto">● 连接中…</span>
+</header>
+<main>
+  <div id="view"><div id="hud">左键拖动旋转 · 右键平移 · 滚轮缩放。点选：单击模型添加批注点；圈选：按住拖动画出区域半径。</div><div id="toast"></div></div>
+  <aside>
+    <div class="tabs"><button data-p="pAnn" class="on">批注</button><button data-p="pGate">闸门报告</button><button data-p="pAct">实时动态</button></div>
+    <div id="pAnn" class="pane on">
+      <div class="muted" id="annHint">选择「点选」或「圈选」在模型上标注，写下修改意见，然后提交。提交后保存为 designs/&lt;id&gt;/annotations/*.json；若配置了智能体，将自动执行 <code>jkit agent --annotations</code>。</div>
+      <div id="annList"></div>
+      <div class="row"><button id="annSubmit" disabled>提交批注</button><button id="annClear">清空</button><span id="annStatus" class="muted"></span></div>
+    </div>
+    <div id="pGate" class="pane"><div id="gateBody" class="muted">尚无闸门结果。</div></div>
+    <div id="pAct" class="pane"><div class="row muted">工具调用（CLI / MCP / 智能体 / Hark）实时显示。</div><div id="feed"></div></div>
+  </aside>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const $ = (id) => document.getElementById(id);
+const api = async (p, opt) => { const r = await fetch(p, opt); const j = await r.json().catch(() => ({})); if (!r.ok && j.ok !== false) j.ok = false; return j; };
+const toast = (msg, ms = 2500) => { const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', ms); };
+const fmt = (v) => v === null || v === undefined ? '—' : (typeof v === 'number' ? (Math.round(v * 1000) / 1000) : (typeof v === 'object' ? JSON.stringify(v).slice(0, 80) : String(v)));
+const STATUS = { pass: '通过', fail: '未通过', warn: '警告', not_evaluated: '未测量（按失败计）' };
+
+// ---------------------------------------------------------------- 3D viewer
+const view = $('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xf6f5f2);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 2000);
+camera.position.set(30, 25, 40);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+const markers = new THREE.Group(); scene.add(markers);
+let model = null, gltfParser = null, framed = false;
+function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+(function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+
+const loader = new GLTFLoader();
+async function loadModel(url) {
+  return new Promise((res) => loader.load(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), (g) => {
+    if (model) scene.remove(model);
+    model = g.scene; gltfParser = g.parser; scene.add(model);
+    if (!framed) {
+      const box = new THREE.Box3().setFromObject(model), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3()).length();
+      controls.target.copy(c); camera.position.copy(c).add(new THREE.Vector3(0.6, 0.45, 0.8).multiplyScalar(s * 1.2)); framed = true;
+    }
+    res(true);
+  }, undefined, () => { toast('模型加载失败（可能尚未构建）'); res(false); }));
+}
+function partName(obj) {  // original glTF node name (three sanitises "prong[0]" -> "prong0")
+  for (let o = obj; o; o = o.parent) {
+    const a = gltfParser && gltfParser.associations.get(o);
+    if (a && a.nodes !== undefined) { const n = gltfParser.json.nodes[a.nodes].name; if (n && n !== 'jkit_zup_to_gltf_yup') return n; }
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------- state
+let readOnly = false;
+let D = null, info = null, builds = [], viewing = 'cur', mode = 'view', items = [];
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function hit(ev) {
+  if (!model) return null;
+  const r = renderer.domElement.getBoundingClientRect();
+  ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const h = ray.intersectObject(model, true)[0];
+  if (!h) return null;
+  const n = h.face ? h.face.normal.clone().transformDirection(h.object.matrixWorld) : null;
+  return { p: h.point.clone(), n, part: partName(h.object) };
+}
+function marker(p, r) {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(0.18, 16, 12), new THREE.MeshBasicMaterial({ color: 0xd32f2f, depthTest: false })));
+  if (r > 0) g.add(new THREE.Mesh(new THREE.SphereGeometry(r, 32, 16), new THREE.MeshBasicMaterial({ color: 0xd32f2f, transparent: true, opacity: 0.18, depthWrite: false })));
+  g.position.copy(p); g.renderOrder = 10; markers.add(g); return g;
+}
+function setMode(m) {
+  if (m !== 'view' && viewing !== 'cur') { toast('批注只能在「当前构建」上进行'); return; }
+  mode = m; for (const [id, k] of [['mView', 'view'], ['mPoint', 'point'], ['mCircle', 'circle']]) $(id).classList.toggle('on', k === m);
+  controls.enabled = m !== 'circle';
+}
+$('mView').onclick = () => setMode('view'); $('mPoint').onclick = () => setMode('point'); $('mCircle').onclick = () => setMode('circle');
+
+let down = null, live = null;
+renderer.domElement.addEventListener('pointerdown', (ev) => {
+  if (mode === 'view' || ev.button !== 0) return;
+  down = { x: ev.clientX, y: ev.clientY, h: hit(ev) };
+  if (mode === 'circle' && down.h) live = marker(down.h.p, 0.01);
+});
+renderer.domElement.addEventListener('pointermove', (ev) => {
+  if (mode !== 'circle' || !down || !down.h || !live) return;
+  const h = hit(ev); if (!h) return;
+  const r = Math.max(h.p.distanceTo(down.h.p), 0.05);
+  markers.remove(live); live = marker(down.h.p, r); live.userData.r = r;
+});
+renderer.domElement.addEventListener('pointerup', (ev) => {
+  if (!down) return;
+  const d = down; down = null;
+  if (mode === 'point' && d.h && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 5) addItem(d.h, 0, marker(d.h.p, 0));
+  if (mode === 'circle' && d.h && live) { const r = live.userData.r || 0.3; addItem(d.h, r, live); live = null; }
+});
+function addItem(h, r, mk) {
+  const it = { part_id: h.part, point_xyz: h.p.toArray().map(v => +v.toFixed(3)), normal: h.n ? h.n.toArray().map(v => +v.toFixed(3)) : undefined, radius_mm: +r.toFixed(3), note: '', _mk: mk };
+  items.push(it); renderItems();
+  setTimeout(() => { const ta = $('annList').querySelectorAll('textarea'); ta[ta.length - 1]?.focus(); }, 0);
+}
+function renderItems() {
+  const L = $('annList'); L.innerHTML = '';
+  items.forEach((it, i) => {
+    const el = document.createElement('div'); el.className = 'item';
+    el.innerHTML = `<div class="meta"><span>#${i + 1} · ${it.part_id || '未知部件'} · ${it.radius_mm > 0 ? '圈选 r=' + it.radius_mm + ' mm' : '点选'}</span><a href="#" data-i="${i}">删除</a></div>
+      <div class="muted">(${it.point_xyz.join(', ')}) mm · glTF 坐标</div><textarea placeholder="修改意见，例如：这根爪太细了 / 戒臂底部加厚">${it.note}</textarea>`;
+    el.querySelector('textarea').oninput = (e) => { it.note = e.target.value; };
+    el.querySelector('a').onclick = (e) => { e.preventDefault(); markers.remove(it._mk); items.splice(i, 1); renderItems(); };
+    L.appendChild(el);
+  });
+  $('annSubmit').disabled = !items.length || readOnly;
+}
+$('annClear').onclick = () => { items.forEach(it => markers.remove(it._mk)); items = []; renderItems(); };
+$('annSubmit').onclick = async () => {
+  const body = { design_id: D, spec_sha1: info?.build?.spec_sha1, frame: 'gltf',
+    items: items.map(({ _mk, ...x }) => x) };
+  $('annStatus').textContent = '提交中…';
+  const r = await api(`/api/designs/${D}/annotations`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.ok) {
+    $('annStatus').textContent = `已保存 ${r.saved}` + (r.agent_started ? '，智能体已开始处理' : '（未配置智能体，等待处理）');
+    $('annClear').onclick();
+  } else $('annStatus').textContent = '提交失败：' + (r.error || '');
+};
+
+// ---------------------------------------------------------------- design / builds / gate
+async function loadDesigns() {
+  const r = await api('/api/designs'); const sel = $('design'); sel.innerHTML = '';
+  for (const d of r.designs || []) { const o = document.createElement('option'); o.value = d.id; o.textContent = d.id; sel.appendChild(o); }
+  const want = new URLSearchParams(location.search).get('design');
+  if (want) sel.value = want;
+  if (sel.value) await selectDesign(sel.value);
+}
+$('design').onchange = (e) => { framed = false; selectDesign(e.target.value); };
+async function selectDesign(id) {
+  D = id; $('annClear').onclick();
+  await refreshInfo(); await showView(viewing); await refreshGate();
+}
+async function refreshInfo() {
+  info = await api(`/api/designs/${D}`);
+  builds = (await api(`/api/designs/${D}/builds`)).builds || [];
+  const b = info.build;
+  $('buildInfo').textContent = b ? `构建 ${b.fresh ? '最新' : '已过期（设计已修改）'} · ${b.meta?.metal || ''} · 快照 ${builds.length}` : '尚未构建';
+  $('vPrev').disabled = builds.length < 2;
+}
+async function showView(v) {
+  viewing = v; $('vCur').classList.toggle('on', v === 'cur'); $('vPrev').classList.toggle('on', v === 'prev');
+  if (v === 'prev') { setMode('view'); markers.visible = false; const s = builds[builds.length - 2]; if (s) await loadModel(`/api/designs/${D}/glb?snap=${s.name}`); toast('显示上一版构建'); }
+  else { markers.visible = true; await loadModel(`/api/designs/${D}/glb`); }
+}
+$('vCur').onclick = () => showView('cur'); $('vPrev').onclick = () => showView('prev');
+async function refreshGate() {
+  const g = await api(`/api/designs/${D}/gate`); const B = $('gateBadge'), body = $('gateBody');
+  if (!g || g.ok === undefined || g.error === 'never gated') { B.className = 'badge'; B.textContent = '闸门：未运行'; body.innerHTML = '尚无闸门结果。运行 <code>jkit gate</code>。'; return; }
+  B.className = 'badge ' + (g.ok ? 'ok' : 'bad'); B.textContent = '闸门：' + (g.ok ? '通过' : '未通过') + (g._fresh === false ? '（已过期）' : '');
+  const rows = (g.checks || []).slice().sort((a, b) => (a.status === 'pass') - (b.status === 'pass'));
+  body.innerHTML = `<div class="row"><b>${g.ok ? '✅ 通过' : '❌ 未通过'}</b><span class="muted">${g.n_checks || rows.length} 项检查 · ${g.seconds ?? '—'} s · 规则锁 ${g.rules_locked ? '有效' : '无效'} · 来源 ${g._source === 'last' ? '最近一次运行' : '已提交 gate.json'}</span></div>
+    ${(g.failed || []).length ? `<div class="row" style="color:var(--bad)">失败：${g.failed.join('，')}</div>` : ''}
+    <table><tr><th>规则</th><th>部位</th><th>状态</th><th>实测</th><th>限值</th></tr>
+    ${rows.map(c => `<tr class="${c.status}"><td>${c.id}</td><td>${c.part || ''}</td><td>${STATUS[c.status] || c.status}</td><td>${fmt(c.measured)}${c.unit && typeof c.measured === 'number' ? ' ' + c.unit : ''}</td><td>${c.cmp || ''} ${fmt(c.limit)}</td></tr>`).join('')}</table>
+    <p class="muted">阈值来自 rules/gate.json（仅仓库主人可修改，sha256 锁定）。</p>`;
+}
+
+// ---------------------------------------------------------------- live activity (SSE)
+const ACTOR = (a) => a === 'cli' ? 'CLI' : a === 'mcp' ? 'MCP' : a === 'hark' ? 'Hark' : a === 'serve' ? '工作台' : (a || '').replace('agent:', '智能体:');
+function addEvent(ev) {
+  const el = document.createElement('div'); el.className = 'ev';
+  const t = new Date(ev.ts * 1000).toLocaleTimeString('zh-CN', { hour12: false });
+  const g = ev.gate ? ` · 闸门 <span class="${ev.gate.ok ? 'ok' : 'bad'}">${ev.gate.ok ? '通过' : '未通过'}</span>${ev.gate.failed?.length ? '：' + ev.gate.failed.slice(0, 6).join('，') : ''}` : '';
+  el.innerHTML = `<span class="t">${t}</span> <b>${ACTOR(ev.actor)}</b> <span class="tool">${ev.tool}</span> <span class="${ev.ok === false ? 'bad' : 'ok'}">${ev.ok === false ? '失败' : ev.ok ? '成功' : ''}</span> <span class="t">${ev.ms != null ? ev.ms + ' ms' : ''}</span>${g}
+    <pre>${JSON.stringify(ev.args)}${ev.result && ev.result.error ? '\n错误：' + ev.result.error : ''}</pre>`;
+  const f = $('feed'); f.prepend(el); while (f.children.length > 300) f.lastChild.remove();
+}
+function evDesign(ev) { const a = ev.args || {}; return a.id || (a.path && (a.path.match(/designs\/([^/]+)\//) || [])[1]); }
+let reloadT = null;
+function connect() {
+  const es = new EventSource('/api/events?n=60');
+  es.addEventListener('jkit', async (m) => {
+    const ev = JSON.parse(m.data); addEvent(ev);
+    if (!D || evDesign(ev) !== D || Date.now() / 1000 - ev.ts > 5) return;
+    if (ev.tool === 'build' && ev.ok !== null) { clearTimeout(reloadT); reloadT = setTimeout(async () => { await refreshInfo(); if (viewing === 'cur') { await showView('cur'); toast('新构建已载入'); } }, 300); }
+    if (ev.tool === 'gate' || ev.tool === 'commit_design') { await refreshGate(); toast(ev.gate?.ok ? '闸门通过 ✅' : '闸门未通过 ❌'); }
+    if (['write_design', 'patch_design'].includes(ev.tool)) refreshInfo();
+  });
+  es.onopen = () => { $('conn').textContent = '● 已连接'; $('conn').style.color = 'var(--ok)'; };
+  es.onerror = () => { $('conn').textContent = '● 重连中…'; $('conn').style.color = 'var(--bad)'; };
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === b.dataset.p));
+});
+const h = await api('/api/health');
+if (h && !h.client_can_write) { readOnly = true; $('annSubmit').title = '远程只读'; $('annHint').textContent = '此工作台对远程访问为只读（服务器未开启 --allow-write）。'; }
+connect(); loadDesigns();
+</script>
+</body>
+</html>

@@ -243,7 +243,7 @@ def t_read_design(a):
     r = {"ok": True, "id": did, "path": rel(p), "spec": spec, "spec_sha1": sha,
          "schema_errors": validate_spec(spec, did)}
     if rep:
-        r["build"] = {"fresh": rep.get("spec_sha1") == sha, "ok": rep.get("ok"), "meta": rep.get("meta"),
+        r["build"] = {"fresh": rep.get("spec_sha1") == sha, "spec_sha1": rep.get("spec_sha1"), "ok": rep.get("ok"), "meta": rep.get("meta"),
                       "skipped": rep.get("skipped"), "files": rep.get("files")}
     if gl:
         r["last_gate"] = {"ok": gl.get("ok"), "fresh": gl.get("spec_sha1") == sha, "failed": gl.get("failed")}
