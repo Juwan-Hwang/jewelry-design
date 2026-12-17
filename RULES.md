@@ -34,7 +34,7 @@ declared size, minimum metal–metal opening, weight sanity, measured carat vs d
 ## 5. Version control & delivery
 - One directory per piece: `designs/<id>/`. One commit per meaningful change, message states what changed (`ring-01: prong 1.0→1.1 mm`).
 - Install the hook: `ln -sf ../../scripts/pre-commit .git/hooks/pre-commit` (gates every design touched; any change to `jkit/` or `rules/` re-gates all designs).
-- CI (`ci/github-actions-ci.yml` → install as `.github/workflows/ci.yml`) runs tests, the rules lock check and build+gate on every design.
+- CI (`.github/workflows/ci.yml`) runs tests, the rules lock check and build+gate on every design.
 - **Tag `<id>-v<n>` and deliver to a workshop only if `jkit gate` passes on that exact commit.** A failing earlier version
   keeps its tag; record its gate failure (`designs/<id>/gate-v<n>.json` + `notes` in design.json).
 

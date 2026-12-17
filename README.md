@@ -67,6 +67,6 @@ jkit/  __main__.py build.py gate.py designs.py parts.py sizes.py data.py check.p
 jkit/tables/  ring_sizes.json metals.json gems_loupewise.json gem_proportions.json   (each carries its source)
 designs/<id>/ design.json  gate.json (latest PASS)  gate-v<n>.json (recorded failures)  annotations/*.json  out/*
 docs/  spec.md gate.md annotations.md
-tests/  scripts/pre-commit  ci/github-actions-ci.yml (install as .github/workflows/ci.yml; needs token with workflow scope)
+tests/  scripts/pre-commit  .github/workflows/ci.yml
 ```
 Designer: 黄治文 (style, size, metal, stone). Modelling/drawing/gating: Hark via jkit.

@@ -1,4 +1,3 @@
-# INSTALL: copy to .github/workflows/ci.yml (pushing workflow files needs a token with `workflow` scope: `gh auth refresh -s workflow`).
 # jkit CI: install (incl. CadQuery/OCP wheels via pip), unit + slow tests, rules lock, gate on every design.
 # Slow on purpose (OpenCASCADE builds + ray-cast gate); that is fine.
 name: ci
@@ -13,6 +12,7 @@ jobs:
     timeout-minutes: 60
     env:
       MPLBACKEND: Agg
+      JKIT_NO_SERVE: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
