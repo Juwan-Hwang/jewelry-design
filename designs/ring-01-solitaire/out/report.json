@@ -1,0 +1,57 @@
+{
+  "id": "ring-01-solitaire",
+  "type": "ring.solitaire",
+  "spec_sha1": "eacad66b057dc5be66b1db0a4ef3a70e490a5b9e",
+  "ok": true,
+  "check": {
+    "metal": "au750_white",
+    "metal_name": "18K white gold",
+    "watertight": true,
+    "winding_consistent": true,
+    "bodies": 1,
+    "volume_mm3": 203.61,
+    "weight_g_est": 3.05,
+    "bbox_mm": [
+      19.95,
+      5.88,
+      24.2
+    ],
+    "thickness_mm": {
+      "samples": 2000,
+      "min": 0.266,
+      "p01": 0.651,
+      "p05": 0.884,
+      "median": 1.746,
+      "frac_below_floor": 0.0055
+    },
+    "issues": [],
+    "ok": true
+  },
+  "meta": {
+    "inner_diameter": 16.552,
+    "inner_circumference": 52.0,
+    "band_width": 2.0,
+    "band_thickness": 1.7,
+    "stone_diameter": 6.5,
+    "stone_carat": 1.0,
+    "prongs": 4,
+    "prong_d": 1.0,
+    "setting_height_above_finger": 6.004,
+    "z_girdle": 13.175,
+    "seat_overlap": 0.3,
+    "metal": "au750_white"
+  },
+  "files": {
+    "metal_step": "out/metal.step",
+    "assembly_step": "out/assembly.step",
+    "metal_stl": "out/ring-01-solitaire.stl",
+    "stone_0_stl": "out/stone_0.stl",
+    "render_hero": "out/renders/hero.png",
+    "render_front": "out/renders/front.png",
+    "render_top": "out/renders/top.png",
+    "render_side": "out/renders/side.png",
+    "drawing_pdf": "out/drawing.pdf",
+    "drawing_png": "out/renders/drawing.png"
+  },
+  "seconds": 55.5
+}

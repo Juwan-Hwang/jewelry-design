@@ -1,0 +1,71 @@
+"""spec JSON -> out/ {metal.step, assembly.step, <id>.stl, stone.stl, renders/*.png, drawing.pdf, report.json}"""
+import json, os, time, hashlib
+import cadquery as cq
+import trimesh
+import trimesh.repair
+from . import designs, check, render, drawing
+
+METAL_MATERIAL = {"au750_white": "white_gold", "au750_yellow": "yellow_gold", "au750_rose": "rose_gold",
+                  "pt950": "platinum", "ag925": "silver"}
+
+
+def _mesh(shape, path, tol=0.01, ang=0.1):
+    cq.exporters.export(shape, path, exportType="STL", tolerance=tol, angularTolerance=ang)
+    m = trimesh.load(path, force="mesh", process=False)
+    # weld + drop slivers so the delivered STL is watertight, then overwrite it
+    m.merge_vertices(digits_vertex=5)
+    m.update_faces(m.nondegenerate_faces(height=1e-7))
+    m.update_faces(m.unique_faces())
+    m.remove_unreferenced_vertices()
+    trimesh.repair.fill_holes(m)
+    trimesh.repair.fix_normals(m)
+    m.export(path)
+    return m
+
+
+def build(spec_path, out_dir=None, renders=True, draw=True):
+    t0 = time.time()
+    spec = json.load(open(spec_path))
+    base = os.path.dirname(os.path.abspath(spec_path))
+    out = out_dir or os.path.join(base, "out")
+    os.makedirs(os.path.join(out, "renders"), exist_ok=True)
+    res = designs.BUILDERS[spec["type"]](spec)
+    metal, stones, meta = res["metal"], res["stones"], res["meta"]
+
+    files = {}
+    p = os.path.join(out, "metal.step"); cq.exporters.export(metal, p); files["metal_step"] = p
+    asm = cq.Assembly(name=spec["id"])
+    asm.add(metal, name="metal", color=cq.Color(0.85, 0.85, 0.85))
+    for i, s in enumerate(stones):
+        asm.add(s, name=f"stone_{i}", color=cq.Color(0.8, 0.9, 1.0))
+    p = os.path.join(out, "assembly.step"); asm.save(p); files["assembly_step"] = p
+    p = os.path.join(out, f"{spec['id']}.stl"); mm = _mesh(metal, p); files["metal_stl"] = p
+    stone_meshes = []
+    for i, s in enumerate(stones):
+        p = os.path.join(out, f"stone_{i}.stl")
+        # coarse angular tolerance -> visible facets for rendering; not a production file
+        stone_meshes.append(_mesh(s, p, tol=0.05, ang=0.4)); files[f"stone_{i}_stl"] = p
+
+    rep = check.run(mm, meta, spec["metal"])
+    objs = [(mm, METAL_MATERIAL[spec["metal"]])] + [(sm, "diamond") for sm in stone_meshes]
+    if renders:
+        views = {"hero": (-0.55, 0.75, -0.45), "front": (0, 1, 0), "top": (0, 0, -1), "side": (-1, 0, -0.05)}
+        for k, v in views.items():
+            up = (0, 1, 0) if k == "top" else (0, 0, 1)
+            p = os.path.join(out, "renders", f"{k}.png")
+            render.render_png(objs, v, p, up=up, size=900)
+            files[f"render_{k}"] = p
+    if draw:
+        p = os.path.join(out, "drawing.pdf"); pp = os.path.join(out, "renders", "drawing.png")
+        drawing.make(objs, meta, rep, spec, p, pp); files["drawing_pdf"] = p; files["drawing_png"] = pp
+
+    report = {
+        "id": spec["id"], "type": spec["type"],
+        "spec_sha1": hashlib.sha1(open(spec_path, "rb").read()).hexdigest(),
+        "ok": rep["ok"], "check": rep,
+        "meta": {k: (round(v, 3) if isinstance(v, float) else v) for k, v in meta.items() if k != "params_checked"},
+        "files": {k: os.path.relpath(v, base) for k, v in files.items()},
+        "seconds": round(time.time() - t0, 1),
+    }
+    json.dump(report, open(os.path.join(out, "report.json"), "w"), indent=2, ensure_ascii=False)
+    return report

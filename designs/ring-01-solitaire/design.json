@@ -1,0 +1,11 @@
+{
+  "id": "ring-01-solitaire",
+  "type": "ring.solitaire",
+  "intent": "Demo: classic 4-prong round solitaire to validate the jkit pipeline end to end.",
+  "metal": "au750_white",
+  "size": {"system": "hk", "value": 12},
+  "band": {"width": 2.0, "thickness": 1.7, "edge_fillet": 0.5},
+  "stone": {"cut": "round_brilliant", "carat": 1.0},
+  "head": {"prongs": 4, "prong_d": 1.0, "prong_rotation_deg": 45, "seat_overlap": 0.3,
+           "culet_clearance": 0.3, "tip_over_crown": 0.45, "gallery": true, "gallery_wire_d": 0.9}
+}
