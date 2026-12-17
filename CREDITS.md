@@ -28,8 +28,16 @@ Every entry: what we took, where it lives here, source URL, license/terms, how i
 | spec → verify → measure self-check loop for agents | `jkit gate` CLI contract | pzfreo/build123d-mcp, https://github.com/pzfreo/build123d-mcp | Apache-2.0 |
 | Numbers-in-checklist QC (`cad_qc`) — shown insufficient because it trusts inputs | motivation for measuring geometry | kerf `jewelry/cad_qc.py` | MIT |
 
+## Code copied with notice
+| what | where | source | license | use |
+|---|---|---|---|---|
+| three.js r170: `three.module.min.js`, `GLTFLoader.js`, `OrbitControls.js`, `BufferGeometryUtils.js`, `RoomEnvironment.js` | `jkit/static/vendor/three/` (+ `LICENSE`, `NOTICE`) | npm `three@0.170.0`, https://github.com/mrdoob/three.js | MIT, © 2010-2024 three.js authors | copied unmodified, served locally by `jkit serve` (offline) |
+
 ## Dependencies (runtime)
-CadQuery / OCP (Apache-2.0; OCCT LGPL-2.1 with exception, linked not copied), trimesh (MIT), numpy/scipy (BSD), rtree (MIT), matplotlib (PSF-style), networkx (BSD).
+CadQuery / OCP (Apache-2.0; OCCT LGPL-2.1 with exception, linked not copied), trimesh (MIT), numpy/scipy (BSD), rtree (MIT), matplotlib (PSF-style), networkx (BSD), jsonschema (MIT, https://github.com/python-jsonschema/jsonschema).
+Optional: `mcp` Python SDK (MIT, https://github.com/modelcontextprotocol/python-sdk) for `jkit mcp` (built-in JSON-RPC fallback is our own code).
+`jkit serve` uses only the Python standard library (`http.server`, PSF). LLM providers are called with stdlib `urllib` (no SDKs).
+Wire formats followed (facts, no code): OpenAI Chat Completions tool calling, Anthropic Messages tool use, MCP spec (https://modelcontextprotocol.io).
 
 ## Studied, not used (license)
 GPL/LGPL/non-commercial projects listed in the borrow scout (e.g. freecad-gemstone LGPL-2.1, OpenGemCutting non-commercial ≥ v2.1.1, MeshLib non-commercial, pymeshfix GPL-3.0): nothing copied.

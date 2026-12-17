@@ -1,7 +1,8 @@
 # design.json schema (ring.solitaire)
 
-Units mm, degrees. jkit frame: finger axis +Y, ring top +Z, origin ring centre. Unknown keys are ignored by builders
-(but `notes` / `intent` are kept for humans and agents). Defaults shown are builder defaults.
+Units mm, degrees. jkit frame: finger axis +Y, ring top +Z, origin ring centre. Machine-readable, strict schema:
+`jkit/schema/design.schema.json` (tool `get_schema`; `write_design` / `patch_design` / `build` reject specs that fail it,
+including unknown keys — free text goes in `intent` / `notes`). Defaults shown are builder defaults.
 
 ```jsonc
 {

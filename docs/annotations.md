@@ -1,6 +1,7 @@
 # Annotation loop (human notes → spec edits)
 
-Machine-first: the human looks at `out/preview.glb` in any glTF viewer, clicks/circles spots and writes
+Machine-first: the human looks at `out/preview.glb` in the workbench (`jkit serve`: 点选 / 圈选 + notes, submit saves
+`designs/<id>/annotations/<ts>.json` and runs `jkit agent --annotations` when an agent is configured) or any glTF viewer, clicks/circles spots and writes
 notes; the viewer saves an annotations JSON; the AI runs `jkit resolve` and turns each item into an edit
 of `design.json`, then rebuilds with `--no-render --no-drawing` for a fast loop.
 
@@ -55,3 +56,6 @@ where they fuse; prongs & gallery are already cut by the stone seat).
 AI rule of thumb: edit `primary_path` within `limits`, respect `scope_note`, rebuild fast, check `report.ok`,
 re-run resolve on the same annotations to confirm the local measurement moved.
 Example: `designs/ring-01-solitaire/annotations/sample.json`.
+
+Through the registry: tool `resolve_annotations {"id", "annotations": <object or repo-relative path>}` (CLI, MCP, agent).
+Workbench files add `submitted_via` / `submitted_at`; `normal` and `part_id` come from the viewer raycast (glTF frame).
