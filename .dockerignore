@@ -1,0 +1,6 @@
+.git
+.jkit
+**/__pycache__
+*.egg-info
+jkit.toml
+designs/*/out/gate_last.json

@@ -1,0 +1,19 @@
+# Optional server deployment of the jkit workbench. Local use needs none of this: `jkit serve`.
+#   docker compose up -d        -> http://<host>:8765/
+#   docker compose exec jkit jkit gate --json '{"id": "ring-01-solitaire"}'
+#   MCP over SSH from a laptop:  ssh host docker compose -f /path/docker-compose.yml exec -T jkit jkit mcp
+services:
+  jkit:
+    image: ghcr.io/juwan-hwang/jkit:latest     # or build locally:
+    build: .
+    ports:
+      - "127.0.0.1:8765:8765"                  # change to "8765:8765" to expose (read-only for remote clients)
+    volumes:
+      - ./:/repo                               # live repo: designs/, rules/, .jkit/events.jsonl
+    environment:
+      JKIT_ROOT: /repo
+      # Agent on annotations: configure [agent] in jkit.toml and pass the key by env only, e.g.
+      # OPENAI_API_KEY: ${OPENAI_API_KEY}
+    # allow annotation submit / write tools from non-loopback clients (trusted networks only):
+    # command: ["jkit", "serve", "--host", "0.0.0.0", "--port", "8765", "--no-browser", "--allow-write"]
+    restart: unless-stopped
