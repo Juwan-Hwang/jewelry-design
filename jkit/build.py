@@ -1,9 +1,10 @@
-"""spec JSON -> out/ {metal.step, assembly.step, <id>.stl, stone.stl, renders/*.png, drawing.pdf, report.json}"""
+"""spec JSON -> out/ {metal.step, assembly.step, <id>.stl, stone_<i>.stl, preview.glb, parts.json,
+                     renders/*.png, drawing.pdf, report.json}"""
 import json, os, time, hashlib
 import cadquery as cq
 import trimesh
 import trimesh.repair
-from . import designs, check, render, drawing
+from . import designs, check, render, drawing, web
 
 METAL_MATERIAL = {"au750_white": "white_gold", "au750_yellow": "yellow_gold", "au750_rose": "rose_gold",
                   "pt950": "platinum", "ag925": "silver"}
@@ -25,12 +26,17 @@ def _mesh(shape, path, tol=0.01, ang=0.1):
 
 def build(spec_path, out_dir=None, renders=True, draw=True):
     t0 = time.time()
+    T = {}
+    def lap(k, _t=[t0]):
+        now = time.time(); T[k] = round(now - _t[0], 2); _t[0] = now
     spec = json.load(open(spec_path))
+    sha1 = hashlib.sha1(open(spec_path, "rb").read()).hexdigest()
     base = os.path.dirname(os.path.abspath(spec_path))
     out = out_dir or os.path.join(base, "out")
     os.makedirs(os.path.join(out, "renders"), exist_ok=True)
     res = designs.BUILDERS[spec["type"]](spec)
     metal, stones, meta = res["metal"], res["stones"], res["meta"]
+    lap("model")
 
     files = {}
     p = os.path.join(out, "metal.step"); cq.exporters.export(metal, p); files["metal_step"] = p
@@ -46,7 +52,16 @@ def build(spec_path, out_dir=None, renders=True, draw=True):
         # coarse angular tolerance -> visible facets for rendering; not a production file
         stone_meshes.append(_mesh(s, p, tol=0.05, ang=0.4)); files[f"stone_{i}_stl"] = p
 
+    lap("step_stl")
+    files_web = {}
+    if res.get("parts"):
+        w = web.export(res["parts"], spec["metal"], out, sha1, spec["id"])
+        files["preview_glb"], files["parts_json"] = w["glb"], w["parts_json"]
+        files_web = {"glb_bytes": w["glb_bytes"], "tessellation_tol": w["tessellation_tol"],
+                     "part_ids": [p["id"] for p in res["parts"]]}
+    lap("glb")
     rep = check.run(mm, meta, spec["metal"])
+    lap("check")
     objs = [(mm, METAL_MATERIAL[spec["metal"]])] + [(sm, "diamond") for sm in stone_meshes]
     if renders:
         views = {"hero": (-0.55, 0.75, -0.45), "front": (0, 1, 0), "top": (0, 0, -1), "side": (-1, 0, -0.05)}
@@ -55,17 +70,21 @@ def build(spec_path, out_dir=None, renders=True, draw=True):
             p = os.path.join(out, "renders", f"{k}.png")
             render.render_png(objs, v, p, up=up, size=900)
             files[f"render_{k}"] = p
+        lap("render")
     if draw:
         p = os.path.join(out, "drawing.pdf"); pp = os.path.join(out, "renders", "drawing.png")
         drawing.make(objs, meta, rep, spec, p, pp); files["drawing_pdf"] = p; files["drawing_png"] = pp
+        lap("drawing")
 
     report = {
         "id": spec["id"], "type": spec["type"],
-        "spec_sha1": hashlib.sha1(open(spec_path, "rb").read()).hexdigest(),
+        "spec_sha1": sha1,
         "ok": rep["ok"], "check": rep,
         "meta": {k: (round(v, 3) if isinstance(v, float) else v) for k, v in meta.items() if k != "params_checked"},
         "files": {k: os.path.relpath(v, base) for k, v in files.items()},
-        "seconds": round(time.time() - t0, 1),
+        "web": files_web,
+        "skipped": [k for k, on in (("render", renders), ("drawing", draw)) if not on],  # old files there are stale
+        "seconds": round(time.time() - t0, 1), "timings_s": T,
     }
     json.dump(report, open(os.path.join(out, "report.json"), "w"), indent=2, ensure_ascii=False)
     return report

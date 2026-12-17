@@ -46,6 +46,8 @@
     "assembly_step": "out/assembly.step",
     "metal_stl": "out/ring-01-solitaire.stl",
     "stone_0_stl": "out/stone_0.stl",
+    "preview_glb": "out/preview.glb",
+    "parts_json": "out/parts.json",
     "render_hero": "out/renders/hero.png",
     "render_front": "out/renders/front.png",
     "render_top": "out/renders/top.png",
@@ -53,5 +55,27 @@
     "drawing_pdf": "out/drawing.pdf",
     "drawing_png": "out/renders/drawing.png"
   },
-  "seconds": 55.5
+  "web": {
+    "glb_bytes": 798380,
+    "tessellation_tol": 0.02,
+    "part_ids": [
+      "band",
+      "prong[0]",
+      "prong[1]",
+      "prong[2]",
+      "prong[3]",
+      "gallery",
+      "stone[0]"
+    ]
+  },
+  "skipped": [],
+  "seconds": 46.7,
+  "timings_s": {
+    "model": 1.58,
+    "step_stl": 0.81,
+    "glb": 0.39,
+    "check": 4.22,
+    "render": 22.66,
+    "drawing": 17.02
+  }
 }

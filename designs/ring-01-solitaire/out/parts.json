@@ -1,0 +1,480 @@
+{
+  "design_id": "ring-01-solitaire",
+  "spec_sha1": "eacad66b057dc5be66b1db0a4ef3a70e490a5b9e",
+  "frame": "jkit",
+  "frame_doc": "mm; finger axis +Y, ring top +Z, origin ring centre. glTF world = jkit_to_gltf @ jkit.",
+  "jkit_to_gltf": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      -1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "glb": "preview.glb",
+  "glb_root_node": "jkit_zup_to_gltf_yup",
+  "tessellation": {
+    "tolerance_mm": 0.02,
+    "angular_rad": 0.2
+  },
+  "parts": [
+    {
+      "id": "band",
+      "kind": "metal",
+      "spec_paths": [
+        "band.width",
+        "band.thickness",
+        "band.edge_fillet",
+        "size.system",
+        "size.value"
+      ],
+      "params": {
+        "band.width": 2.0,
+        "band.thickness": 1.7,
+        "band.edge_fillet": 0.5,
+        "size.system": "hk",
+        "size.value": 12
+      },
+      "derived": {
+        "inner_diameter": 16.552,
+        "outer_diameter": 19.952
+      },
+      "shared_with": [],
+      "anchors": {
+        "top": [
+          0,
+          0,
+          9.976057040778556
+        ],
+        "bottom": [
+          0,
+          0,
+          -9.976057040778556
+        ]
+      },
+      "bbox": [
+        [
+          -9.964,
+          -1.0,
+          -9.973
+        ],
+        [
+          9.976,
+          1.0,
+          9.973
+        ]
+      ],
+      "centroid": [
+        0.0,
+        -0.0,
+        0.0
+      ],
+      "triangles": 20916
+    },
+    {
+      "id": "prong[0]",
+      "kind": "metal",
+      "spec_paths": [
+        "head.prong_d",
+        "head.seat_overlap",
+        "head.tip_over_crown",
+        "head.prong_rotation_deg",
+        "head.prongs"
+      ],
+      "params": {
+        "head.prong_d": 1.0,
+        "head.seat_overlap": 0.3,
+        "head.tip_over_crown": 0.45,
+        "head.prong_rotation_deg": 45.0,
+        "head.prongs": 4
+      },
+      "derived": {
+        "angle_deg": 45.0,
+        "residual_after_seat": 0.7
+      },
+      "shared_with": [
+        "prong[1]",
+        "prong[2]",
+        "prong[3]"
+      ],
+      "anchors": {
+        "root": [
+          1.5556,
+          0.4243,
+          8.9925
+        ],
+        "gallery": [
+          1.5291,
+          1.5291,
+          11.5367
+        ],
+        "seat_bottom": [
+          2.4395,
+          2.4395,
+          13.0776
+        ],
+        "seat_top": [
+          2.4395,
+          2.4395,
+          13.2726
+        ],
+        "tip": [
+          2.1118,
+          2.1118,
+          13.7259
+        ]
+      },
+      "bbox": [
+        [
+          1.03,
+          -0.075,
+          8.492
+        ],
+        [
+          2.94,
+          2.94,
+          14.226
+        ]
+      ],
+      "centroid": [
+        1.832,
+        1.508,
+        11.442
+      ],
+      "triangles": 3096
+    },
+    {
+      "id": "prong[1]",
+      "kind": "metal",
+      "spec_paths": [
+        "head.prong_d",
+        "head.seat_overlap",
+        "head.tip_over_crown",
+        "head.prong_rotation_deg",
+        "head.prongs"
+      ],
+      "params": {
+        "head.prong_d": 1.0,
+        "head.seat_overlap": 0.3,
+        "head.tip_over_crown": 0.45,
+        "head.prong_rotation_deg": 45.0,
+        "head.prongs": 4
+      },
+      "derived": {
+        "angle_deg": 135.0,
+        "residual_after_seat": 0.7
+      },
+      "shared_with": [
+        "prong[0]",
+        "prong[2]",
+        "prong[3]"
+      ],
+      "anchors": {
+        "root": [
+          -1.5556,
+          0.4243,
+          8.9925
+        ],
+        "gallery": [
+          -1.5291,
+          1.5291,
+          11.5367
+        ],
+        "seat_bottom": [
+          -2.4395,
+          2.4395,
+          13.0776
+        ],
+        "seat_top": [
+          -2.4395,
+          2.4395,
+          13.2726
+        ],
+        "tip": [
+          -2.1118,
+          2.1118,
+          13.7259
+        ]
+      },
+      "bbox": [
+        [
+          -2.939,
+          -0.075,
+          8.492
+        ],
+        [
+          -1.03,
+          2.939,
+          14.226
+        ]
+      ],
+      "centroid": [
+        -1.832,
+        1.508,
+        11.442
+      ],
+      "triangles": 4294
+    },
+    {
+      "id": "prong[2]",
+      "kind": "metal",
+      "spec_paths": [
+        "head.prong_d",
+        "head.seat_overlap",
+        "head.tip_over_crown",
+        "head.prong_rotation_deg",
+        "head.prongs"
+      ],
+      "params": {
+        "head.prong_d": 1.0,
+        "head.seat_overlap": 0.3,
+        "head.tip_over_crown": 0.45,
+        "head.prong_rotation_deg": 45.0,
+        "head.prongs": 4
+      },
+      "derived": {
+        "angle_deg": 225.0,
+        "residual_after_seat": 0.7
+      },
+      "shared_with": [
+        "prong[0]",
+        "prong[1]",
+        "prong[3]"
+      ],
+      "anchors": {
+        "root": [
+          -1.5556,
+          -0.4243,
+          8.9925
+        ],
+        "gallery": [
+          -1.5291,
+          -1.5291,
+          11.5367
+        ],
+        "seat_bottom": [
+          -2.4395,
+          -2.4395,
+          13.0776
+        ],
+        "seat_top": [
+          -2.4395,
+          -2.4395,
+          13.2726
+        ],
+        "tip": [
+          -2.1118,
+          -2.1118,
+          13.7259
+        ]
+      },
+      "bbox": [
+        [
+          -2.939,
+          -2.939,
+          8.492
+        ],
+        [
+          -1.029,
+          0.075,
+          14.226
+        ]
+      ],
+      "centroid": [
+        -1.832,
+        -1.508,
+        11.442
+      ],
+      "triangles": 4300
+    },
+    {
+      "id": "prong[3]",
+      "kind": "metal",
+      "spec_paths": [
+        "head.prong_d",
+        "head.seat_overlap",
+        "head.tip_over_crown",
+        "head.prong_rotation_deg",
+        "head.prongs"
+      ],
+      "params": {
+        "head.prong_d": 1.0,
+        "head.seat_overlap": 0.3,
+        "head.tip_over_crown": 0.45,
+        "head.prong_rotation_deg": 45.0,
+        "head.prongs": 4
+      },
+      "derived": {
+        "angle_deg": 315.0,
+        "residual_after_seat": 0.7
+      },
+      "shared_with": [
+        "prong[0]",
+        "prong[1]",
+        "prong[2]"
+      ],
+      "anchors": {
+        "root": [
+          1.5556,
+          -0.4243,
+          8.9925
+        ],
+        "gallery": [
+          1.5291,
+          -1.5291,
+          11.5367
+        ],
+        "seat_bottom": [
+          2.4395,
+          -2.4395,
+          13.0776
+        ],
+        "seat_top": [
+          2.4395,
+          -2.4395,
+          13.2726
+        ],
+        "tip": [
+          2.1118,
+          -2.1118,
+          13.7259
+        ]
+      },
+      "bbox": [
+        [
+          1.029,
+          -2.94,
+          8.492
+        ],
+        [
+          2.94,
+          0.075,
+          14.226
+        ]
+      ],
+      "centroid": [
+        1.832,
+        -1.508,
+        11.442
+      ],
+      "triangles": 3640
+    },
+    {
+      "id": "gallery",
+      "kind": "metal",
+      "spec_paths": [
+        "head.gallery_wire_d",
+        "head.gallery"
+      ],
+      "params": {
+        "head.gallery_wire_d": 0.9,
+        "head.gallery": true
+      },
+      "derived": {
+        "ring_radius": 2.163,
+        "z": 11.537
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          0,
+          0,
+          11.5367
+        ]
+      },
+      "bbox": [
+        [
+          -2.609,
+          -2.612,
+          11.087
+        ],
+        [
+          2.613,
+          2.612,
+          11.987
+        ]
+      ],
+      "centroid": [
+        -0.0,
+        -0.0,
+        11.536
+      ],
+      "triangles": 7560
+    },
+    {
+      "id": "stone[0]",
+      "kind": "stone",
+      "spec_paths": [
+        "stone.carat",
+        "stone.diameter",
+        "stone.cut",
+        "head.culet_clearance"
+      ],
+      "params": {
+        "stone.carat": 1.0,
+        "stone.diameter": null,
+        "stone.cut": "round_brilliant",
+        "head.culet_clearance": 0.3
+      },
+      "derived": {
+        "diameter_mm": 6.5,
+        "total_depth": 4.004,
+        "z_girdle": 13.175
+      },
+      "shared_with": [],
+      "anchors": {
+        "table": [
+          0,
+          0,
+          14.2801
+        ],
+        "girdle": [
+          0,
+          0,
+          13.1751
+        ],
+        "culet": [
+          0,
+          0,
+          10.2761
+        ]
+      },
+      "bbox": [
+        [
+          -3.25,
+          -3.25,
+          10.276
+        ],
+        [
+          3.25,
+          3.25,
+          14.28
+        ]
+      ],
+      "centroid": [
+        0.0,
+        0.0,
+        12.964
+      ],
+      "triangles": 287
+    }
+  ]
+}

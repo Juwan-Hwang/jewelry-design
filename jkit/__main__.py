@@ -1,6 +1,7 @@
 """CLI. Every command prints exactly one JSON object to stdout (machine-first).
 
 python -m jkit build  <design.json> [--no-render] [--no-drawing]
+python -m jkit resolve <design.json> <annotations.json>   # human notes -> parts, spec paths, geometry
 python -m jkit types                         # list registered design types
 python -m jkit data                          # dump reference tables (metals, gem proportions)
 """
@@ -16,6 +17,10 @@ def main(argv):
             from .build import build
             r = build(argv[1], renders="--no-render" not in argv, draw="--no-drawing" not in argv)
             print(json.dumps(r, ensure_ascii=False)); return 0 if r["ok"] else 1
+        if cmd == "resolve":
+            from .annotate import resolve
+            r = resolve(argv[1], argv[2])
+            print(json.dumps(r, ensure_ascii=False)); return 0
         if cmd == "types":
             from .designs import BUILDERS
             print(json.dumps({"ok": True, "types": sorted(BUILDERS)})); return 0

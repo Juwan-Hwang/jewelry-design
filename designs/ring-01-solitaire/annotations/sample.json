@@ -1,0 +1,37 @@
+{
+  "design_id": "ring-01-solitaire",
+  "spec_sha1": "eacad66b057dc5be66b1db0a4ef3a70e490a5b9e",
+  "frame": "gltf",
+  "items": [
+    {
+      "part_id": "prong[0]",
+      "point_xyz": [
+        2.254,
+        14.185,
+        -2.249
+      ],
+      "normal": [
+        0.303,
+        0.891,
+        -0.337
+      ],
+      "radius_mm": 0.4,
+      "note": "make thicker"
+    },
+    {
+      "part_id": "band",
+      "point_xyz": [
+        0.0,
+        -9.976,
+        0.0
+      ],
+      "normal": [
+        0,
+        -1,
+        0
+      ],
+      "radius_mm": 1.5,
+      "note": "band bottom feels thin, comfort fit?"
+    }
+  ]
+}

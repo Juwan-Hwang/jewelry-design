@@ -68,13 +68,16 @@ def rasterize(objects, view_dir, up=(0, 0, 1), size=900, margin=0.08, scale=None
 
 
 def _env(d):
-    """Studio environment: dark floor, bright sky, two softboxes. d: (...,3) unit vectors."""
+    """Bright white studio cyclorama (jewellery product lighting): light-grey floor, white sky, two large
+    softboxes, a rim strip, and a few dark 'flags' so polished metal keeps contrast. d: (...,3) unit vectors."""
     z = d[..., 2]
-    base = 0.08 + 0.75 * np.clip(z, 0, 1) ** 0.6
-    sb1 = np.exp(-np.sum((d - np.array([0.6, -0.5, 0.62])) ** 2, -1) / 0.06)
-    sb2 = np.exp(-np.sum((d - np.array([-0.7, -0.3, 0.65])) ** 2, -1) / 0.10)
-    rim = np.exp(-np.sum((d - np.array([0.0, 0.9, 0.4])) ** 2, -1) / 0.05)
-    return base + 1.6 * sb1 + 1.0 * sb2 + 0.8 * rim
+    base = 0.70 + 0.40 * np.clip(z, 0, 1) ** 0.5 - 0.12 * np.clip(-z, 0, 1)
+    sb1 = np.exp(-np.sum((d - np.array([0.6, -0.5, 0.62])) ** 2, -1) / 0.10)
+    sb2 = np.exp(-np.sum((d - np.array([-0.7, -0.3, 0.65])) ** 2, -1) / 0.14)
+    rim = np.exp(-np.sum((d - np.array([0.0, 0.9, 0.4])) ** 2, -1) / 0.06)
+    flag = np.exp(-np.sum((d - np.array([0.95, 0.2, 0.05])) ** 2, -1) / 0.05) + \
+        np.exp(-np.sum((d - np.array([-0.9, 0.35, -0.1])) ** 2, -1) / 0.05)
+    return base + 1.2 * sb1 + 0.8 * sb2 + 0.6 * rim - 0.65 * flag
 
 
 MATERIALS = {
@@ -107,10 +110,14 @@ def shade(buf, objects, background=(0.97, 0.97, 0.96)):
         ndv = np.clip(-(n @ view), 0, 1)
         refl = view - 2 * (n @ view)[:, None] * n
         if mat["kind"] == "metal":
-            fres = 0.85 + 0.15 * (1 - ndv) ** 5
-            c = _env(refl)[:, None] * mat["tint"] * fres[:, None]
-            c = c / (1 + c)  # tone map
-            c = c * 1.35
+            # polished metal: mostly env reflection + a little diffuse so it never collapses to black
+            fres = 0.88 + 0.12 * (1 - ndv) ** 5
+            l = np.array([0.35, -0.45, 0.82]); l /= np.linalg.norm(l)
+            lam = np.clip(n @ l, 0, 1)
+            e = np.clip(_env(refl), 0.05, None)
+            c = (0.82 * e * fres + 0.18 * (0.35 + 0.65 * lam))[:, None] * mat["tint"]
+            c = 1 - np.exp(-1.6 * c)  # filmic-ish tone map, keeps highlights white
+            c = c / (1 - np.exp(-1.6 * 1.3))
         elif mat["kind"] == "gem":
             e = _env(refl)
             # pseudo-brilliance: facet-dependent fire from normal hash
