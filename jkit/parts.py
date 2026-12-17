@@ -55,18 +55,25 @@ def band(r_in: float, width: float, thickness: float, fillet: float):
     return prof.revolve(360, (-(r_in + thickness / 2), 0, 0), (-(r_in + thickness / 2), 1, 0)).val()
 
 
-def wire_path(points, d):
-    """Round wire through a polyline: cylinders + spherical joints (castable, no sharp joints)."""
+def wire_path(points, d, tip_d=None):
+    """Round wire through a polyline: cylinders + spherical joints (castable, no sharp joints).
+    tip_d: optional bead diameter at the last point; the last segment becomes a cone d -> tip_d."""
     r = d / 2
+    rt = (tip_d or d) / 2
     shapes = []
-    for a, b in zip(points, points[1:]):
+    segs = list(zip(points, points[1:]))
+    for k, (a, b) in enumerate(segs):
         va, vb = V(*a), V(*b)
         L = (vb - va).Length
         if L < 1e-6:
             continue
-        shapes.append(cq.Solid.makeCylinder(r, L, va, (vb - va).normalized()))
-    for p in points:
-        shapes.append(cq.Solid.makeSphere(r, V(*p), angleDegrees1=-90, angleDegrees2=90))
+        if k == len(segs) - 1 and abs(rt - r) > 1e-9:
+            shapes.append(cq.Solid.makeCone(r, rt, L, va, (vb - va).normalized()))
+        else:
+            shapes.append(cq.Solid.makeCylinder(r, L, va, (vb - va).normalized()))
+    for k, p in enumerate(points):
+        rr = rt if k == len(points) - 1 else r
+        shapes.append(cq.Solid.makeSphere(rr, V(*p), angleDegrees1=-90, angleDegrees2=90))
     out = shapes[0]
     for s in shapes[1:]:
         out = out.fuse(s)

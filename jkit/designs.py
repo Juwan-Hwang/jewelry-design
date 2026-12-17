@@ -16,7 +16,9 @@ from .parts import V
 def ring_solitaire(spec):
     metal_key = spec["metal"]
     size = spec["size"]
-    r_in = data.ring_inner_diameter(size["system"], size["value"]) / 2
+    from . import sizes
+    circ_in = sizes.inner_circumference(size)  # canonical: inner circumference mm (ISO 8653)
+    r_in = circ_in / (2 * math.pi)
     b = spec.get("band", {})
     bw, bt, bf = b.get("width", 2.0), b.get("thickness", 1.7), b.get("edge_fillet", 0.5)
     st = spec["stone"]
@@ -30,6 +32,12 @@ def ring_solitaire(spec):
     gallery = h.get("gallery", True)
     gw = h.get("gallery_wire_d", 0.9)
     rot0 = math.radians(h.get("prong_rotation_deg", 45.0))
+    # tip shaping (defaults reproduce v1 exactly):
+    tip_d = h.get("tip_d", pd)              # bead diameter at the prong tip
+    tip_bite = h.get("tip_bite")            # None -> v1 rule (tip 0.12 mm horizontally inside crown + pd/2);
+                                            # else bead penetrates the crown by tip_bite along the crown normal
+    pav_off = h.get("pavilion_offset")      # None -> v1 path; else prong centre stays this far (horizontally)
+                                            # outside the pavilion at gallery height and drops vertically below seat
 
     z_top = r_in + bt
     # place girdle so the culet clears the band top
@@ -43,21 +51,29 @@ def ring_solitaire(spec):
     r_gal = parts.pavilion_radius_at(gd, z_gal) + gw / 2 + 0.25
     r_seat = R + pd / 2 - overlap
     z_tip = gd["z_girdle_top"] + tip_over * gd["crown_height"]
-    r_tip = parts.crown_radius_at(gd, z_tip) + pd / 2 - 0.12
+    if tip_bite is None:
+        r_tip = parts.crown_radius_at(gd, z_tip) + pd / 2 - 0.12
+    else:
+        crown_ang = math.atan2(gd["crown_height"], R - gd["table_radius"])
+        r_tip = parts.crown_radius_at(gd, z_tip) + (tip_d / 2 - tip_bite) / math.sin(crown_ang)
     # prong root inside the band (spread along band, close to centreline in Y)
     r_mid = r_in + bt * 0.5
 
     named = []
     band_s = parts.band(r_in, bw, bt, bf)
     named.append({"id": "band", "kind": "metal", "solid": band_s,
-                  "spec_paths": ["band.width", "band.thickness", "band.edge_fillet", "size.system", "size.value"],
+                  "spec_paths": ["band.width", "band.thickness", "band.edge_fillet", "size.inner_circumference_mm",
+                                 "size.declared"],
                   "params": {"band.width": bw, "band.thickness": bt, "band.edge_fillet": bf,
-                             "size.system": size["system"], "size.value": size["value"]},
+                             "size.inner_circumference_mm": round(circ_in, 3),
+                             "size.declared": size.get("declared") or {k: size[k] for k in ("system", "value") if k in size}},
                   "derived": {"inner_diameter": round(2 * r_in, 3), "outer_diameter": round(2 * (r_in + bt), 3)},
                   "shared_with": [], "anchors": {"top": [0, 0, z_top], "bottom": [0, 0, -z_top]}})
-    prong_paths = ["head.prong_d", "head.seat_overlap", "head.tip_over_crown", "head.prong_rotation_deg", "head.prongs"]
+    prong_paths = ["head.prong_d", "head.seat_overlap", "head.tip_over_crown", "head.prong_rotation_deg", "head.prongs",
+                   "head.tip_d", "head.tip_bite", "head.pavilion_offset"]
     prong_params = {"head.prong_d": pd, "head.seat_overlap": overlap, "head.tip_over_crown": tip_over,
-                    "head.prong_rotation_deg": math.degrees(rot0), "head.prongs": n}
+                    "head.prong_rotation_deg": math.degrees(rot0), "head.prongs": n,
+                    "head.tip_d": tip_d, "head.tip_bite": tip_bite, "head.pavilion_offset": pav_off}
     metal = band_s
     for i in range(n):
         a = rot0 + 2 * math.pi * i / n
@@ -65,14 +81,17 @@ def ring_solitaire(spec):
         xb = math.copysign(min(abs(ca) * 2.2, r_mid * 0.35), ca) if abs(ca) > 1e-6 else 0.0
         yb = math.copysign(min(abs(sa) * 0.6, bw / 2 - pd / 2), sa) if abs(sa) > 1e-6 else 0.0
         zb = math.sqrt(max(r_mid ** 2 - xb ** 2, 0))
-        pts = [
-            (xb, yb, zb),
-            (r_gal * ca, r_gal * sa, z_gal),
-            (r_seat * ca, r_seat * sa, gd["z_girdle_bot"]),
-            (r_seat * ca, r_seat * sa, gd["z_girdle_top"]),
-            (r_tip * ca, r_tip * sa, z_tip),
-        ]
-        ps = parts.wire_path(pts, pd)
+        r_pg = r_gal if pav_off is None else parts.pavilion_radius_at(gd, z_gal) + pav_off
+        pts = [(xb, yb, zb), (r_pg * ca, r_pg * sa, z_gal)]
+        names = ["root", "gallery"]
+        if pav_off is not None:  # vertical drop under the seat so only the bearing notch cuts the prong
+            pts.append((r_seat * ca, r_seat * sa, gd["z_girdle_bot"] - (pd + overlap)))
+            names.append("seat_low")
+        pts += [(r_seat * ca, r_seat * sa, gd["z_girdle_bot"]),
+                (r_seat * ca, r_seat * sa, gd["z_girdle_top"]),
+                (r_tip * ca, r_tip * sa, z_tip)]
+        names += ["seat_bottom", "seat_top", "tip"]
+        ps = parts.wire_path(pts, pd, tip_d=tip_d)
         metal = metal.fuse(ps)
         named.append({"id": f"prong[{i}]", "kind": "metal", "solid": ps, "spec_paths": list(prong_paths),
                       "params": dict(prong_params),
@@ -80,7 +99,7 @@ def ring_solitaire(spec):
                                   "residual_after_seat": round(pd - overlap, 3)},
                       "shared_with": [f"prong[{j}]" for j in range(n) if j != i],
                       "anchors": {k: [round(c, 4) for c in p] for k, p in
-                                  zip(("root", "gallery", "seat_bottom", "seat_top", "tip"), pts)}})
+                                  zip(names, pts)}})
     if gallery:
         gs = parts.torus(r_gal, gw / 2, z_gal)
         metal = metal.fuse(gs)
@@ -109,15 +128,9 @@ def ring_solitaire(spec):
     meta = {
         "inner_diameter": 2 * r_in, "inner_circumference": 2 * math.pi * r_in,
         "band_width": bw, "band_thickness": bt, "stone_diameter": D,
-        "stone_carat": st.get("carat"), "prongs": n, "prong_d": pd,
+        "stone_carat": st.get("carat"), "prongs": n, "prong_d": pd, "tip_d": tip_d,
         "setting_height_above_finger": gd["z_table"] - r_in,
         "z_girdle": z_g, "seat_overlap": overlap, "metal": metal_key,
-        "params_checked": {
-            "wall": {"value": bt, "kind": "min_wall"},
-            "prong": {"value": pd, "kind": "min_prong"},
-            "gallery_wire": {"value": gw if gallery else None, "kind": "min_prong"},
-            "prong_after_seat": {"value": pd - overlap, "kind": "min_prong_residual"},
-        },
     }
     return {"metal": metal, "stones": [gem], "meta": meta, "parts": named}
 

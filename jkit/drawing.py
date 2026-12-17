@@ -74,14 +74,15 @@ def make(objects, meta, check, spec, out_pdf, out_png=None, size=1400):
     _dim(a, (-D / 2, -D / 2 - 1.2), (D / 2, -D / 2 - 1.2), f"Ø {D:.2f}")
 
     m = data.METALS[meta["metal"]]
-    size_txt = f"{spec['size']['system'].upper()} {spec['size']['value']}"
+    _d = spec["size"].get("declared") or spec["size"]
+    size_txt = f"{str(_d.get('system', 'circ')).upper()} {_d.get('value', '')}"
     rows = [
         ("Design", spec["id"]), ("Type", spec["type"]), ("Metal", m["name"]),
         ("Ring size", f"{size_txt}  (ID {meta['inner_diameter']:.2f} / circ {meta['inner_circumference']:.1f})"),
         ("Main stone", f"Round brilliant Ø{D:.2f}" + (f" (~{meta['stone_carat']} ct)" if meta.get("stone_carat") else "")),
         ("Setting", f"{meta['prongs']} prongs Ø{meta['prong_d']:.2f}, seat {meta['seat_overlap']:.2f}"),
         ("Metal volume / est. weight", f"{check['volume_mm3']:.1f} mm³ / {check['weight_g_est']:.2f} g (before finishing)"),
-        ("Checks", "PASS" if check["ok"] else "FAIL"),
+        ("Checks", ("mesh PASS" if check["ok"] else "mesh FAIL") + "; manufacturing: see `jkit gate` (gate.json)"),
         ("Units / date", f"mm, all views same scale / {datetime.date.today().isoformat()}"),
     ]
     tax = fig.add_axes([0.05, 0.03, 0.9, 0.24]); tax.axis("off")
