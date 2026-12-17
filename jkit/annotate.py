@@ -34,18 +34,28 @@ def _family(pid):
     return pid.split("[")[0]
 
 
+def _rule(rid):
+    from .gate import find_rules_dir, load_rules
+    r, _, _ = load_rules(find_rules_dir(os.getcwd()))
+    return next(x for x in r["rules"] if x["id"] == rid)
+
+
 def _limits(path, metal_key, params):
-    m = data.METALS[metal_key]
+    """Spec-side hints derived from the locked gate rules (rules/gate.json). The gate itself measures geometry;
+    these are only starting points for the knob."""
     if path == "band.thickness":
-        return {"min": m["min_wall"], "why": f"{m['name']} min_wall"}
-    if path in ("head.prong_d", "head.gallery_wire_d"):
-        return {"min": m["min_prong"], "why": f"{m['name']} min_prong"}
+        return {"min": _rule("wall.band")["limit"], "why": "gate wall.band (measured band wall)"}
+    if path == "head.prong_d":
+        return {"min": _rule("wall.prong_tip_ge_1ct")["limit"], "why": "gate wall.prong_tip / wall.prong_tip_ge_1ct (measured; seat & tip cuts reduce it)"}
+    if path == "head.gallery_wire_d":
+        return {"min": _rule("wall.gallery")["limit"], "why": "gate wall.gallery"}
     if path == "head.seat_overlap":
         pd = params.get("head.prong_d")
         if pd is not None:
-            return {"max": round(pd - 0.6, 3), "why": "prong_d - seat_overlap must stay >= 0.6 mm (casting floor)"}
+            f = _rule("seat.depth_fraction")["limit"]
+            return {"max": round(pd * f, 3), "why": f"gate seat.depth_fraction: seat <= {f:.0%} of prong"}
     if path == "band.width":
-        return {"min": 1.5, "why": "comfort/strength rule of thumb for a solitaire shank"}
+        return {"min": 1.5, "why": "comfort/strength rule of thumb for a solitaire shank (not gated)"}
     return None
 
 
