@@ -48,7 +48,7 @@ def ring_solitaire(spec):
 
     # prong key heights
     z_gal = gd["z_girdle_bot"] - 0.55 * gd["pavilion_depth"]
-    r_gal = parts.pavilion_radius_at(gd, z_gal) + gw / 2 + 0.25
+    r_gal = parts.pavilion_radius_at(gd, z_gal) + (gw / 2 + 0.25 if pav_off is None else pav_off)
     r_seat = R + pd / 2 - overlap
     z_tip = gd["z_girdle_top"] + tip_over * gd["crown_height"]
     if tip_bite is None:
@@ -81,7 +81,7 @@ def ring_solitaire(spec):
         xb = math.copysign(min(abs(ca) * 2.2, r_mid * 0.35), ca) if abs(ca) > 1e-6 else 0.0
         yb = math.copysign(min(abs(sa) * 0.6, bw / 2 - pd / 2), sa) if abs(sa) > 1e-6 else 0.0
         zb = math.sqrt(max(r_mid ** 2 - xb ** 2, 0))
-        r_pg = r_gal if pav_off is None else parts.pavilion_radius_at(gd, z_gal) + pav_off
+        r_pg = r_gal  # prong crosses the gallery rail on its centreline
         pts = [(xb, yb, zb), (r_pg * ca, r_pg * sa, z_gal)]
         names = ["root", "gallery"]
         if pav_off is not None:  # vertical drop under the seat so only the bearing notch cuts the prong

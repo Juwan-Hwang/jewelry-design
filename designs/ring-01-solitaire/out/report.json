@@ -1,44 +1,46 @@
 {
   "id": "ring-01-solitaire",
   "type": "ring.solitaire",
-  "spec_sha1": "eacad66b057dc5be66b1db0a4ef3a70e490a5b9e",
+  "spec_sha1": "a315ff16cd2e546787fe44e0411ae5258cf512a9",
   "ok": true,
   "check": {
     "metal": "au750_white",
     "metal_name": "18K white gold",
+    "density": 15.6,
     "watertight": true,
     "winding_consistent": true,
     "bodies": 1,
-    "volume_mm3": 203.61,
-    "weight_g_est": 3.05,
+    "volume_mm3": 209.54,
+    "weight_g_est": 3.27,
     "bbox_mm": [
-      19.95,
-      5.88,
-      24.2
+      19.6,
+      6.34,
+      24.3
     ],
-    "thickness_mm": {
+    "thickness_mm_unsegmented": {
       "samples": 2000,
-      "min": 0.266,
-      "p01": 0.651,
-      "p05": 0.884,
-      "median": 1.746,
-      "frac_below_floor": 0.0055
+      "min": 0.78,
+      "p01": 0.898,
+      "p05": 0.899,
+      "median": 1.72
     },
     "issues": [],
-    "ok": true
+    "ok": true,
+    "note": "mesh facts only; run `python -m jkit gate <design.json>` for the manufacturing verdict"
   },
   "meta": {
-    "inner_diameter": 16.552,
-    "inner_circumference": 52.0,
+    "inner_diameter": 16.202,
+    "inner_circumference": 50.9,
     "band_width": 2.0,
     "band_thickness": 1.7,
     "stone_diameter": 6.5,
     "stone_carat": 1.0,
     "prongs": 4,
-    "prong_d": 1.0,
-    "setting_height_above_finger": 6.004,
-    "z_girdle": 13.175,
-    "seat_overlap": 0.3,
+    "prong_d": 1.1,
+    "tip_d": 1.3,
+    "setting_height_above_finger": 6.304,
+    "z_girdle": 13.3,
+    "seat_overlap": 0.2,
     "metal": "au750_white"
   },
   "files": {
@@ -56,7 +58,7 @@
     "drawing_png": "out/renders/drawing.png"
   },
   "web": {
-    "glb_bytes": 798380,
+    "glb_bytes": 905088,
     "tessellation_tol": 0.02,
     "part_ids": [
       "band",
@@ -69,13 +71,13 @@
     ]
   },
   "skipped": [],
-  "seconds": 46.7,
+  "seconds": 55.6,
   "timings_s": {
-    "model": 1.58,
-    "step_stl": 0.81,
-    "glb": 0.39,
-    "check": 4.22,
-    "render": 22.66,
-    "drawing": 17.02
+    "model": 1.37,
+    "step_stl": 0.93,
+    "glb": 0.44,
+    "check": 4.05,
+    "render": 24.26,
+    "drawing": 24.52
   }
 }

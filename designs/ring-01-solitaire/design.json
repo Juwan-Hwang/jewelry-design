@@ -3,9 +3,14 @@
   "type": "ring.solitaire",
   "intent": "Demo: classic 4-prong round solitaire to validate the jkit pipeline end to end.",
   "metal": "au750_white",
-  "size": {"system": "hk", "value": 12},
+  "size": {"inner_circumference_mm": 50.9, "declared": {"system": "hk", "value": 12}},
   "band": {"width": 2.0, "thickness": 1.7, "edge_fillet": 0.5},
-  "stone": {"cut": "round_brilliant", "carat": 1.0},
-  "head": {"prongs": 4, "prong_d": 1.0, "prong_rotation_deg": 45, "seat_overlap": 0.3,
-           "culet_clearance": 0.3, "tip_over_crown": 0.45, "gallery": true, "gallery_wire_d": 0.9}
+  "stone": {"cut": "round_brilliant", "material": "diamond", "carat": 1.0},
+  "head": {"prongs": 4, "prong_d": 1.1, "prong_rotation_deg": 45, "seat_overlap": 0.2,
+           "culet_clearance": 0.6, "tip_over_crown": 0.45, "tip_d": 1.3, "tip_bite": 0.1,
+           "pavilion_offset": 0.95, "gallery": true, "gallery_wire_d": 0.9},
+  "notes": {
+    "v1_gate": "v1 (tag ring-01-solitaire-v1) FAILED the gate (gate-v1.json): size built at 52.0 mm circumference = HK13 not HK12 (old formula (40+s)/pi); prong tip p10 0.60-0.63 mm (<0.8, <1.0 for 1 ct) because the 1.0 mm tip bead bit 0.28 mm into the crown; prong shaft p10 0.67-0.69 mm (pavilion cut the prong below the seat); seat cut 36-40% of the prong (Stuller max 25%); culet 0.30 mm from the ring rail (Stuller min 0.50).",
+    "v2_fixes": "size by inner circumference 50.9 mm (Chow Sang Sang HK12); prong_d 1.1; tip bead 1.3 mm biting 0.1 mm along the crown normal; prong held 0.95 mm outside the pavilion then dropped vertically under the seat; seat_overlap 0.2 (18%); culet_clearance 0.6."
+  }
 }

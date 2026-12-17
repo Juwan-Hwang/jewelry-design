@@ -1,6 +1,6 @@
 {
   "design_id": "ring-01-solitaire",
-  "spec_sha1": "eacad66b057dc5be66b1db0a4ef3a70e490a5b9e",
+  "spec_sha1": "a315ff16cd2e546787fe44e0411ae5258cf512a9",
   "frame": "jkit",
   "frame_doc": "mm; finger axis +Y, ring top +Z, origin ring centre. glTF world = jkit_to_gltf @ jkit.",
   "jkit_to_gltf": [
@@ -43,48 +43,51 @@
         "band.width",
         "band.thickness",
         "band.edge_fillet",
-        "size.system",
-        "size.value"
+        "size.inner_circumference_mm",
+        "size.declared"
       ],
       "params": {
         "band.width": 2.0,
         "band.thickness": 1.7,
         "band.edge_fillet": 0.5,
-        "size.system": "hk",
-        "size.value": 12
+        "size.inner_circumference_mm": 50.9,
+        "size.declared": {
+          "system": "hk",
+          "value": 12
+        }
       },
       "derived": {
-        "inner_diameter": 16.552,
-        "outer_diameter": 19.952
+        "inner_diameter": 16.202,
+        "outer_diameter": 19.602
       },
       "shared_with": [],
       "anchors": {
         "top": [
           0,
           0,
-          9.976057040778556
+          9.800986603377472
         ],
         "bottom": [
           0,
           0,
-          -9.976057040778556
+          -9.800986603377472
         ]
       },
       "bbox": [
         [
-          -9.964,
+          -9.789,
           -1.0,
-          -9.973
+          -9.798
         ],
         [
-          9.976,
+          9.801,
           1.0,
-          9.973
+          9.798
         ]
       ],
       "centroid": [
         0.0,
-        -0.0,
+        0.0,
         0.0
       ],
       "triangles": 20916
@@ -97,18 +100,24 @@
         "head.seat_overlap",
         "head.tip_over_crown",
         "head.prong_rotation_deg",
-        "head.prongs"
+        "head.prongs",
+        "head.tip_d",
+        "head.tip_bite",
+        "head.pavilion_offset"
       ],
       "params": {
-        "head.prong_d": 1.0,
-        "head.seat_overlap": 0.3,
+        "head.prong_d": 1.1,
+        "head.seat_overlap": 0.2,
         "head.tip_over_crown": 0.45,
         "head.prong_rotation_deg": 45.0,
-        "head.prongs": 4
+        "head.prongs": 4,
+        "head.tip_d": 1.3,
+        "head.tip_bite": 0.1,
+        "head.pavilion_offset": 0.95
       },
       "derived": {
         "angle_deg": 45.0,
-        "residual_after_seat": 0.7
+        "residual_after_seat": 0.9
       },
       "shared_with": [
         "prong[1]",
@@ -119,47 +128,52 @@
         "root": [
           1.5556,
           0.4243,
-          8.9925
+          8.8148
         ],
         "gallery": [
-          1.5291,
-          1.5291,
-          11.5367
+          1.7059,
+          1.7059,
+          11.6617
+        ],
+        "seat_low": [
+          2.5456,
+          2.5456,
+          11.9025
         ],
         "seat_bottom": [
-          2.4395,
-          2.4395,
-          13.0776
+          2.5456,
+          2.5456,
+          13.2025
         ],
         "seat_top": [
-          2.4395,
-          2.4395,
-          13.2726
+          2.5456,
+          2.5456,
+          13.3975
         ],
         "tip": [
-          2.1118,
-          2.1118,
-          13.7259
+          2.5183,
+          2.5183,
+          13.8509
         ]
       },
       "bbox": [
         [
-          1.03,
-          -0.075,
-          8.492
+          1.006,
+          -0.125,
+          8.265
         ],
         [
-          2.94,
-          2.94,
-          14.226
+          3.168,
+          3.167,
+          14.501
         ]
       ],
       "centroid": [
-        1.832,
-        1.508,
-        11.442
+        2.032,
+        1.719,
+        11.456
       ],
-      "triangles": 3096
+      "triangles": 5130
     },
     {
       "id": "prong[1]",
@@ -169,18 +183,24 @@
         "head.seat_overlap",
         "head.tip_over_crown",
         "head.prong_rotation_deg",
-        "head.prongs"
+        "head.prongs",
+        "head.tip_d",
+        "head.tip_bite",
+        "head.pavilion_offset"
       ],
       "params": {
-        "head.prong_d": 1.0,
-        "head.seat_overlap": 0.3,
+        "head.prong_d": 1.1,
+        "head.seat_overlap": 0.2,
         "head.tip_over_crown": 0.45,
         "head.prong_rotation_deg": 45.0,
-        "head.prongs": 4
+        "head.prongs": 4,
+        "head.tip_d": 1.3,
+        "head.tip_bite": 0.1,
+        "head.pavilion_offset": 0.95
       },
       "derived": {
         "angle_deg": 135.0,
-        "residual_after_seat": 0.7
+        "residual_after_seat": 0.9
       },
       "shared_with": [
         "prong[0]",
@@ -191,47 +211,52 @@
         "root": [
           -1.5556,
           0.4243,
-          8.9925
+          8.8148
         ],
         "gallery": [
-          -1.5291,
-          1.5291,
-          11.5367
+          -1.7059,
+          1.7059,
+          11.6617
+        ],
+        "seat_low": [
+          -2.5456,
+          2.5456,
+          11.9025
         ],
         "seat_bottom": [
-          -2.4395,
-          2.4395,
-          13.0776
+          -2.5456,
+          2.5456,
+          13.2025
         ],
         "seat_top": [
-          -2.4395,
-          2.4395,
-          13.2726
+          -2.5456,
+          2.5456,
+          13.3975
         ],
         "tip": [
-          -2.1118,
-          2.1118,
-          13.7259
+          -2.5183,
+          2.5183,
+          13.8509
         ]
       },
       "bbox": [
         [
-          -2.939,
-          -0.075,
-          8.492
+          -3.166,
+          -0.125,
+          8.265
         ],
         [
-          -1.03,
-          2.939,
-          14.226
+          -1.006,
+          3.167,
+          14.501
         ]
       ],
       "centroid": [
-        -1.832,
-        1.508,
-        11.442
+        -2.032,
+        1.719,
+        11.456
       ],
-      "triangles": 4294
+      "triangles": 5302
     },
     {
       "id": "prong[2]",
@@ -241,18 +266,24 @@
         "head.seat_overlap",
         "head.tip_over_crown",
         "head.prong_rotation_deg",
-        "head.prongs"
+        "head.prongs",
+        "head.tip_d",
+        "head.tip_bite",
+        "head.pavilion_offset"
       ],
       "params": {
-        "head.prong_d": 1.0,
-        "head.seat_overlap": 0.3,
+        "head.prong_d": 1.1,
+        "head.seat_overlap": 0.2,
         "head.tip_over_crown": 0.45,
         "head.prong_rotation_deg": 45.0,
-        "head.prongs": 4
+        "head.prongs": 4,
+        "head.tip_d": 1.3,
+        "head.tip_bite": 0.1,
+        "head.pavilion_offset": 0.95
       },
       "derived": {
         "angle_deg": 225.0,
-        "residual_after_seat": 0.7
+        "residual_after_seat": 0.9
       },
       "shared_with": [
         "prong[0]",
@@ -263,47 +294,52 @@
         "root": [
           -1.5556,
           -0.4243,
-          8.9925
+          8.8148
         ],
         "gallery": [
-          -1.5291,
-          -1.5291,
-          11.5367
+          -1.7059,
+          -1.7059,
+          11.6617
+        ],
+        "seat_low": [
+          -2.5456,
+          -2.5456,
+          11.9025
         ],
         "seat_bottom": [
-          -2.4395,
-          -2.4395,
-          13.0776
+          -2.5456,
+          -2.5456,
+          13.2025
         ],
         "seat_top": [
-          -2.4395,
-          -2.4395,
-          13.2726
+          -2.5456,
+          -2.5456,
+          13.3975
         ],
         "tip": [
-          -2.1118,
-          -2.1118,
-          13.7259
+          -2.5183,
+          -2.5183,
+          13.8509
         ]
       },
       "bbox": [
         [
-          -2.939,
-          -2.939,
-          8.492
+          -3.166,
+          -3.167,
+          8.265
         ],
         [
-          -1.029,
-          0.075,
-          14.226
+          -1.006,
+          0.125,
+          14.501
         ]
       ],
       "centroid": [
-        -1.832,
-        -1.508,
-        11.442
+        -2.032,
+        -1.719,
+        11.456
       ],
-      "triangles": 4300
+      "triangles": 5324
     },
     {
       "id": "prong[3]",
@@ -313,18 +349,24 @@
         "head.seat_overlap",
         "head.tip_over_crown",
         "head.prong_rotation_deg",
-        "head.prongs"
+        "head.prongs",
+        "head.tip_d",
+        "head.tip_bite",
+        "head.pavilion_offset"
       ],
       "params": {
-        "head.prong_d": 1.0,
-        "head.seat_overlap": 0.3,
+        "head.prong_d": 1.1,
+        "head.seat_overlap": 0.2,
         "head.tip_over_crown": 0.45,
         "head.prong_rotation_deg": 45.0,
-        "head.prongs": 4
+        "head.prongs": 4,
+        "head.tip_d": 1.3,
+        "head.tip_bite": 0.1,
+        "head.pavilion_offset": 0.95
       },
       "derived": {
         "angle_deg": 315.0,
-        "residual_after_seat": 0.7
+        "residual_after_seat": 0.9
       },
       "shared_with": [
         "prong[0]",
@@ -335,47 +377,52 @@
         "root": [
           1.5556,
           -0.4243,
-          8.9925
+          8.8148
         ],
         "gallery": [
-          1.5291,
-          -1.5291,
-          11.5367
+          1.7059,
+          -1.7059,
+          11.6617
+        ],
+        "seat_low": [
+          2.5456,
+          -2.5456,
+          11.9025
         ],
         "seat_bottom": [
-          2.4395,
-          -2.4395,
-          13.0776
+          2.5456,
+          -2.5456,
+          13.2025
         ],
         "seat_top": [
-          2.4395,
-          -2.4395,
-          13.2726
+          2.5456,
+          -2.5456,
+          13.3975
         ],
         "tip": [
-          2.1118,
-          -2.1118,
-          13.7259
+          2.5183,
+          -2.5183,
+          13.8509
         ]
       },
       "bbox": [
         [
-          1.029,
-          -2.94,
-          8.492
+          1.006,
+          -3.167,
+          8.265
         ],
         [
-          2.94,
-          0.075,
-          14.226
+          3.168,
+          0.125,
+          14.501
         ]
       ],
       "centroid": [
-        1.832,
-        -1.508,
-        11.442
+        2.032,
+        -1.719,
+        11.456
       ],
-      "triangles": 3640
+      "triangles": 5124
     },
     {
       "id": "gallery",
@@ -389,35 +436,35 @@
         "head.gallery": true
       },
       "derived": {
-        "ring_radius": 2.163,
-        "z": 11.537
+        "ring_radius": 2.413,
+        "z": 11.662
       },
       "shared_with": [],
       "anchors": {
         "center": [
           0,
           0,
-          11.5367
+          11.6617
         ]
       },
       "bbox": [
         [
-          -2.609,
-          -2.612,
-          11.087
+          -2.859,
+          -2.862,
+          11.212
         ],
         [
-          2.613,
-          2.612,
-          11.987
+          2.863,
+          2.862,
+          12.112
         ]
       ],
       "centroid": [
         -0.0,
         -0.0,
-        11.536
+        11.662
       ],
-      "triangles": 7560
+      "triangles": 7938
     },
     {
       "id": "stone[0]",
@@ -432,47 +479,47 @@
         "stone.carat": 1.0,
         "stone.diameter": null,
         "stone.cut": "round_brilliant",
-        "head.culet_clearance": 0.3
+        "head.culet_clearance": 0.6
       },
       "derived": {
         "diameter_mm": 6.5,
         "total_depth": 4.004,
-        "z_girdle": 13.175
+        "z_girdle": 13.3
       },
       "shared_with": [],
       "anchors": {
         "table": [
           0,
           0,
-          14.2801
+          14.405
         ],
         "girdle": [
           0,
           0,
-          13.1751
+          13.3
         ],
         "culet": [
           0,
           0,
-          10.2761
+          10.401
         ]
       },
       "bbox": [
         [
           -3.25,
           -3.25,
-          10.276
+          10.401
         ],
         [
           3.25,
           3.25,
-          14.28
+          14.405
         ]
       ],
       "centroid": [
         0.0,
         0.0,
-        12.964
+        13.089
       ],
       "triangles": 287
     }
