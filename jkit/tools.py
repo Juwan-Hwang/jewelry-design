@@ -541,15 +541,11 @@ def t_tag_release(a):
     if dirty:
         raise ToolError("uncommitted changes in the design, rules/ or jkit/", "commit_design first; tags mark gated commits",
                         dirty=dirty.splitlines()[:20])
-    committed = _load(os.path.join(d, "gate.json"))
-    fp = fingerprint(did)
-    if not committed or not committed.get("ok") or committed.get("fingerprint") != fp:
-        g, _ = _passing_gate(did, allow_cached=True)
-        if not g.get("ok"):
-            return {"ok": False, "error": "gate FAILED on HEAD - tag refused", "gate": _gate_summary(g)}
-        if committed is None or committed.get("fingerprint") != fp:
-            return {"ok": False, "error": "committed gate.json does not match the files at HEAD",
-                    "hint": "run commit_design (it records the passing gate) and tag again"}
+    # tree is clean, so the files on disk are exactly HEAD: gate them (cached verdict only if fingerprint matches)
+    g, cached = _passing_gate(did, allow_cached=True)
+    if not g.get("ok"):
+        return {"ok": False, "error": "gate FAILED on HEAD - tag refused", "gate": _gate_summary(g)}
+    fp = g.get("fingerprint")
     tags = _git("tag", "--list", f"{did}-v*").split()
     nums = [int(t.rsplit("-v", 1)[1]) for t in tags if t.rsplit("-v", 1)[1].isdigit()]
     v = int(a.get("version") or (max(nums) + 1 if nums else 1))
@@ -557,7 +553,8 @@ def t_tag_release(a):
     if tag in tags:
         raise ToolError(f"tag {tag} exists", "omit version to take the next number")
     _git("tag", "-a", tag, "-m", a.get("message") or f"{did} v{v}: gate PASS (fingerprint {fp[:12]})")
-    res = {"ok": True, "id": did, "tag": tag, "commit": _git("rev-parse", "--short", "HEAD"), "gate": {"ok": True}}
+    res = {"ok": True, "id": did, "tag": tag, "commit": _git("rev-parse", "--short", "HEAD"),
+           "gate": {"ok": True, "cached_verdict": cached, "fingerprint": fp}}
     if a.get("push"):
         p = subprocess.run(["git", "push", "-q", "origin", tag], cwd=root(), capture_output=True, text=True)
         res["pushed"] = p.returncode == 0
@@ -634,7 +631,7 @@ TOOLS = [
                         "push": {"type": "boolean", "default": False},
                         "allow_stale_previews": {"type": "boolean", "default": False}}, ["id", "message"])},
     {"name": "tag_release", "fn": t_tag_release, "write": True,
-     "description": "Tag <id>-v<n> on HEAD ONLY if the committed gate.json passes and matches the files at HEAD (clean tree). Tags are what workshops receive.",
+     "description": "Tag <id>-v<n> on HEAD ONLY if the tree is clean and the gate passes on exactly the files at HEAD. Tags are what workshops receive.",
      "input_schema": S({"id": ID, "version": {"type": "integer", "minimum": 1}, "message": {"type": "string"},
                         "push": {"type": "boolean", "default": False}}, ["id"])},
     {"name": "ring_size", "fn": t_ring_size, "write": False,

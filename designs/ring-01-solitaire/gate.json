@@ -1,1 +1,802 @@
-{"design": "ring-01-solitaire", "rules_sha256": "d2e034ec6cd1a666be620d66c6debe1a12e379bf564d38bda4a42491a2ea62ef", "rules_lock": "d2e034ec6cd1a666be620d66c6debe1a12e379bf564d38bda4a42491a2ea62ef", "rules_locked": true, "ok": true, "failed": [], "warnings": [], "n_checks": 49, "checks": [{"id": "rules.locked", "status": "pass", "measured": {"sha256": "d2e034ec6cd1a666be620d66c6debe1a12e379bf564d38bda4a42491a2ea62ef", "lock": "d2e034ec6cd1a666be620d66c6debe1a12e379bf564d38bda4a42491a2ea62ef"}, "limit": "sha256(rules/gate.json) == rules/gate.lock", "cmp": null, "unit": null, "source": ["https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"]}, {"id": "build.fresh", "status": "pass", "measured": {"spec_sha1": "a315ff16cd2e546787fe44e0411ae5258cf512a9", "built_sha1": "a315ff16cd2e546787fe44e0411ae5258cf512a9"}, "limit": "out/report.json spec_sha1 == sha1(design.json)", "cmp": null, "unit": null, "source": ["https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"]}, {"id": "files.present", "status": "pass", "measured": {"missing": []}, "limit": "metal.step, assembly.step, <id>.stl, preview.glb, parts.json exist", "cmp": null, "unit": null, "source": ["https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"]}, {"id": "step.reimport_valid", "status": "pass", "measured": {"metal_solids": 1, "assembly_solids": 2, "all_valid": true}, "limit": "metal.step re-imports as exactly 1 valid solid; assembly.step all solids valid", "cmp": null, "unit": null, "source": ["https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"]}, {"id": "mesh.watertight", "status": "pass", "measured": {"watertight": true, "winding_consistent": true}, "limit": "STL watertight and winding-consistent", "cmp": null, "unit": null, "source": ["https://i.materialise.com/en/3d-printing-materials/gold/design-guide"]}, {"id": "metal.single_body", "status": "pass", "measured": 1.0, "limit": 1, "cmp": "==", "unit": "bodies", "source": ["https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"], "note": "stl_bodies=1, step_solids=1"}, {"id": "stl_step.volume_agree", "status": "pass", "measured": 0.0002, "limit": 0.01, "cmp": "<=", "unit": "relative", "source": ["https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"]}, {"id": "weight.range", "status": "pass", "measured": 3.27, "limit": [1.5, 12.0], "cmp": "in", "unit": "g", "source": ["https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"]}, {"id": "size.matches_declared", "status": "pass", "measured": 0.0, "limit": 0.5, "cmp": "<=", "unit": "fraction of local size step", "source": ["https://cdn.chowsangsang.com/eshop/hk/web/Ring_Size_Chi.pdf"], "note": "measured 50.90 mm vs hk 12 = 50.9 mm (step 1.0 mm)"}, {"id": "stone.interference", "status": "pass", "measured": 0.0, "limit": 0.01, "cmp": "<=", "unit": "mm3", "source": ["https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"], "part": "stone[0]"}, {"id": "culet.finger_clearance", "status": "pass", "measured": 2.3, "limit": 0.5, "cmp": ">=", "unit": "mm", "source": ["https://assets.stullercloud.com/das/118331137.pdf"], "part": "stone[0]"}, {"id": "culet.metal_clearance", "status": "pass", "measured": 0.6027, "limit": 0.5, "cmp": ">=", "unit": "mm", "source": ["https://assets.stullercloud.com/das/118331137.pdf"], "part": "stone[0]"}, {"id": "stone.carat_vs_declared", "status": "pass", "measured": 0.0267, "limit": 0.1, "cmp": "<=", "unit": "relative", "source": ["https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"], "part": "stone[0]", "note": "measured 1.027 ct vs declared 1.0 ct"}, {"id": "wall.band", "status": "pass", "measured": 1.6989, "limit": 1.0, "cmp": ">=", "unit": "mm", "source": ["https://i.materialise.com/en/3d-printing-materials/gold/design-guide", "https://www.3dwerk.com.au/design-for-casting-guide"], "part": "band"}, {"id": "wall.prong_shaft", "status": "pass", "measured": 1.1, "limit": 0.8, "cmp": ">=", "unit": "mm", "source": ["https://i.materialise.com/en/3d-printing-materials/gold/design-guide", "https://www.shapeways.com/materials/gold"], "part": "prong[0].shaft"}, {"id": "wall.prong_tip", "status": "pass", "measured": 1.198, "limit": 0.8, "cmp": ">=", "unit": "mm", "source": ["https://i.materialise.com/en/3d-printing-materials/gold/design-guide", "https://www.shapeways.com/materials/gold"], "part": "prong[0].tip"}, {"id": "wall.prong_seat", "status": "pass", "measured": 0.866, "limit": 0.5, "cmp": ">=", "unit": "mm", "source": ["https://www.cooksongold.com/precious-metal-casting/design-guidelines", "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"], "part": "prong[0].seat"}, {"id": "wall.prong_tip_ge_1ct", "status": "pass", "measured": 1.198, "limit": 1.0, "cmp": ">=", "unit": "mm", "source": ["https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html", "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"], "part": "prong[0].tip"}, {"id": "wall.prong_tip_ge_1ct", "status": "pass", "measured": 1.1, "limit": 1.0, "cmp": ">=", "unit": "mm", "source": ["https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html", "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"], "part": "prong[0].shaft"}, {"id": "seat.depth_fraction", "status": "pass", "measured": 0.2125, "limit": 0.25, "cmp": "<=", "unit": "fraction of prong", "source": ["https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"], "part": "prong[0]", "note": "nominal prong width (shaft median) 1.100 mm"}, {"id": "retention.tip_above_girdle", "status": "pass", "measured": {"z_max": 14.499, "girdle_top": 13.397}, "limit": "each retaining prong has metal above the measured girdle top", "cmp": null, "unit": null, "source": ["https://assets.stullercloud.com/das/118331137.pdf"], "part": "prong[0]"}, {"id": "retention.girdle_overlap", "status": "pass", "measured": 0.3359, "limit": 0.15, "cmp": ">=", "unit": "mm", "source": ["https://www.3dwerk.com.au/design-for-casting-guide", "https://assets.stullercloud.com/das/118331137.pdf"], "part": "prong[0]"}, {"id": "wall.prong_shaft", "status": "pass", "measured": 1.1, "limit": 0.8, "cmp": ">=", "unit": "mm", "source": ["https://i.materialise.com/en/3d-printing-materials/gold/design-guide", "https://www.shapeways.com/materials/gold"], "part": "prong[1].shaft"}, {"id": "wall.prong_tip", "status": "pass", "measured": 1.202, "limit": 0.8, "cmp": ">=", "unit": "mm", "source": ["https://i.materialise.com/en/3d-printing-materials/gold/design-guide", "https://www.shapeways.com/materials/gold"], "part": "prong[1].tip"}, {"id": "wall.prong_seat", "status": "pass", "measured": 0.854, "limit": 0.5, "cmp": ">=", "unit": "mm", "source": ["https://www.cooksongold.com/precious-metal-casting/design-guidelines", "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"], "part": "prong[1].seat"}, {"id": "wall.prong_tip_ge_1ct", "status": "pass", "measured": 1.202, "limit": 1.0, "cmp": ">=", "unit": "mm", "source": ["https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html", "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"], "part": "prong[1].tip"}, {"id": "wall.prong_tip_ge_1ct", "status": "pass", "measured": 1.1, "limit": 1.0, "cmp": ">=", "unit": "mm", "source": ["https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html", "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"], "part": "prong[1].shaft"}, {"id": "seat.depth_fraction", "status": "pass", "measured": 0.2234, "limit": 0.25, "cmp": "<=", "unit": "fraction of prong", "source": ["https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"], "part": "prong[1]", "note": "nominal prong width (shaft median) 1.100 mm"}, {"id": "retention.tip_above_girdle", "status": "pass", "measured": {"z_max": 14.496, "girdle_top": 13.397}, "limit": "each retaining prong has metal above the measured girdle top", "cmp": null, "unit": null, "source": ["https://assets.stullercloud.com/das/118331137.pdf"], "part": "prong[1]"}, {"id": "retention.girdle_overlap", "status": "pass", "measured": 0.3375, "limit": 0.15, "cmp": ">=", "unit": "mm", "source": ["https://www.3dwerk.com.au/design-for-casting-guide", "https://assets.stullercloud.com/das/118331137.pdf"], "part": "prong[1]"}, {"id": "wall.prong_shaft", "status": "pass", "measured": 1.1, "limit": 0.8, "cmp": ">=", "unit": "mm", "source": ["https://i.materialise.com/en/3d-printing-materials/gold/design-guide", "https://www.shapeways.com/materials/gold"], "part": "prong[2].shaft"}, {"id": "wall.prong_tip", "status": "pass", "measured": 1.205, "limit": 0.8, "cmp": ">=", "unit": "mm", "source": ["https://i.materialise.com/en/3d-printing-materials/gold/design-guide", "https://www.shapeways.com/materials/gold"], "part": "prong[2].tip"}, {"id": "wall.prong_seat", "status": "pass", "measured": 0.861, "limit": 0.5, "cmp": ">=", "unit": "mm", "source": ["https://www.cooksongold.com/precious-metal-casting/design-guidelines", "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"], "part": "prong[2].seat"}, {"id": "wall.prong_tip_ge_1ct", "status": "pass", "measured": 1.205, "limit": 1.0, "cmp": ">=", "unit": "mm", "source": ["https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html", "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"], "part": "prong[2].tip"}, {"id": "wall.prong_tip_ge_1ct", "status": "pass", "measured": 1.1, "limit": 1.0, "cmp": ">=", "unit": "mm", "source": ["https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html", "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"], "part": "prong[2].shaft"}, {"id": "seat.depth_fraction", "status": "pass", "measured": 0.2171, "limit": 0.25, "cmp": "<=", "unit": "fraction of prong", "source": ["https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"], "part": "prong[2]", "note": "nominal prong width (shaft median) 1.100 mm"}, {"id": "retention.tip_above_girdle", "status": "pass", "measured": {"z_max": 14.498, "girdle_top": 13.397}, "limit": "each retaining prong has metal above the measured girdle top", "cmp": null, "unit": null, "source": ["https://assets.stullercloud.com/das/118331137.pdf"], "part": "prong[2]"}, {"id": "retention.girdle_overlap", "status": "pass", "measured": 0.3338, "limit": 0.15, "cmp": ">=", "unit": "mm", "source": ["https://www.3dwerk.com.au/design-for-casting-guide", "https://assets.stullercloud.com/das/118331137.pdf"], "part": "prong[2]"}, {"id": "wall.prong_shaft", "status": "pass", "measured": 1.1, "limit": 0.8, "cmp": ">=", "unit": "mm", "source": ["https://i.materialise.com/en/3d-printing-materials/gold/design-guide", "https://www.shapeways.com/materials/gold"], "part": "prong[3].shaft"}, {"id": "wall.prong_tip", "status": "pass", "measured": 1.197, "limit": 0.8, "cmp": ">=", "unit": "mm", "source": ["https://i.materialise.com/en/3d-printing-materials/gold/design-guide", "https://www.shapeways.com/materials/gold"], "part": "prong[3].tip"}, {"id": "wall.prong_seat", "status": "pass", "measured": 0.865, "limit": 0.5, "cmp": ">=", "unit": "mm", "source": ["https://www.cooksongold.com/precious-metal-casting/design-guidelines", "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"], "part": "prong[3].seat"}, {"id": "wall.prong_tip_ge_1ct", "status": "pass", "measured": 1.197, "limit": 1.0, "cmp": ">=", "unit": "mm", "source": ["https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html", "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"], "part": "prong[3].tip"}, {"id": "wall.prong_tip_ge_1ct", "status": "pass", "measured": 1.1, "limit": 1.0, "cmp": ">=", "unit": "mm", "source": ["https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html", "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"], "part": "prong[3].shaft"}, {"id": "seat.depth_fraction", "status": "pass", "measured": 0.2134, "limit": 0.25, "cmp": "<=", "unit": "fraction of prong", "source": ["https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"], "part": "prong[3]", "note": "nominal prong width (shaft median) 1.100 mm"}, {"id": "retention.tip_above_girdle", "status": "pass", "measured": {"z_max": 14.5, "girdle_top": 13.397}, "limit": "each retaining prong has metal above the measured girdle top", "cmp": null, "unit": null, "source": ["https://assets.stullercloud.com/das/118331137.pdf"], "part": "prong[3]"}, {"id": "retention.girdle_overlap", "status": "pass", "measured": 0.3377, "limit": 0.15, "cmp": ">=", "unit": "mm", "source": ["https://www.3dwerk.com.au/design-for-casting-guide", "https://assets.stullercloud.com/das/118331137.pdf"], "part": "prong[3]"}, {"id": "wall.gallery", "status": "pass", "measured": 0.8994, "limit": 0.8, "cmp": ">=", "unit": "mm", "source": ["https://i.materialise.com/en/3d-printing-materials/gold/design-guide", "https://www.shapeways.com/materials/gold", "https://www.cooksongold.com/precious-metal-casting/design-guidelines"], "part": "gallery"}, {"id": "retention.min_prongs", "status": "pass", "measured": 4.0, "limit": 3, "cmp": ">=", "unit": "prongs", "source": ["https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"], "note": "retaining: ['prong[0]', 'prong[1]', 'prong[2]', 'prong[3]']"}, {"id": "openings.min_gap", "status": "pass", "measured": 1.6561, "limit": 0.5, "cmp": ">=", "unit": "mm", "source": ["https://assets.stullercloud.com/das/118331137.pdf"]}], "measured": {"volume_mm3": 209.59, "weight_g": 3.27, "metal_density": 15.6, "inner_diameter_mm": 16.202, "inner_circumference_mm": 50.9, "size": {"declared": {"system": "hk", "value": 12, "circumference_mm": 50.9, "step_mm": 1.0, "source": "https://cdn.chowsangsang.com/eshop/hk/web/Ring_Size_Chi.pdf"}, "nearest": {"hk": 12.0, "cn": 11.0, "us": 5.5, "uk": "K", "jp": 10.0, "eu": 51.0}}, "stones": [{"girdle_diameter_mm": 6.5, "girdle_z_mm": [13.202, 13.397], "culet_xyz": [0.0, 0.0, 10.401], "volume_mm3": 58.34, "carat_measured": 1.027}], "gaps": {"n": 74, "min": 1.654, "p01": 1.656}, "walls": {"band": {"all": {"n": 1486, "stat": 1.699, "min": 1.1, "median": 1.916}}, "prong[0]": {"tip": {"n": 317, "stat": 1.198, "min": 0.893, "median": 1.299}, "seat": {"n": 117, "stat": 0.866, "min": 0.703, "median": 1.1}, "shaft": {"n": 478, "stat": 1.1, "min": 0.9, "median": 1.1}}, "prong[1]": {"tip": {"n": 321, "stat": 1.202, "min": 0.945, "median": 1.299}, "seat": {"n": 115, "stat": 0.854, "min": 0.675, "median": 1.1}, "shaft": {"n": 467, "stat": 1.1, "min": 0.9, "median": 1.1}}, "prong[2]": {"tip": {"n": 322, "stat": 1.205, "min": 0.874, "median": 1.299}, "seat": {"n": 114, "stat": 0.861, "min": 0.709, "median": 1.1}, "shaft": {"n": 455, "stat": 1.1, "min": 0.899, "median": 1.1}}, "prong[3]": {"tip": {"n": 338, "stat": 1.197, "min": 0.869, "median": 1.299}, "seat": {"n": 117, "stat": 0.865, "min": 0.773, "median": 1.1}, "shaft": {"n": 487, "stat": 1.1, "min": 0.9, "median": 1.1}}, "gallery": {"all": {"n": 1428, "stat": 0.899, "min": 0.899, "median": 0.9}}}, "region_statistic": "p10"}, "seconds": 40.8}
+{
+ "design": "ring-01-solitaire",
+ "rules_sha256": "d2e034ec6cd1a666be620d66c6debe1a12e379bf564d38bda4a42491a2ea62ef",
+ "rules_lock": "d2e034ec6cd1a666be620d66c6debe1a12e379bf564d38bda4a42491a2ea62ef",
+ "rules_locked": true,
+ "ok": true,
+ "failed": [],
+ "warnings": [],
+ "n_checks": 49,
+ "checks": [
+  {
+   "id": "rules.locked",
+   "status": "pass",
+   "measured": {
+    "sha256": "d2e034ec6cd1a666be620d66c6debe1a12e379bf564d38bda4a42491a2ea62ef",
+    "lock": "d2e034ec6cd1a666be620d66c6debe1a12e379bf564d38bda4a42491a2ea62ef"
+   },
+   "limit": "sha256(rules/gate.json) == rules/gate.lock",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ]
+  },
+  {
+   "id": "build.fresh",
+   "status": "pass",
+   "measured": {
+    "spec_sha1": "a315ff16cd2e546787fe44e0411ae5258cf512a9",
+    "built_sha1": "a315ff16cd2e546787fe44e0411ae5258cf512a9"
+   },
+   "limit": "out/report.json spec_sha1 == sha1(design.json)",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ]
+  },
+  {
+   "id": "files.present",
+   "status": "pass",
+   "measured": {
+    "missing": []
+   },
+   "limit": "metal.step, assembly.step, <id>.stl, preview.glb, parts.json exist",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ]
+  },
+  {
+   "id": "step.reimport_valid",
+   "status": "pass",
+   "measured": {
+    "metal_solids": 1,
+    "assembly_solids": 2,
+    "all_valid": true
+   },
+   "limit": "metal.step re-imports as exactly 1 valid solid; assembly.step all solids valid",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ]
+  },
+  {
+   "id": "mesh.watertight",
+   "status": "pass",
+   "measured": {
+    "watertight": true,
+    "winding_consistent": true
+   },
+   "limit": "STL watertight and winding-consistent",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide"
+   ]
+  },
+  {
+   "id": "metal.single_body",
+   "status": "pass",
+   "measured": 1.0,
+   "limit": 1,
+   "cmp": "==",
+   "unit": "bodies",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "note": "stl_bodies=1, step_solids=1"
+  },
+  {
+   "id": "stl_step.volume_agree",
+   "status": "pass",
+   "measured": 0.0002,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "relative",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ]
+  },
+  {
+   "id": "weight.range",
+   "status": "pass",
+   "measured": 3.27,
+   "limit": [
+    1.5,
+    12.0
+   ],
+   "cmp": "in",
+   "unit": "g",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ]
+  },
+  {
+   "id": "size.matches_declared",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.5,
+   "cmp": "<=",
+   "unit": "fraction of local size step",
+   "source": [
+    "https://cdn.chowsangsang.com/eshop/hk/web/Ring_Size_Chi.pdf"
+   ],
+   "note": "measured 50.90 mm vs hk 12 = 50.9 mm (step 1.0 mm)"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[0]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 2.3,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]"
+  },
+  {
+   "id": "culet.metal_clearance",
+   "status": "pass",
+   "measured": 0.6027,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]"
+  },
+  {
+   "id": "stone.carat_vs_declared",
+   "status": "pass",
+   "measured": 0.0267,
+   "limit": 0.1,
+   "cmp": "<=",
+   "unit": "relative",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[0]",
+   "note": "measured 1.027 ct vs declared 1.0 ct"
+  },
+  {
+   "id": "wall.band",
+   "status": "pass",
+   "measured": 1.6989,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.3dwerk.com.au/design-for-casting-guide"
+   ],
+   "part": "band"
+  },
+  {
+   "id": "wall.prong_shaft",
+   "status": "pass",
+   "measured": 1.1,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[0].shaft"
+  },
+  {
+   "id": "wall.prong_tip",
+   "status": "pass",
+   "measured": 1.198,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[0].tip"
+  },
+  {
+   "id": "wall.prong_seat",
+   "status": "pass",
+   "measured": 0.866,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.cooksongold.com/precious-metal-casting/design-guidelines",
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[0].seat"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.198,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[0].tip"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.1,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[0].shaft"
+  },
+  {
+   "id": "seat.depth_fraction",
+   "status": "pass",
+   "measured": 0.2125,
+   "limit": 0.25,
+   "cmp": "<=",
+   "unit": "fraction of prong",
+   "source": [
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[0]",
+   "note": "nominal prong width (shaft median) 1.100 mm"
+  },
+  {
+   "id": "retention.tip_above_girdle",
+   "status": "pass",
+   "measured": {
+    "z_max": 14.499,
+    "girdle_top": 13.397
+   },
+   "limit": "each retaining prong has metal above the measured girdle top",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[0]"
+  },
+  {
+   "id": "retention.girdle_overlap",
+   "status": "pass",
+   "measured": 0.3359,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.3dwerk.com.au/design-for-casting-guide",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[0]"
+  },
+  {
+   "id": "wall.prong_shaft",
+   "status": "pass",
+   "measured": 1.1,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[1].shaft"
+  },
+  {
+   "id": "wall.prong_tip",
+   "status": "pass",
+   "measured": 1.202,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[1].tip"
+  },
+  {
+   "id": "wall.prong_seat",
+   "status": "pass",
+   "measured": 0.854,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.cooksongold.com/precious-metal-casting/design-guidelines",
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[1].seat"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.202,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[1].tip"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.1,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[1].shaft"
+  },
+  {
+   "id": "seat.depth_fraction",
+   "status": "pass",
+   "measured": 0.2234,
+   "limit": 0.25,
+   "cmp": "<=",
+   "unit": "fraction of prong",
+   "source": [
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[1]",
+   "note": "nominal prong width (shaft median) 1.100 mm"
+  },
+  {
+   "id": "retention.tip_above_girdle",
+   "status": "pass",
+   "measured": {
+    "z_max": 14.496,
+    "girdle_top": 13.397
+   },
+   "limit": "each retaining prong has metal above the measured girdle top",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[1]"
+  },
+  {
+   "id": "retention.girdle_overlap",
+   "status": "pass",
+   "measured": 0.3375,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.3dwerk.com.au/design-for-casting-guide",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[1]"
+  },
+  {
+   "id": "wall.prong_shaft",
+   "status": "pass",
+   "measured": 1.1,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[2].shaft"
+  },
+  {
+   "id": "wall.prong_tip",
+   "status": "pass",
+   "measured": 1.205,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[2].tip"
+  },
+  {
+   "id": "wall.prong_seat",
+   "status": "pass",
+   "measured": 0.861,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.cooksongold.com/precious-metal-casting/design-guidelines",
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[2].seat"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.205,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[2].tip"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.1,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[2].shaft"
+  },
+  {
+   "id": "seat.depth_fraction",
+   "status": "pass",
+   "measured": 0.2171,
+   "limit": 0.25,
+   "cmp": "<=",
+   "unit": "fraction of prong",
+   "source": [
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[2]",
+   "note": "nominal prong width (shaft median) 1.100 mm"
+  },
+  {
+   "id": "retention.tip_above_girdle",
+   "status": "pass",
+   "measured": {
+    "z_max": 14.498,
+    "girdle_top": 13.397
+   },
+   "limit": "each retaining prong has metal above the measured girdle top",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[2]"
+  },
+  {
+   "id": "retention.girdle_overlap",
+   "status": "pass",
+   "measured": 0.3338,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.3dwerk.com.au/design-for-casting-guide",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[2]"
+  },
+  {
+   "id": "wall.prong_shaft",
+   "status": "pass",
+   "measured": 1.1,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[3].shaft"
+  },
+  {
+   "id": "wall.prong_tip",
+   "status": "pass",
+   "measured": 1.197,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[3].tip"
+  },
+  {
+   "id": "wall.prong_seat",
+   "status": "pass",
+   "measured": 0.865,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.cooksongold.com/precious-metal-casting/design-guidelines",
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[3].seat"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.197,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[3].tip"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.1,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[3].shaft"
+  },
+  {
+   "id": "seat.depth_fraction",
+   "status": "pass",
+   "measured": 0.2134,
+   "limit": 0.25,
+   "cmp": "<=",
+   "unit": "fraction of prong",
+   "source": [
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[3]",
+   "note": "nominal prong width (shaft median) 1.100 mm"
+  },
+  {
+   "id": "retention.tip_above_girdle",
+   "status": "pass",
+   "measured": {
+    "z_max": 14.5,
+    "girdle_top": 13.397
+   },
+   "limit": "each retaining prong has metal above the measured girdle top",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[3]"
+  },
+  {
+   "id": "retention.girdle_overlap",
+   "status": "pass",
+   "measured": 0.3377,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.3dwerk.com.au/design-for-casting-guide",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[3]"
+  },
+  {
+   "id": "wall.gallery",
+   "status": "pass",
+   "measured": 0.8994,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold",
+    "https://www.cooksongold.com/precious-metal-casting/design-guidelines"
+   ],
+   "part": "gallery"
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 4.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "note": "retaining: ['prong[0]', 'prong[1]', 'prong[2]', 'prong[3]']"
+  },
+  {
+   "id": "openings.min_gap",
+   "status": "pass",
+   "measured": 1.6561,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ]
+  }
+ ],
+ "measured": {
+  "volume_mm3": 209.59,
+  "weight_g": 3.27,
+  "metal_density": 15.6,
+  "inner_diameter_mm": 16.202,
+  "inner_circumference_mm": 50.9,
+  "size": {
+   "declared": {
+    "system": "hk",
+    "value": 12,
+    "circumference_mm": 50.9,
+    "step_mm": 1.0,
+    "source": "https://cdn.chowsangsang.com/eshop/hk/web/Ring_Size_Chi.pdf"
+   },
+   "nearest": {
+    "hk": 12.0,
+    "cn": 11.0,
+    "us": 5.5,
+    "uk": "K",
+    "jp": 10.0,
+    "eu": 51.0
+   }
+  },
+  "stones": [
+   {
+    "girdle_diameter_mm": 6.5,
+    "girdle_z_mm": [
+     13.202,
+     13.397
+    ],
+    "culet_xyz": [
+     0.0,
+     0.0,
+     10.401
+    ],
+    "volume_mm3": 58.34,
+    "carat_measured": 1.027
+   }
+  ],
+  "gaps": {
+   "n": 74,
+   "min": 1.654,
+   "p01": 1.656
+  },
+  "walls": {
+   "band": {
+    "all": {
+     "n": 1486,
+     "stat": 1.699,
+     "min": 1.1,
+     "median": 1.916
+    }
+   },
+   "prong[0]": {
+    "tip": {
+     "n": 317,
+     "stat": 1.198,
+     "min": 0.893,
+     "median": 1.299
+    },
+    "seat": {
+     "n": 117,
+     "stat": 0.866,
+     "min": 0.703,
+     "median": 1.1
+    },
+    "shaft": {
+     "n": 478,
+     "stat": 1.1,
+     "min": 0.9,
+     "median": 1.1
+    }
+   },
+   "prong[1]": {
+    "tip": {
+     "n": 321,
+     "stat": 1.202,
+     "min": 0.945,
+     "median": 1.299
+    },
+    "seat": {
+     "n": 115,
+     "stat": 0.854,
+     "min": 0.675,
+     "median": 1.1
+    },
+    "shaft": {
+     "n": 467,
+     "stat": 1.1,
+     "min": 0.9,
+     "median": 1.1
+    }
+   },
+   "prong[2]": {
+    "tip": {
+     "n": 322,
+     "stat": 1.205,
+     "min": 0.874,
+     "median": 1.299
+    },
+    "seat": {
+     "n": 114,
+     "stat": 0.861,
+     "min": 0.709,
+     "median": 1.1
+    },
+    "shaft": {
+     "n": 455,
+     "stat": 1.1,
+     "min": 0.899,
+     "median": 1.1
+    }
+   },
+   "prong[3]": {
+    "tip": {
+     "n": 338,
+     "stat": 1.197,
+     "min": 0.869,
+     "median": 1.299
+    },
+    "seat": {
+     "n": 117,
+     "stat": 0.865,
+     "min": 0.773,
+     "median": 1.1
+    },
+    "shaft": {
+     "n": 487,
+     "stat": 1.1,
+     "min": 0.9,
+     "median": 1.1
+    }
+   },
+   "gallery": {
+    "all": {
+     "n": 1428,
+     "stat": 0.899,
+     "min": 0.899,
+     "median": 0.9
+    }
+   }
+  },
+  "region_statistic": "p10"
+ },
+ "seconds": 39.9,
+ "spec_sha1": "a315ff16cd2e546787fe44e0411ae5258cf512a9",
+ "fingerprint": "1e153c63ab4d83d2fd14ab06ef6d90adea51ea214dd127e92f99d69a9a420df7",
+ "ts": 1797533666.2346883
+}

@@ -9,7 +9,7 @@ API keys come ONLY from env vars (api_key_env, else JKIT_API_KEY, OPENAI_API_KEY
 written to files, events or output. System prompt = AGENTS.md. Tool calls are logged with actor "agent:<model>".
 The agent sees the same registry as every other face, so it cannot bypass the gate either.
 """
-import json, os, time, urllib.request, urllib.error
+import json, os, time, urllib.parse, urllib.request, urllib.error
 from . import tools, events
 
 DEFAULTS = {"provider": "openai", "base_url": "https://api.openai.com/v1", "model": "gpt-4o-mini",
@@ -53,8 +53,11 @@ def system_prompt():
 def _post(url, body, headers, timeout):
     req = urllib.request.Request(url, data=json.dumps(body).encode(), method="POST",
                                  headers={"content-type": "application/json", **headers})
+    host = urllib.parse.urlparse(url).hostname or ""
+    opener = (urllib.request.build_opener(urllib.request.ProxyHandler({}))  # local model servers: bypass proxies
+              if host in ("localhost", "127.0.0.1", "::1") or host.endswith(".local") else urllib.request.build_opener())
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
+        with opener.open(req, timeout=timeout) as r:
             return json.loads(r.read().decode())
     except urllib.error.HTTPError as e:
         raise RuntimeError(f"LLM HTTP {e.code}: {e.read().decode(errors='replace')[:500]}") from None

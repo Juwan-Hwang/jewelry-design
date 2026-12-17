@@ -51,7 +51,8 @@ def serve_config():
 
 def _health(port, timeout=0.4):
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{port}/api/health", timeout=timeout) as r:
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # loopback: never via a proxy
+        with opener.open(f"http://127.0.0.1:{port}/api/health", timeout=timeout) as r:
             return json.loads(r.read().decode())
     except Exception:  # noqa
         return None
