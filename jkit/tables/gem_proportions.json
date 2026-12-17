@@ -1,0 +1,52 @@
+{
+ "round_brilliant": {
+  "model_default": {
+   "table": 0.56,
+   "crown_height": 0.155,
+   "girdle": 0.03,
+   "pavilion_depth": 0.431,
+   "note": "fractions of girdle diameter; jkit default (crown angle ~35.2°, pavilion angle ~40.8°), inside the GIA Excellent ranges below"
+  },
+  "gia_excellent_ranges": {
+   "table_pct": [
+    52,
+    62
+   ],
+   "crown_angle_deg": [
+    31.5,
+    36.5
+   ],
+   "pavilion_angle_deg": [
+    40.6,
+    41.8
+   ],
+   "star_pct": [
+    45,
+    65
+   ],
+   "girdle_pct": [
+    2.5,
+    4.5
+   ],
+   "source": {
+    "publisher": "GIA",
+    "title": "Estimating a Cut Grade (booklet)",
+    "url": "https://www.gia.edu/dam/jcr:eb4f573d-f7a2-4750-a352-94fee1c12275/Estimating-a-cut-grade-booklet.pdf",
+    "terms": "© GIA; numbers used as facts with attribution",
+    "verified": "transcribed from jkit borrow-scout notes 2026-12-18; not re-read from the PDF in this commit"
+   }
+  },
+  "tolkowsky_ideal": {
+   "table_pct": 53,
+   "crown_angle_deg": 34.5,
+   "pavilion_angle_deg": 40.75,
+   "source": {
+    "publisher": "GIA Gems & Gemology",
+    "title": "Hemphill et al. 1998, Modeling the appearance of the round brilliant cut diamond: an analysis of brilliance, Table 2",
+    "url": "https://www.gia.edu/gems-gemology/fall-1998-an-analysis-of-brilliance-hemphill",
+    "terms": "© GIA, cited as a paper",
+    "verified": "transcribed from jkit borrow-scout notes 2026-12-18"
+   }
+  }
+ }
+}

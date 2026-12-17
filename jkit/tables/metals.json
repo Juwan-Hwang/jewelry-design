@@ -1,0 +1,46 @@
+{
+ "source": {
+  "densities": {
+   "url": "https://github.com/vul-os/kerf/blob/82161603e5732568815d2f4a21eec862bcd146b9/packages/kerf-cad-core/src/kerf_cad_core/jewelry/metal_cost.py",
+   "license": "MIT, Copyright (c) 2026 Imran Paruk",
+   "kerf_upstream": "WGC Handbook, Legor data sheets, PGI, Handy & Harman (as cited in kerf)"
+  },
+  "casting_shrinkage_pct": {
+   "url": "https://github.com/vul-os/kerf/blob/82161603e5732568815d2f4a21eec862bcd146b9/packages/kerf-cad-core/src/kerf_cad_core/jewelry/casting_export.py",
+   "license": "MIT, Copyright (c) 2026 Imran Paruk",
+   "kerf_upstream": "Legor casting data sheets, PGI technical notes, Stuller alloy guide (as cited in kerf)"
+  }
+ },
+ "metals": {
+  "au750_white": {
+   "name": "18K white gold",
+   "kerf_key": "18k_white",
+   "density": 15.6,
+   "casting_shrinkage_pct": 1.3
+  },
+  "au750_yellow": {
+   "name": "18K yellow gold",
+   "kerf_key": "18k_yellow",
+   "density": 15.58,
+   "casting_shrinkage_pct": 1.25
+  },
+  "au750_rose": {
+   "name": "18K rose gold",
+   "kerf_key": "18k_rose",
+   "density": 15.45,
+   "casting_shrinkage_pct": 1.28
+  },
+  "pt950": {
+   "name": "Platinum 950",
+   "kerf_key": "platinum_950",
+   "density": 21.4,
+   "casting_shrinkage_pct": 1.8
+  },
+  "ag925": {
+   "name": "Sterling silver 925",
+   "kerf_key": "sterling_925",
+   "density": 10.36,
+   "casting_shrinkage_pct": 1.4
+  }
+ }
+}

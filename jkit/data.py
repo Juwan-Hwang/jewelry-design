@@ -1,31 +1,40 @@
-"""Reference data. All lengths in mm, densities in g/cm^3.
+"""Reference data. All lengths mm, densities g/cm^3. Plain JSON tables in jkit/tables/, each carrying its source.
 
-Every table is plain data so an agent can read/extend it without touching logic.
+  tables/metals.json          alloy density + casting shrinkage  <- vul-os/kerf metal_cost.py / casting_export.py (MIT, with notice)
+  tables/gems_loupewise.json  RI / SG / hardness for 132 gems     <- Loupewise Gem Property Dataset c99bda66976c (CC BY 4.0)
+  tables/gem_proportions.json round brilliant defaults + GIA Excellent ranges + Tolkowsky (Hemphill 1998) (facts, cited)
+  tables/ring_sizes.json      HK/CN (Chow Sang Sang) + US/UK/JP (kerf ring.py, MIT)  -> see jkit/sizes.py
+
+Manufacturing THRESHOLDS are not here: they live only in rules/gate.json (owner-locked).
 """
-import math
+import json, math, os
 
-# Metal densities (approximate; alloy recipes vary by refinery).
-METALS = {
-    "au750_white":  {"name": "18K white gold", "density": 15.0, "min_wall": 1.0, "min_prong": 0.8},
-    "au750_yellow": {"name": "18K yellow gold", "density": 15.5, "min_wall": 1.0, "min_prong": 0.8},
-    "au750_rose":   {"name": "18K rose gold", "density": 15.0, "min_wall": 1.0, "min_prong": 0.8},
-    "pt950":        {"name": "Platinum 950", "density": 20.1, "min_wall": 1.0, "min_prong": 0.8},
-    "ag925":        {"name": "Sterling silver 925", "density": 10.36, "min_wall": 1.2, "min_prong": 1.0},
-}
+_D = os.path.join(os.path.dirname(os.path.abspath(__file__)), "tables")
 
-# Round brilliant proportions (Tolkowsky-ish ideal, fractions of girdle diameter).
-ROUND_BRILLIANT = {
-    "table": 0.56,
-    "crown_height": 0.155,
-    "girdle": 0.03,
-    "pavilion_depth": 0.431,
-}
 
-# Approx diameter (mm) for round brilliant by carat (industry chart).
+def _load(name):
+    return json.load(open(os.path.join(_D, name)))
+
+
+_METALS_T = _load("metals.json")
+METALS = _METALS_T["metals"]
+_GEMS_T = _load("gems_loupewise.json")
+GEMS = _GEMS_T["gems"]
+GEM_PROPORTIONS = _load("gem_proportions.json")
+ROUND_BRILLIANT = {k: v for k, v in GEM_PROPORTIONS["round_brilliant"]["model_default"].items() if k != "note"}
+
+# Approx diameter (mm) for round brilliant by carat (common industry chart; only a starting point —
+# the gate measures the real carat from stone volume x SG).
 ROUND_CARAT_TO_MM = [
     (0.25, 4.1), (0.33, 4.4), (0.50, 5.1), (0.75, 5.8), (1.00, 6.5),
     (1.25, 6.9), (1.50, 7.4), (2.00, 8.2), (3.00, 9.4),
 ]
+
+
+def gem_sg(material="diamond"):
+    g = GEMS.get(material)
+    return g["sg_typical"] if g else None
+
 
 def round_diameter_for_carat(ct: float) -> float:
     pts = ROUND_CARAT_TO_MM
@@ -37,21 +46,14 @@ def round_diameter_for_carat(ct: float) -> float:
     c, d = pts[-1]
     return d * (ct / c) ** (1 / 3)
 
-def ring_inner_diameter(size_system: str, size) -> float:
-    """Inner diameter in mm.
 
-    hk  : Hong Kong / mainland China '港码'. Approx inner circumference = 40 + size (mm).
-    us  : US sizes. d = 11.63 + 0.8128 * size.
-    mm  : inner diameter given directly.
-    circ: inner circumference given directly.
-    """
-    s = float(size)
-    if size_system == "hk":
-        return (40.0 + s) / math.pi
-    if size_system == "us":
-        return 11.63 + 0.8128 * s
-    if size_system == "mm":
-        return s
-    if size_system == "circ":
-        return s / math.pi
-    raise ValueError(f"unknown size_system {size_system}")
+def ring_inner_diameter(size) -> float:
+    """size spec (dict) -> inner diameter mm, via jkit.sizes (canonical = inner circumference)."""
+    from . import sizes
+    return sizes.inner_circumference(size) / math.pi
+
+
+def dump():
+    return {"metals": _METALS_T, "gems": {"source": _GEMS_T["source"], "count": len(GEMS),
+                                          "diamond": GEMS.get("diamond")},
+            "gem_proportions": GEM_PROPORTIONS, "round_carat_to_mm": ROUND_CARAT_TO_MM}
