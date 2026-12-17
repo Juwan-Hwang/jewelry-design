@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 .jkit/
 designs/*/out/gate_last.json
+jkit.egg-info/
+jkit.toml

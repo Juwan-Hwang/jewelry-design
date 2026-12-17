@@ -1,0 +1,19 @@
+# Copy to jkit.toml (repo root). NEVER put an API key here: keys come only from environment variables
+# (api_key_env below, else JKIT_API_KEY, else OPENAI_API_KEY / ANTHROPIC_API_KEY by provider).
+
+[agent]
+# provider = "openai"  -> any OpenAI-compatible /chat/completions server (OpenAI, Ollama, LM Studio, vLLM, DeepSeek, DashScope...)
+# provider = "anthropic" -> Anthropic Messages API
+provider = "openai"
+base_url = "http://localhost:11434/v1"     # Ollama; OpenAI: https://api.openai.com/v1 ; Anthropic: https://api.anthropic.com
+model = "qwen2.5:14b"
+max_steps = 30
+temperature = 0.0
+# api_key_env = "DEEPSEEK_API_KEY"         # name of the env var holding the key (optional)
+
+[serve]
+host = "127.0.0.1"
+port = 8765
+auto_start = true          # CLI / MCP start the workbench in the background if it is not running
+open_browser = true
+run_agent_on_annotations = true   # POST /api/annotations runs `jkit agent --annotations` when an agent is configured
