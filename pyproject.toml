@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jkit"
+version = "0.2.0"
+description = "AI-native parametric jewelry CAD toolkit: design.json -> STEP/STL/GLB/drawing + deterministic manufacturing gate. JSON in, JSON out."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "Proprietary (c) 2026 Juwan-Hwang; third-party data/code under their own licenses, see CREDITS.md"}
+authors = [{name = "Juwan-Hwang", email = "juwan.hwang@proton.me"}]
+dependencies = [
+  "cadquery>=2.4",
+  "trimesh>=4.0",
+  "numpy>=1.24",
+  "scipy>=1.10",
+  "rtree>=1.0",
+  "networkx>=3.0",
+  "matplotlib>=3.7",
+  "pillow>=9",
+  "lxml>=4",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+jkit = "jkit.__main__:main"
+
+[tool.setuptools]
+packages = ["jkit"]
+
+[tool.setuptools.package-data]
+jkit = ["tables/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: builds geometry and runs the gate (~1 min each)"]

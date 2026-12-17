@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# jkit pre-commit hook: run the deterministic gate on every design touched by this commit.
+# Install:  ln -sf ../../scripts/pre-commit .git/hooks/pre-commit   (from the repo root)
+# Bypass is NOT allowed for delivery commits/tags (RULES.md §5). Exit nonzero blocks the commit.
+set -euo pipefail
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+PY="${JKIT_PYTHON:-python}"
+designs=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^designs/[^/]+/' | cut -d/ -f1-2 | sort -u || true)
+# a change to the gate, its rules or the builders re-gates every design
+if git diff --cached --name-only | grep -qE '^(rules/|jkit/)'; then
+  designs=$(ls -d designs/*/ 2>/dev/null | sed 's#/$##')
+fi
+[ -z "$designs" ] && exit 0
+fail=0
+for d in $designs; do
+  [ -f "$d/design.json" ] || continue
+  out=$("$PY" -m jkit gate "$d/design.json" || true)
+  ok=$(printf '%s' "$out" | "$PY" -c 'import json,sys; r=json.load(sys.stdin); print("1" if r.get("ok") else "0")' 2>/dev/null || echo 0)
+  if [ "$ok" != "1" ]; then
+    echo "jkit gate FAILED for $d:" >&2
+    printf '%s' "$out" | "$PY" -c 'import json,sys; r=json.load(sys.stdin); print(json.dumps({"failed": r.get("failed"), "error": r.get("error")}, ensure_ascii=False))' >&2 || printf '%s\n' "$out" >&2
+    fail=1
+  else
+    printf '%s' "$out" > "$d/gate.json"; git add "$d/gate.json"
+  fi
+done
+exit $fail
