@@ -34,8 +34,76 @@ def _normalize_step(path, name):
     raw = open(path, encoding="latin-1").read()
     head, sep, body = raw.partition("ENDSEC;")
     head = re.sub(r"FILE_NAME\('[^']*','[^']*'", f"FILE_NAME('{name}','{ts}'", head, count=1)
+    body = _canonical_styles(body)
     with open(path, "w", encoding="latin-1", newline="") as f:
         f.write(head + sep + body)
+
+
+_STYLE_TYPES = {"MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", "STYLED_ITEM", "PRESENTATION_STYLE_ASSIGNMENT",
+                "SURFACE_STYLE_USAGE", "SURFACE_SIDE_STYLE", "SURFACE_STYLE_FILL_AREA", "FILL_AREA_STYLE",
+                "FILL_AREA_STYLE_COLOUR", "COLOUR_RGB"}
+
+
+def _canonical_styles(body):
+    """OCCT writes the colour (style) block of an assembly in hash-map order (TShape addresses), so two builds of the
+    same assembly permuted which shape each MECHANICAL_DESIGN_..._REPRESENTATION/STYLED_ITEM pair pointed at. Rewrite
+    that trailing block in a canonical order (sorted by styled shape id, colours numbered by first use). Anything
+    unexpected -> leave the file as OCCT wrote it."""
+    import re
+    m = re.search(r"^#(\d+) = MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION", body, re.M)
+    end = body.rfind("ENDSEC;")
+    if not m or end < m.start():
+        return body
+    first, sect = int(m.group(1)), body[m.start():end]
+    ents = {}
+    for e in re.finditer(r"#(\d+) = ([A-Z_0-9]+)\((.*?)\);\s*$", sect, re.S | re.M):
+        ents[int(e.group(1))] = (e.group(2), re.sub(r"\s+", "", e.group(3)))
+    if not ents or any(t not in _STYLE_TYPES for t, _ in ents.values()) or \
+            len(re.findall(r"^#\d+ =", sect, re.M)) != len(ents):
+        return body
+    if any(int(r) >= first for r in re.findall(r"#(\d+)", body[:m.start()])):  # something outside points in
+        return body
+    ref = lambda a: [int(x) for x in re.findall(r"#(\d+)", a)]
+    groups = []
+    for i, (t, a) in ents.items():
+        if t != "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION":
+            continue
+        items, ctx = ref(a)[:-1], ref(a)[-1]
+        if len(items) != 1 or ents.get(items[0], ("",))[0] != "STYLED_ITEM":
+            return body
+        sty = ents[items[0]][1]
+        rs = ref(sty)
+        chain, cur = [], rs[0]           # PRESENTATION_STYLE_ASSIGNMENT -> ... -> FILL_AREA_STYLE_COLOUR -> COLOUR_RGB
+        while cur in ents and ents[cur][0] != "COLOUR_RGB":
+            chain.append(ents[cur][0]); nxt = [r for r in ref(ents[cur][1]) if r in ents]
+            if len(nxt) != 1:
+                return body
+            cur = nxt[0]
+        if cur not in ents or chain != ["PRESENTATION_STYLE_ASSIGNMENT", "SURFACE_STYLE_USAGE", "SURFACE_SIDE_STYLE",
+                                        "SURFACE_STYLE_FILL_AREA", "FILL_AREA_STYLE", "FILL_AREA_STYLE_COLOUR"]:
+            return body
+        groups.append((rs[-1], ctx, ents[cur][1]))
+    if not groups:
+        return body
+    out, n, colour_id = [], first, {}
+    for shape, ctx, rgb in sorted(groups):
+        g = n
+        out.append(f"#{g} = MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',(#{g + 1}),#{ctx});")
+        out.append(f"#{g + 1} = STYLED_ITEM('color',(#{g + 2}),#{shape});")
+        out.append(f"#{g + 2} = PRESENTATION_STYLE_ASSIGNMENT((#{g + 3}));")
+        out.append(f"#{g + 3} = SURFACE_STYLE_USAGE(.BOTH.,#{g + 4});")
+        out.append(f"#{g + 4} = SURFACE_SIDE_STYLE('',(#{g + 5}));")
+        out.append(f"#{g + 5} = SURFACE_STYLE_FILL_AREA(#{g + 6});")
+        out.append(f"#{g + 6} = FILL_AREA_STYLE('',(#{g + 7}));")
+        n = g + 8
+        if rgb not in colour_id:
+            colour_id[rgb] = g + 8
+            out.append(f"#{g + 7} = FILL_AREA_STYLE_COLOUR('',#{g + 8});")
+            out.append(f"#{g + 8} = COLOUR_RGB({rgb});")
+            n = g + 9
+        else:
+            out.append(f"#{g + 7} = FILL_AREA_STYLE_COLOUR('',#{colour_id[rgb]});")
+    return body[:m.start()] + "\n".join(out) + "\n" + body[end:]
 
 
 VIEWS = {"hero": (-0.4, 0.6, -0.7), "front": (0, 1, 0), "top": (0, 0, -1), "side": (-1, 0, -0.05)}
