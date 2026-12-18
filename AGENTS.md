@@ -14,6 +14,7 @@ local Llama — any model, through any face (CLI, MCP, `jkit agent`, workbench).
 | tool | use |
 |---|---|
 | `list_designs` | start here: ids, build freshness, last gate verdict |
+| `list_types` | design types: required/optional blocks, builder defaults, part families, example spec (read before `write_design` of a new type) |
 | `read_design` | spec + build/gate status + schema errors + annotation files |
 | `get_schema` / `validate_design` | strict JSON Schema of design.json; dry-run validation |
 | `write_design` | create/replace a full spec (rejected if invalid; nothing written) |
@@ -44,10 +45,21 @@ gate ok → build(full) → gate → commit_design → (tag_release when deliver
 - `not_evaluated` counts as failure: something could not be measured — fix the cause, never ignore it.
 - One commit per meaningful change; the message states what changed (`ring-01: prong 1.0→1.1 mm`).
 
+### ring.engagement (cathedral shank, n-prong head, hidden halo, pavé)
+```
+list_types → write_design (start from the example; leave out blocks you do not want: hidden_halo, pave)
+  → build(fast) — ok:false with error HALO_*/PAVE_*/GALLERY_*/SHANK_* = impossible layout: follow `hint`, change the spec
+  → gate (≈50 s, ~300 checks: one per stone, bead, prong, section) → fix → … → build(full) → gate → commit_design → tag_release
+```
+- Stones are measured, not trusted: the centre stone is the largest one; each melee has its own measured axis.
+- Pavé geometry is coupled: moving `pave.end_deg` / `gap` / `d_end` changes stone count, bead positions and the openings
+  between beads. Re-gate after every change; `openings.min_gap` and `stones.min_spacing` are the usual casualties.
+- The multi-stone rules are in `rules/gate.json` → `pending` (enforced, awaiting owner ratification). Never edit them.
+
 ## 4. design.json essentials
 Units mm/degrees; frame: finger axis +Y, ring top +Z, origin ring centre. Unknown keys are rejected (strict schema).
 Size is stored as **inner circumference mm** (`size.inner_circumference_mm`) plus the claimed `size.declared {system, value}`
-— get the number from `ring_size`. Full reference: `docs/spec.md`, `get_schema`.
+— get the number from `ring_size`. Full reference: `docs/spec.md`, `get_schema`, `list_types` (types, blocks, defaults).
 
 ## 5. Reading gate failures → typical fixes
 | failing rule | usual knob |
@@ -59,6 +71,13 @@ Size is stored as **inner circumference mm** (`size.inner_circumference_mm`) plu
 | `wall.band` | `band.thickness` up |
 | `size.matches_declared` | `size.inner_circumference_mm` = `ring_size(...)` value |
 | `retention.*` | `head.tip_over_crown`, `head.prongs` |
+| `stones.min_spacing` | `hidden_halo.gap`, `pave.gap`, `hidden_halo.drop` (centre↔halo), fewer/smaller melee |
+| `melee.girdle_overlap`, `bead.min_diameter` | `pave.bead_d`, `pave.bead_pair_gap`, `hidden_halo.bead_d` / `bead_overlap` |
+| `melee.girdle_below_surface` | `pave.girdle_depth`, `hidden_halo.girdle_depth` up |
+| `melee.seat_floor` | `pave.drill_depth` / `drill_frac` down, `shank.thickness_*` up, `hidden_halo.rail_thickness` up |
+| `melee.outside_wall` | `pave.d_start`/`d_end` down or `shank.width_*` up |
+| `shank.*`, `wall.cathedral` | `shank.width_*`, `shank.thickness_*`, `shank.bridge_thickness`, `shank.cathedral.*` |
+| `openings.min_gap` | `pave.end_deg` / `start_deg` (fewer stones), `pave.gap`, `pave.bead_sink` |
 Rule details and measurement method: `docs/gate.md`.
 
 ## 6. Handling annotations (human notes from the workbench / any glTF viewer)

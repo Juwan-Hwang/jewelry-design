@@ -1,4 +1,4 @@
-# design.json schema (ring.solitaire)
+# design.json schema (ring.solitaire, ring.engagement)
 
 Units mm, degrees. jkit frame: finger axis +Y, ring top +Z, origin ring centre. Machine-readable, strict schema:
 `jkit/schema/design.schema.json` (tool `get_schema`; `write_design` / `patch_design` / `build` reject specs that fail it,
@@ -35,3 +35,65 @@ including unknown keys — free text goes in `intent` / `notes`). Defaults shown
 Named parts (glb nodes / parts.json): `band`, `prong[i]` (anchors root, gallery, [seat_low], seat_bottom, seat_top, tip), `gallery`, `stone[0]`.
 Spec values are inputs only; **the gate never reads them as evidence** (except `size.declared`, `stone.carat`,
 `stone.material`, `metal`, `type`, which define what is being claimed).
+
+## ring.engagement
+Discover blocks, builder defaults, part families and an example with the tool **`list_types`** (`jkit list_types --json '{}'`).
+Blocks: `stone` (required, as above), `shank`, `head`, `hidden_halo`, `pave` (all optional; omitted keys take the builder
+default; omit `hidden_halo` / `pave` to leave them off). A block of another type (e.g. `band`) is rejected with
+`allowed_blocks` and a hint. Shank angles θ are measured from +Z (top, under the head) towards +X; 180° = back.
+
+```jsonc
+{
+  "id": "ring-02-cathedral-halo", "type": "ring.engagement", "metal": "pt950",
+  "size": {"inner_circumference_mm": 50.9, "declared": {"system": "hk", "value": 12}},
+  "stone": {"cut": "round_brilliant", "material": "diamond", "carat": 1.0},
+  "shank": {
+    "profile": "cathedral",
+    "width_top": 2.3, "width_shoulder": 2.5, "width_back": 1.9,   // finger-axis width at θ=0 / shoulder / 180° (taper)
+    "thickness_shoulder": 2.0, "thickness_back": 1.7,            // radial thickness
+    "bridge_thickness": 1.5,       // radial metal under the culet (θ = 0)
+    "shoulder_deg": 48,            // where the shoulder section sits
+    "comfort_fit": 0.22,           // dome depth of the inner surface (mm)
+    "section_exponent": 4.0,       // superellipse exponent of the sections (higher = squarer)
+    "cathedral": {"crest_overlap": 0.25, "sweep": 2.2}           // arch crest under the gallery ring; sweep of the rise
+  },
+  "head": {                        // as ring.solitaire plus:
+    "prongs": 6, "prong_d": 1.05, "tip_d": 1.2, "tip_bite": 0.1, "prong_rotation_deg": 30,
+    "seat_overlap": 0.15, "culet_clearance": 0.65, "tip_over_crown": 0.45, "pavilion_offset": null,
+    "gallery_wire_d": 0.9,
+    "gallery_radius": 2.6,         // lower gallery ring radius (sits on the arch crests)
+    "gallery_drop": 2.25           // gallery ring depth below the girdle
+  },
+  "hidden_halo": {                 // melee ring on a short rail just under the centre girdle
+    "stone_d": 1.35, "count": 12,  // count must be a multiple of head.prongs (HALO_COUNT)
+    "gap": 0.2, "min_gap": 0.15,   // girdle-to-girdle
+    "drop": 1.15,                  // halo girdle below the centre girdle
+    "girdle_depth": 0.05,          // halo girdle below the rail top
+    "rail_thickness": 0.9, "rail_face_overlap": 0.15, "rail_top_margin": 0.08,
+    "bead_d": 0.5, "bead_offset": null, "bead_overlap": 0.17, "tilt_deg": 0
+  },
+  "pave": {                        // bead-set stones along the shoulders, graduated d_start -> d_end
+    "start_deg": 20, "end_deg": 62, "d_start": 1.3, "d_end": 1.1, "stones": null,   // null = as many as fit
+    "gap": 0.2, "girdle_depth": 0.1,
+    "bead_d": 0.55, "bead_overlap": 0.17, "bead_pair_gap": -0.1, "bead_sink": 0.08, // beads shared between neighbours
+    "drill_frac": 0.45, "drill_depth": 0.3,   // drilled divot under each seat (light, cleaning)
+    "sides": 2
+  }
+}
+```
+Impossible layouts fail the build with a code instead of an exception: `HALO_COUNT`, `HALO_GAP`, `HALO_DOES_NOT_FIT`,
+`HALO_PRONG_OVERLAP`, `HALO_UNDER_PRONG`, `HALO_HITS_PAVILION`, `HALO_RAIL_FOOT`, `HALO_BEAD_OVERLAP`, `PAVE_EMPTY`,
+`PAVE_TOO_WIDE`, `PAVE_BEAD_OVERLAP`, `GALLERY_HITS_PAVILION`, `ARCH_OUT_OF_RANGE`, `SHANK_LOFT_INVALID`,
+`METAL_NOT_ONE_SOLID` (each with `message` and `hint`).
+
+Named parts: `shank`, `cathedral[0..1]`, `prong[i]`, `gallery`, `halo_rail`, `bead[i]`, `stone[0]` (centre), `halo[i]`,
+`pave_stone[i]`. Outputs: `stone_0.stl` (centre) + `melee.stl` (all melee); `report.json.stone_frames` (d, centre,
+axis per stone) and `meta.stone_schedule` (the drawing's stone table).
+
+## Outputs and reproducibility
+Two builds of the same spec give byte-identical STEP, STL, GLB, parts.json, drawing and renders (`report.json` keeps
+timings). STEP headers carry the design name and `SOURCE_DATE_EPOCH` (default 2000-01-01); the assembly colour block is
+written in canonical order. Renders (`out/renders/hero|front|side|top.png`, hero 1200 px, others 900 px) are
+presentation images: faceted render-only brilliants traced for refraction/fire; the gate never reads them.
+`render_views` without `size` reproduces them; with `size` it writes a scratch preview to `.jkit/renders/<id>/<size>/`.
+
