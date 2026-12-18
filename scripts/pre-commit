@@ -20,9 +20,12 @@ if [ -z "$PY" ]; then
   exit 1
 fi
 designs=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^designs/[^/]+/' | cut -d/ -f1-2 | sort -u || true)
-# a change to the gate, its rules or the builders re-gates every design
+# a change to the gate, its rules or the builders re-gates every design that is (or is being) committed.
+# Untracked work-in-progress designs are left alone: gating them here used to `git add` their gate.json into
+# an unrelated commit.
 if git diff --cached --name-only | grep -qE '^(rules/|jkit/)'; then
-  designs=$(ls -d designs/*/ 2>/dev/null | sed 's#/$##')
+  designs=$( { git ls-files 'designs/*/design.json'; git diff --cached --name-only --diff-filter=A -- 'designs/*/design.json'; } \
+             | cut -d/ -f1-2 | sort -u )
 fi
 [ -z "$designs" ] && exit 0
 fail=0
