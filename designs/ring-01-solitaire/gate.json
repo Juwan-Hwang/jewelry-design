@@ -795,8 +795,8 @@
   },
   "region_statistic": "p10"
  },
- "seconds": 10.0,
+ "seconds": 9.9,
  "spec_sha1": "a315ff16cd2e546787fe44e0411ae5258cf512a9",
- "fingerprint": "e1a66df5e9973824ab897995cb55e9b65f31703fc171449328fb229752932999",
- "ts": 1797617544.8971014
+ "fingerprint": "e6fdd258f916ecd5e104eef620db6f4781c1509b1712d55bb2a37be935fbb77c",
+ "ts": 1797618201.0585876
 }

@@ -310,6 +310,9 @@ def make_server(host="127.0.0.1", port=DEFAULT_PORT, allow_write=False):
 
 
 def main(argv):
+    """Local-first workbench on http://HOST:PORT/ (loopback can write; remote clients are read-only unless
+    --allow-write). API: GET /api/health, /api/tools, /api/designs, /api/designs/<id>[/gate|/glb|/builds],
+    /api/events[/recent] (SSE); POST /api/tool/<tool> (JSON args), /api/designs/<id>/annotations."""
     argv = list(argv)
     cfg = serve_config()
 
@@ -320,10 +323,22 @@ def main(argv):
             del argv[i:i + 2]
             return v
         return default
-    host = opt("--host", cfg["host"])
-    port = int(opt("--port", cfg["port"]))
+    usage = "jkit serve [--host 127.0.0.1] [--port 8765] [--allow-write] [--no-browser]"
+    if any(a in ("-h", "--help", "help") for a in argv):
+        print(json.dumps({"ok": True, "usage": usage, "doc": (main.__doc__ or "").strip()}, ensure_ascii=False))
+        return 0
+    try:
+        host = opt("--host", cfg["host"])
+        port = int(opt("--port", cfg["port"]))
+    except (IndexError, ValueError):
+        print(json.dumps({"ok": False, "error": "bad --host/--port value", "usage": usage}, ensure_ascii=False))
+        return 2
     allow_write = "--allow-write" in argv
     browser = "--no-browser" not in argv and cfg.get("open_browser", True)
+    unknown = [a for a in argv if a not in ("--allow-write", "--no-browser")]
+    if unknown:  # used to be ignored silently: `jkit serve --help` started a foreground server that never returned
+        print(json.dumps({"ok": False, "error": f"unknown arguments {unknown}", "usage": usage}, ensure_ascii=False))
+        return 2
     try:
         srv = make_server(host, port, allow_write)
     except OSError as e:
