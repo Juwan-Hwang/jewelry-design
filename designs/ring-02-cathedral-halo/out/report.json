@@ -562,13 +562,13 @@
       ]
     }
   ],
-  "seconds": 72.5,
+  "seconds": 73.8,
   "timings_s": {
     "model": 12.72,
-    "step_stl": 3.78,
-    "glb": 2.06,
-    "check": 5.31,
-    "render": 37.74,
-    "drawing": 10.85
+    "step_stl": 4.06,
+    "glb": 2.13,
+    "check": 5.32,
+    "render": 38.61,
+    "drawing": 10.94
   }
 }
