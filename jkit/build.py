@@ -38,6 +38,32 @@ def _normalize_step(path, name):
         f.write(head + sep + body)
 
 
+VIEWS = {"hero": (-0.4, 0.6, -0.7), "front": (0, 1, 0), "top": (0, 0, -1), "side": (-1, 0, -0.05)}
+VIEW_SIZE = {"hero": 1400, "front": 900, "top": 900, "side": 900}
+
+
+def render_set(metal_mesh, metal_material, frames, out_dir, files=None, views=None, size=None, stone_meshes=None):
+    """Presentation renders: platinum/gold metal + FACETED brilliants placed at each stone's frame
+    (render-only meshes; the gate measures the smooth stones in assembly.step). Builds made before stone frames
+    were recorded (no `stone_frames` in report.json) pass their smooth stone meshes as `stone_meshes` instead."""
+    os.makedirs(out_dir, exist_ok=True)
+    objs, axes = [(metal_mesh, metal_material)], [None]
+    for fr in frames:
+        objs.append((render.brilliant_mesh(fr["d"], fr["center"], fr["axis"]), "diamond"))
+        axes.append(fr["axis"])
+    if not frames:
+        for sm in stone_meshes or []:
+            objs.append((sm, "diamond"))
+            axes.append(None)
+    files = {} if files is None else files
+    for k in (views or VIEWS):
+        p = os.path.join(out_dir, f"{k}.png")
+        render.render_hero(objs, VIEWS[k], p, size=size or VIEW_SIZE[k], up=(0, 1, 0) if k == "top" else (0, 0, 1),
+                           axes=axes, ss=2, shadow=k in ("hero", "side", "front"))
+        files[f"render_{k}"] = p
+    return files
+
+
 def build(spec_path, out_dir=None, renders=True, draw=True):
     t0 = time.time()
     T = {}
@@ -85,13 +111,9 @@ def build(spec_path, out_dir=None, renders=True, draw=True):
     rep = check.run(mm, meta, spec["metal"])
     lap("check")
     objs = [(mm, METAL_MATERIAL[spec["metal"]])] + [(sm, "diamond") for sm in stone_meshes]
+    frames = res.get("stone_frames") or []
     if renders:
-        views = {"hero": (-0.55, 0.75, -0.45), "front": (0, 1, 0), "top": (0, 0, -1), "side": (-1, 0, -0.05)}
-        for k, v in views.items():
-            up = (0, 1, 0) if k == "top" else (0, 0, 1)
-            p = os.path.join(out, "renders", f"{k}.png")
-            render.render_png(objs, v, p, up=up, size=900)
-            files[f"render_{k}"] = p
+        render_set(mm, METAL_MATERIAL[spec["metal"]], frames, os.path.join(out, "renders"), files)
         lap("render")
     if draw:
         p = os.path.join(out, "drawing.pdf"); pp = os.path.join(out, "renders", "drawing.png")
@@ -106,6 +128,8 @@ def build(spec_path, out_dir=None, renders=True, draw=True):
         "files": {k: os.path.relpath(v, base) for k, v in files.items()},
         "web": files_web,
         "skipped": [k for k, on in (("render", renders), ("drawing", draw)) if not on],  # old files there are stale
+        "stone_frames": [{"d": round(f["d"], 4), "center": [round(c, 5) for c in f["center"]],
+                          "axis": [round(c, 6) for c in f["axis"]]} for f in frames],
         "seconds": round(time.time() - t0, 1), "timings_s": T,
     }
     json.dump(report, open(os.path.join(out, "report.json"), "w"), indent=2, ensure_ascii=False)

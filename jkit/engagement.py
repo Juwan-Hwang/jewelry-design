@@ -572,4 +572,6 @@ def ring_engagement(spec):
         "pave": {"count": len(pave_meta), "diameters_per_side": diams if pave_on else None} if pave_on else None,
         "beads": len(beads),
     }
-    return {"metal": metal, "stones": stones, "meta": meta, "parts": named}
+    frames = [{"d": D, "center": [0.0, 0.0, z_g], "axis": [0.0, 0.0, 1.0]}] + \
+        [{"d": m["d"], "center": m["center"], "axis": m["axis"]} for m in halo_meta + pave_meta]
+    return {"metal": metal, "stones": stones, "meta": meta, "parts": named, "stone_frames": frames}

@@ -132,7 +132,8 @@ def ring_solitaire(spec):
         "setting_height_above_finger": gd["z_table"] - r_in,
         "z_girdle": z_g, "seat_overlap": overlap, "metal": metal_key,
     }
-    return {"metal": metal, "stones": [gem], "meta": meta, "parts": named}
+    return {"metal": metal, "stones": [gem], "meta": meta, "parts": named,
+            "stone_frames": [{"d": D, "center": [0.0, 0.0, z_g], "axis": [0.0, 0.0, 1.0]}]}
 
 
 from .engagement import ring_engagement  # noqa: E402

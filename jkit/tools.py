@@ -426,20 +426,18 @@ def t_render_views(a):
     base = design_dir(did)
     out = os.path.join(base, "out")
     spec = _load(spec_path(did))
-    objs = [(trimesh.load(os.path.join(out, f"{did}.stl"), force="mesh"), METAL_MATERIAL[spec["metal"]])]
-    for st in sorted(glob.glob(os.path.join(out, "stone_*.stl"))) + glob.glob(os.path.join(out, "melee.stl")):
-        objs.append((trimesh.load(st, force="mesh"), "diamond"))
-    views = {"hero": (-0.55, 0.75, -0.45), "front": (0, 1, 0), "top": (0, 0, -1), "side": (-1, 0, -0.05)}
-    want = a.get("views") or list(views)
-    size = int(a.get("size", 600))
-    paths = {}
+    from .build import render_set, VIEWS
+    want = a.get("views") or list(VIEWS)
     for k in want:
-        if k not in views:
-            raise ToolError(f"unknown view {k}", f"choose from {list(views)}")
-        p = os.path.join(out, "renders", f"{k}.png")
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        render.render_png(objs, views[k], p, up=(0, 1, 0) if k == "top" else (0, 0, 1), size=size, ss=1)
-        paths[k] = rel(p)
+        if k not in VIEWS:
+            raise ToolError(f"unknown view {k}", f"choose from {list(VIEWS)}")
+    metal = trimesh.load(os.path.join(out, f"{did}.stl"), force="mesh")
+    frames = rep.get("stone_frames") or []
+    legacy = [] if frames else [trimesh.load(p, force="mesh") for p in
+                                sorted(glob.glob(os.path.join(out, "stone_*.stl"))) + glob.glob(os.path.join(out, "melee.stl"))]
+    files = render_set(metal, METAL_MATERIAL[spec["metal"]], frames, os.path.join(out, "renders"),
+                       views=want, size=a.get("size"), stone_meshes=legacy)
+    paths = {k.replace("render_", ""): rel(v) for k, v in files.items()}
     return {"ok": True, "id": did, "build_fresh": rep.get("spec_sha1") == _sha1(spec_path(did)),
             "images": paths, "artifacts": paths}
 
