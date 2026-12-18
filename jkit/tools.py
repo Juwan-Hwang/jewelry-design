@@ -435,11 +435,18 @@ def t_render_views(a):
     frames = rep.get("stone_frames") or []
     legacy = [] if frames else [trimesh.load(p, force="mesh") for p in
                                 sorted(glob.glob(os.path.join(out, "stone_*.stl"))) + glob.glob(os.path.join(out, "melee.stl"))]
-    files = render_set(metal, METAL_MATERIAL[spec["metal"]], frames, os.path.join(out, "renders"),
-                       views=want, size=a.get("size"), stone_meshes=legacy)
+    size = a.get("size")
+    # Deliverable renders live in out/renders (tracked, committed with the design). Re-rendering them at their own
+    # size is byte-identical (deterministic renderer), so it never dirties a delivered design; a custom size goes to
+    # the ignored scratch dir .jkit/renders/<id>/<size>/ instead of overwriting the deliverables.
+    from .build import VIEW_SIZE
+    scratch = size is not None and any(size != VIEW_SIZE[k] for k in want)
+    dest = os.path.join(events.state_dir(), "renders", did, str(size)) if scratch else os.path.join(out, "renders")
+    files = render_set(metal, METAL_MATERIAL[spec["metal"]], frames, dest,
+                       views=want, size=size, stone_meshes=legacy)
     paths = {k.replace("render_", ""): rel(v) for k, v in files.items()}
     return {"ok": True, "id": did, "build_fresh": rep.get("spec_sha1") == _sha1(spec_path(did)),
-            "images": paths, "artifacts": paths}
+            "deliverable": not scratch, "images": paths, "artifacts": paths}
 
 
 def t_diff_builds(a):
@@ -684,9 +691,10 @@ TOOLS = [
      "input_schema": S({"id": ID, "annotations": {"type": ["object", "string"], "description": "annotations JSON object, or repo-relative path to one"}},
                        ["id", "annotations"])},
     {"name": "render_views", "fn": t_render_views, "write": True,
-     "description": "Render PNG views (hero/front/top/side) of the current build; returns image paths (repo-relative).",
+     "description": "Render presentation PNG views (hero/front/top/side: faceted diamonds, studio light) of the current build; returns image paths (repo-relative). Without size: the deliverable renders in out/renders (hero 1200 px, others 900 px; identical to build mode=full). With a size: a scratch preview under .jkit/renders/<id>/<size>/ (never overwrites deliverables).",
      "input_schema": S({"id": ID, "views": {"type": "array", "items": {"enum": ["hero", "front", "top", "side"]}},
-                        "size": {"type": "integer", "minimum": 200, "maximum": 1600, "default": 600}}, ["id"])},
+                        "size": {"type": "integer", "minimum": 200, "maximum": 1600,
+                                 "description": "custom pixel size for a scratch preview; omit for the deliverable renders"}}, ["id"])},
     {"name": "diff_builds", "fn": t_diff_builds, "write": False,
      "description": "Compare two build snapshots (default: previous vs latest): spec diff, measured deltas (weight, volume, dimensions), gate check deltas, before/after hero image paths.",
      "input_schema": S({"id": ID, "a": {"type": "string", "description": "snapshot name (default second-latest)"},

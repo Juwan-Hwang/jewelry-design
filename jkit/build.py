@@ -111,9 +111,13 @@ def build(spec_path, out_dir=None, renders=True, draw=True):
     rep = check.run(mm, meta, spec["metal"])
     lap("check")
     objs = [(mm, METAL_MATERIAL[spec["metal"]])] + [(sm, "diamond") for sm in stone_meshes]
-    frames = res.get("stone_frames") or []
+    # the frames as recorded in report.json and the metal as written to the STL: render_views re-renders from exactly
+    # these, so its deliverable renders are byte-identical to the build's (no spurious diffs in a delivered design)
+    frames = [{"d": round(f["d"], 4), "center": [round(c, 5) for c in f["center"]],
+               "axis": [round(c, 6) for c in f["axis"]]} for f in (res.get("stone_frames") or [])]
     if renders:
-        render_set(mm, METAL_MATERIAL[spec["metal"]], frames, os.path.join(out, "renders"), files)
+        render_set(trimesh.load(files["metal_stl"], force="mesh"), METAL_MATERIAL[spec["metal"]], frames,
+                   os.path.join(out, "renders"), files)
         lap("render")
     if draw:
         p = os.path.join(out, "drawing.pdf"); pp = os.path.join(out, "renders", "drawing.png")
@@ -128,8 +132,7 @@ def build(spec_path, out_dir=None, renders=True, draw=True):
         "files": {k: os.path.relpath(v, base) for k, v in files.items()},
         "web": files_web,
         "skipped": [k for k, on in (("render", renders), ("drawing", draw)) if not on],  # old files there are stale
-        "stone_frames": [{"d": round(f["d"], 4), "center": [round(c, 5) for c in f["center"]],
-                          "axis": [round(c, 6) for c in f["axis"]]} for f in frames],
+        "stone_frames": frames,
         "seconds": round(time.time() - t0, 1), "timings_s": T,
     }
     json.dump(report, open(os.path.join(out, "report.json"), "w"), indent=2, ensure_ascii=False)
