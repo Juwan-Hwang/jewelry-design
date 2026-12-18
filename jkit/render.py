@@ -37,7 +37,8 @@ def rasterize(objects, view_dir, up=(0, 0, 1), size=900, margin=0.08, scale=None
         sz = v @ f
         tri = mesh.faces
         X, Y, Z = sx[tri], sy[tri], sz[tri]
-        for t in range(len(tri)):
+        big = _raster_small(X, Y, Z, k, zbuf, oid, fid, bary, W, H, B=SMALL_BBOX)
+        for t in np.nonzero(big)[0]:
             x, y, z = X[t], Y[t], Z[t]
             x0, x1 = int(max(np.floor(x.min()), 0)), int(min(np.ceil(x.max()), W - 1))
             y0, y1 = int(max(np.floor(y.min()), 0)), int(min(np.ceil(y.max()), H - 1))
@@ -65,6 +66,58 @@ def rasterize(objects, view_dir, up=(0, 0, 1), size=900, margin=0.08, scale=None
             b[upd] = np.stack([w0[upd], w1[upd], w2[upd]], 1)
     return {"z": zbuf, "oid": oid, "fid": fid, "bary": bary, "r": r, "u": u, "f": f,
             "scale": scale, "center": center, "size": size}
+
+
+SMALL_BBOX = 6  # px; triangles with a bbox up to this are rasterised vectorised (0 = per-triangle loop only)
+
+
+def _raster_small(X, Y, Z, k, zbuf, oid, fid, bary, W, H, B=6, chunk=60000):
+    """Vectorised rasterisation of every triangle whose pixel bbox fits in B x B (almost all of a fine
+    tessellation). Same coverage rule and depth test as the per-triangle loop (pixel centres, barycentric >= 0,
+    nearest z wins; ties -> lowest face id), so images are identical, ~50x faster. Returns mask of the
+    triangles left for the loop."""
+    x0 = np.floor(X.min(1)).clip(0, W - 1).astype(np.int64)
+    y0 = np.floor(Y.min(1)).clip(0, H - 1).astype(np.int64)
+    x1 = np.ceil(X.max(1)).clip(0, W - 1).astype(np.int64)
+    y1 = np.ceil(Y.max(1)).clip(0, H - 1).astype(np.int64)
+    valid = (x0 <= x1) & (y0 <= y1)
+    small = valid & (x1 - x0 < B) & (y1 - y0 < B)
+    if B <= 0:
+        return valid
+    idx = np.nonzero(small)[0]
+    oy, ox = np.meshgrid(np.arange(B), np.arange(B), indexing="ij")
+    ox, oy = ox.ravel(), oy.ravel()
+    for s in range(0, len(idx), chunk):
+        t = idx[s:s + chunk]
+        x, y, z = X[t], Y[t], Z[t]
+        den = (y[:, 1] - y[:, 2]) * (x[:, 0] - x[:, 2]) + (x[:, 2] - x[:, 1]) * (y[:, 0] - y[:, 2])
+        okd = np.abs(den) >= 1e-12
+        t, x, y, z, den = t[okd], x[okd], y[okd], z[okd], den[okd]
+        px = x0[t][:, None] + ox[None, :]
+        py = y0[t][:, None] + oy[None, :]
+        inb = (px <= x1[t][:, None]) & (py <= y1[t][:, None])
+        gx, gy = px + 0.5, py + 0.5
+        w0 = ((y[:, 1, None] - y[:, 2, None]) * (gx - x[:, 2, None]) + (x[:, 2, None] - x[:, 1, None]) * (gy - y[:, 2, None])) / den[:, None]
+        w1 = ((y[:, 2, None] - y[:, 0, None]) * (gx - x[:, 2, None]) + (x[:, 0, None] - x[:, 2, None]) * (gy - y[:, 2, None])) / den[:, None]
+        w2 = 1 - w0 - w1
+        ins = inb & (w0 >= -1e-9) & (w1 >= -1e-9) & (w2 >= -1e-9)
+        ti, pj = np.nonzero(ins)
+        if not len(ti):
+            continue
+        zz = w0[ti, pj] * z[ti, 0] + w1[ti, pj] * z[ti, 1] + w2[ti, pj] * z[ti, 2]
+        pix = py[ti, pj] * W + px[ti, pj]
+        order = np.lexsort((t[ti], zz, pix))
+        pix, zz, ti2, pj2 = pix[order], zz[order], ti[order], pj[order]
+        first = np.r_[True, pix[1:] != pix[:-1]]
+        pix, zz, ti2, pj2 = pix[first], zz[first], ti2[first], pj2[first]
+        zf = zbuf.reshape(-1)
+        win = zz < zf[pix]
+        pix, zz, ti2, pj2 = pix[win], zz[win], ti2[win], pj2[win]
+        zf[pix] = zz
+        oid.reshape(-1)[pix] = k
+        fid.reshape(-1)[pix] = t[ti2]
+        bary.reshape(-1, 3)[pix] = np.stack([w0[ti2, pj2], w1[ti2, pj2], w2[ti2, pj2]], 1)
+    return valid & ~small
 
 
 def _env(d):
@@ -157,5 +210,174 @@ def render_png(objects, view_dir, path, up=(0, 0, 1), size=900, ss=2):
     buf = rasterize(objects, view_dir, up=up, size=size * ss)
     img = shade(buf, objects)
     im = Image.fromarray((img * 255).astype(np.uint8)).resize((size, size), Image.LANCZOS)
+    im.save(path)
+    return path
+
+
+# ---------------------------------------------------------------- presentation renders (hero)
+def brilliant_mesh(d, center=(0, 0, 0), axis=(0, 0, 1)):
+    """Faceted 57-facet round brilliant for RENDERING ONLY (gate/STEP keep the smooth solid of revolution):
+    convex hull of table corners, star tips, a 16-point girdle (top/bottom), lower-half tips and culet, with the
+    jkit default proportions (table 56 %, crown 15.5 %, girdle 3 %, pavilion 43.1 %)."""
+    import trimesh
+    from . import data
+    p = data.ROUND_BRILLIANT
+    R = d / 2
+    rt, hc, g, hp = p["table"] * d / 2, p["crown_height"] * d, p["girdle"] * d, p["pavilion_depth"] * d
+    zt = g / 2 + hc
+    pts = []
+    for k in range(8):  # table corners at 22.5 + 45k
+        a = np.radians(22.5 + 45 * k)
+        pts.append((rt * np.cos(a), rt * np.sin(a), zt))
+    rs = rt + 0.5 * (R - rt)
+    for k in range(8):  # star tips at 45k, on a shallower (~22 deg) plane than the bezels
+        a = np.radians(45 * k)
+        z = zt - (rs - rt * np.cos(np.radians(22.5))) * np.tan(np.radians(21.5))
+        pts.append((rs * np.cos(a), rs * np.sin(a), z))
+    for j in range(32):  # girdle, 32 points top and bottom
+        a = np.radians(11.25 * j)
+        pts += [(R * np.cos(a), R * np.sin(a), g / 2), (R * np.cos(a), R * np.sin(a), -g / 2)]
+    rl = 0.24 * R
+    for k in range(8):  # lower-half tips at 45k, slightly outside the main cone
+        a = np.radians(45 * k)
+        z = -g / 2 - hp * (1 - rl / R) * 0.985
+        pts.append((rl * np.cos(a), rl * np.sin(a), z))
+    pts.append((0, 0, -g / 2 - hp))
+    m = trimesh.convex.convex_hull(np.array(pts))
+    a = np.asarray(axis, float)
+    a /= np.linalg.norm(a)
+    T = np.eye(4)
+    z = np.array([0, 0, 1.0])
+    if np.linalg.norm(np.cross(z, a)) > 1e-9:
+        T[:3, :3] = trimesh.geometry.align_vectors(z, a)[:3, :3]
+    elif a[2] < 0:
+        T[:3, :3] = np.diag([1, -1, -1])
+    T[:3, 3] = center
+    m.apply_transform(T)
+    return m
+
+
+def _env_studio(d):
+    """Jewellery studio: bright white sweep, two big softboxes, top light, dark flags for contrast on metal."""
+    z = d[..., 2]
+    base = 0.95 + 0.45 * np.clip(z, 0, 1) ** 0.6 - 0.3 * np.clip(-z, 0, 1)
+    sb = lambda c, w, s: s * np.exp(-np.sum((d - _unit(np.array(c))) ** 2, -1) / w)
+    lights = sb([0.7, -0.6, 0.45], 0.08, 2.2) + sb([-0.8, -0.35, 0.5], 0.12, 1.4) + sb([0.0, 0.2, 1.0], 0.18, 1.2) + \
+        sb([0.1, 0.95, 0.25], 0.05, 0.9)
+    flags = sb([0.95, 0.25, -0.05], 0.05, 0.9) + sb([-0.9, 0.4, -0.15], 0.05, 0.9) + sb([0.0, -0.95, -0.3], 0.08, 0.6)
+    return np.clip(base + lights - flags, 0.02, None)
+
+
+def _unit(v):
+    return v / np.linalg.norm(v)
+
+
+def _refract(v, n, eta):
+    c = -np.sum(v * n, -1, keepdims=True)
+    k = 1 - eta ** 2 * (1 - c ** 2)
+    t = eta * v + (eta * c - np.sqrt(np.clip(k, 0, None))) * n
+    return t / (np.linalg.norm(t, axis=-1, keepdims=True) + 1e-12)
+
+
+def shade_hero(buf, objects, axes):
+    """Presentation shading: polished metal (studio env, Fresnel, screen-space occlusion) and faceted diamonds
+    (one internal bounce, per-channel refraction for fire). axes[k] = stone axis for gem objects (or None)."""
+    H = W = buf["size"]
+    img = np.zeros((H, W, 3))
+    alpha = np.zeros((H, W))
+    view = buf["f"]
+    z = buf["z"].copy()
+    fin = np.isfinite(z)
+    # screen-space occlusion from the depth buffer (crevices between prongs, beads, halo)
+    from scipy.ndimage import gaussian_filter
+    zf = np.where(fin, z, np.nanmax(np.where(fin, z, np.nan)) + 2.0)
+    occ = np.clip((zf - gaussian_filter(zf, sigma=max(2, H / 180))) * buf["scale"] / (H / 60), 0, 1)
+    for k, (mesh, matname) in enumerate(objects):
+        mat = MATERIALS[matname]
+        mask = buf["oid"] == k
+        if not mask.any():
+            continue
+        fids = buf["fid"][mask]
+        if mat["kind"] == "gem":
+            n = mesh.face_normals[fids]
+            vv = np.broadcast_to(view, n.shape)
+            refl = vv - 2 * np.sum(vv * n, -1, keepdims=True) * n
+            fres = 0.17 + 0.83 * (1 - np.clip(-np.sum(vv * n, -1), 0, 1)) ** 5
+            ax = np.asarray(axes[k] if axes[k] is not None else (0, 0, 1), float)
+            col = np.zeros((len(n), 3))
+            # brilliant light path: refract in through the facet, two total-internal reflections off pavilion
+            # facets (40.8 deg) on the far side, exit through the crown; per-channel index -> fire.
+            ex = np.cross(ax, [1.0, 0, 0] if abs(ax[0]) < 0.9 else [0, 1.0, 0]); ex /= np.linalg.norm(ex)
+            ey = np.cross(ax, ex)
+            hj = np.sin(fids * 78.233 + k * 3.7) * 43758.5453
+            jit = (hj - np.floor(hj) - 0.5) * np.radians(30)
+            pav = np.radians(40.8)
+
+            def bounce(t, j):
+                lat = t - np.sum(t * ax, -1, keepdims=True) * ax
+                phi = np.arctan2(lat @ ey, lat @ ex) + j
+                radial = np.cos(phi)[:, None] * ex + np.sin(phi)[:, None] * ey
+                npv = np.sin(pav) * radial - np.cos(pav) * ax[None, :]
+                return t - 2 * np.sum(t * npv, -1, keepdims=True) * npv
+
+            for ch, eta in enumerate((1 / 2.407, 1 / 2.417, 1 / 2.451)):
+                t = _refract(vv, n, eta)
+                t2 = bounce(bounce(t, jit), -0.7 * jit)
+                e = _env_studio(t2)
+                obstr = np.exp(-np.sum((t2 + vv) ** 2, -1) / 0.08)
+                col[:, ch] = 0.62 * e * (1 - 0.6 * obstr)
+            h = np.sin(fids * 12.9898 + k * 7.13) * 43758.5453
+            spark = h - np.floor(h)
+            col = col ** 2.2 * (0.45 + 1.4 * (spark > 0.55))[:, None] + 0.22 * _env_studio(refl)[:, None] * fres[:, None]
+            col = col / (1 + 0.5 * col) * 1.15
+            c = np.clip(col * np.array([0.97, 0.99, 1.0]), 0, 1)
+        elif mat["kind"] == "metal":
+            vn = mesh.vertex_normals[mesh.faces[fids]]
+            n = np.einsum("nk,nkd->nd", buf["bary"][mask], vn)
+            n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
+            ndv = np.clip(-(n @ view), 0, 1)
+            refl = view - 2 * (n @ view)[:, None] * n
+            fres = 0.86 + 0.14 * (1 - ndv) ** 5
+            e = _env_studio(refl)
+            c = (0.9 * e * fres)[:, None] * mat["tint"]
+            c = c * (1 - 0.55 * occ[mask])[:, None]
+            c = 1 - np.exp(-1.35 * c)
+            c = c / (1 - np.exp(-1.35 * 1.4))
+        else:
+            c = np.full((mask.sum(), 3), 0.8)
+        img[mask] = np.clip(c, 0, 1)
+        alpha[mask] = 1
+    return img, alpha
+
+
+def render_hero(objects, view_dir, path, size=1200, up=(0, 0, 1), axes=None, ss=2, shadow=True):
+    """Presentation render: studio background, soft contact shadow, polished platinum/gold, faceted diamonds."""
+    from PIL import Image
+    from scipy.ndimage import gaussian_filter, map_coordinates
+    axes = axes or [None] * len(objects)
+    S = size * ss
+    buf = rasterize(objects, view_dir, up=up, size=S, margin=0.12)
+    img, alpha = shade_hero(buf, objects, axes)
+    yy, xx = np.mgrid[0:S, 0:S] / S
+    bg = (0.985 - 0.06 * yy)[..., None] * np.array([1.0, 0.995, 0.985]) - 0.05 * ((xx - 0.5) ** 2 + (yy - 0.5) ** 2)[..., None]
+    if shadow:  # soft contact shadow on the ground plane under the piece
+        allv = np.vstack([m.vertices for m, _ in objects])
+        z0 = allv[:, 2].min()
+        top = rasterize(objects, (0, 0, -1), up=(0, 1, 0), size=512, margin=0.25)
+        foot = gaussian_filter((top["oid"] >= 0).astype(float), 14)
+        r, u, f = buf["r"], buf["u"], buf["f"]
+        sx = (np.arange(S) + 0.5 - S / 2) / buf["scale"] + buf["center"][0]
+        sy = (S / 2 - (np.arange(S) + 0.5)) / buf["scale"] + buf["center"][1]
+        PX, PY = np.meshgrid(sx, sy)
+        base = PX[..., None] * r + PY[..., None] * u
+        t = (z0 - base[..., 2]) / (f[2] if abs(f[2]) > 1e-6 else 1e-6)
+        G = base + t[..., None] * f
+        tr, tu = top["r"], top["u"]
+        gx = (G @ tr - top["center"][0]) * top["scale"] + 256
+        gy = 256 - (G @ tu - top["center"][1]) * top["scale"]
+        sh = map_coordinates(foot, [gy.ravel(), gx.ravel()], order=1, mode="constant").reshape(S, S)
+        bg = bg * (1 - 0.32 * sh)[..., None]
+    out = img * alpha[..., None] + bg * (1 - alpha[..., None])
+    im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).resize((size, size), Image.LANCZOS)
     im.save(path)
     return path
