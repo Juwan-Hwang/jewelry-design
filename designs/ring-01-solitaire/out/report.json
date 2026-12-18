@@ -71,13 +71,28 @@
     ]
   },
   "skipped": [],
-  "seconds": 55.6,
+  "stone_frames": [
+    {
+      "d": 6.5,
+      "center": [
+        0.0,
+        0.0,
+        13.29999
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "seconds": 48.2,
   "timings_s": {
-    "model": 1.37,
-    "step_stl": 0.93,
-    "glb": 0.44,
-    "check": 4.05,
-    "render": 24.26,
-    "drawing": 24.52
+    "model": 1.5,
+    "step_stl": 1.07,
+    "glb": 0.56,
+    "check": 1.15,
+    "render": 33.07,
+    "drawing": 10.86
   }
 }
