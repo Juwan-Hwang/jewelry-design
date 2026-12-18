@@ -557,14 +557,21 @@ def t_commit_design(a):
         return {"ok": False, "error": "gate FAILED - commit refused (the gate cannot be bypassed)",
                 "gate": _gate_summary(g), "hint": "fix the design and rebuild; never edit rules/"}
     d = design_dir(did)
-    with open(os.path.join(d, "gate.json"), "w", encoding="utf-8") as f:
-        json.dump(g, f, ensure_ascii=False, default=str)
     paths = [rel(os.path.join(d, x)) for x in ("design.json", "gate.json", "out", "annotations")
-             if os.path.exists(os.path.join(d, x))]
+             if os.path.exists(os.path.join(d, x)) or x == "gate.json"]
+    other = [x for x in _git("diff", "--cached", "--name-only").splitlines() if x and not x.startswith(rel(d) + "/")]
+    if other:
+        raise ToolError("other changes are staged outside designs/" + did,
+                        "commit or unstage them first (git restore --staged <path>); a design commit holds only its design",
+                        staged=other)
+    # gate.json = byte copy of the verdict file (same bytes the pre-commit hook writes), so a hook re-gate leaves the
+    # tree clean. Commit the INDEX (no pathspec): with `git commit -- paths` git commits a temporary index and the
+    # hook's `git add gate.json` was left behind as a staged change that then blocked tag_release.
+    shutil.copy2(os.path.join(d, "out", "gate_last.json"), os.path.join(d, "gate.json"))
     _git("add", "-A", "--", *paths)
     if not _git("diff", "--cached", "--name-only", "--", *paths):
         return {"ok": True, "id": did, "commit": None, "note": "nothing to commit", "gate": {"ok": True}}
-    _git("commit", "-q", "-m", msg, "--", *paths)
+    _git("commit", "-q", "-m", msg)
     sha = _git("rev-parse", "--short", "HEAD")
     res = {"ok": True, "id": did, "commit": sha, "gate": {"ok": True, "cached_verdict": cached,
                                                            "fingerprint": g.get("fingerprint")}}
