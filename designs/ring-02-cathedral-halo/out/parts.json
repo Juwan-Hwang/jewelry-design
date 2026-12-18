@@ -1,0 +1,3892 @@
+{
+  "design_id": "ring-02-cathedral-halo",
+  "spec_sha1": "d3d9d7bbf10b49fd9a4743a3a688d34b0bfa46ef",
+  "frame": "jkit",
+  "frame_doc": "mm; finger axis +Y, ring top +Z, origin ring centre. glTF world = jkit_to_gltf @ jkit.",
+  "jkit_to_gltf": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      -1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "glb": "preview.glb",
+  "glb_root_node": "jkit_zup_to_gltf_yup",
+  "tessellation": {
+    "tolerance_mm": 0.02,
+    "angular_rad": 0.2
+  },
+  "parts": [
+    {
+      "id": "shank",
+      "kind": "metal",
+      "spec_paths": [
+        "shank.width_back",
+        "shank.width_shoulder",
+        "shank.thickness_back",
+        "shank.thickness_shoulder",
+        "shank.comfort_fit",
+        "shank.section_exponent",
+        "size.inner_circumference_mm"
+      ],
+      "params": {
+        "shank.width_back": 1.9,
+        "shank.width_shoulder": 2.6,
+        "shank.thickness_back": 1.7,
+        "shank.thickness_shoulder": 2.0,
+        "shank.comfort_fit": 0.22,
+        "shank.section_exponent": 5.5,
+        "size.inner_circumference_mm": 50.9
+      },
+      "derived": {
+        "inner_diameter": 16.202,
+        "profile_knots_deg_r": [
+          [
+            0.0,
+            9.601
+          ],
+          [
+            4.758,
+            9.621
+          ],
+          [
+            9.787,
+            10.507
+          ],
+          [
+            13.593,
+            11.0624
+          ],
+          [
+            19.787,
+            10.7223
+          ],
+          [
+            28.044,
+            10.391
+          ],
+          [
+            37.678,
+            10.169
+          ],
+          [
+            48,
+            10.101
+          ],
+          [
+            114.0,
+            10.026
+          ],
+          [
+            180.0,
+            9.801
+          ]
+        ]
+      },
+      "shared_with": [],
+      "anchors": {
+        "top": [
+          0,
+          0,
+          9.601
+        ],
+        "bottom": [
+          0,
+          0,
+          -9.801
+        ]
+      },
+      "bbox": [
+        [
+          -10.086,
+          -1.304,
+          -9.83
+        ],
+        [
+          10.086,
+          1.302,
+          6.759
+        ]
+      ],
+      "centroid": [
+        -0.0,
+        -0.001,
+        -1.583
+      ],
+      "triangles": 19742
+    },
+    {
+      "id": "cathedral[0]",
+      "kind": "metal",
+      "spec_paths": [
+        "shank.bridge_thickness",
+        "shank.width_top",
+        "shank.shoulder_deg",
+        "shank.cathedral.sweep",
+        "shank.cathedral.crest_overlap"
+      ],
+      "params": {
+        "shank.bridge_thickness": 1.5,
+        "shank.width_top": 2.45,
+        "shank.shoulder_deg": 48,
+        "shank.cathedral.sweep": 2.2,
+        "shank.cathedral.crest_overlap": 0.65
+      },
+      "derived": {
+        "crest_deg": 13.593,
+        "crest_r": 11.062
+      },
+      "shared_with": [
+        "cathedral[1]"
+      ],
+      "anchors": {
+        "crest": [
+          2.6,
+          0,
+          10.7525
+        ]
+      },
+      "bbox": [
+        [
+          0.0,
+          -1.299,
+          6.759
+        ],
+        [
+          7.521,
+          1.296,
+          10.775
+        ]
+      ],
+      "centroid": [
+        3.592,
+        -0.002,
+        8.449
+      ],
+      "triangles": 5860
+    },
+    {
+      "id": "cathedral[1]",
+      "kind": "metal",
+      "spec_paths": [
+        "shank.bridge_thickness",
+        "shank.width_top",
+        "shank.shoulder_deg",
+        "shank.cathedral.sweep",
+        "shank.cathedral.crest_overlap"
+      ],
+      "params": {
+        "shank.bridge_thickness": 1.5,
+        "shank.width_top": 2.45,
+        "shank.shoulder_deg": 48,
+        "shank.cathedral.sweep": 2.2,
+        "shank.cathedral.crest_overlap": 0.65
+      },
+      "derived": {
+        "crest_deg": 13.593,
+        "crest_r": 11.062
+      },
+      "shared_with": [
+        "cathedral[0]"
+      ],
+      "anchors": {
+        "crest": [
+          -2.6,
+          0,
+          10.7525
+        ]
+      },
+      "bbox": [
+        [
+          -7.521,
+          -1.299,
+          6.759
+        ],
+        [
+          0.0,
+          1.294,
+          10.775
+        ]
+      ],
+      "centroid": [
+        -3.592,
+        -0.002,
+        8.449
+      ],
+      "triangles": 5822
+    },
+    {
+      "id": "prong[0]",
+      "kind": "metal",
+      "spec_paths": [
+        "head.prong_d",
+        "head.tip_d",
+        "head.tip_bite",
+        "head.seat_overlap",
+        "head.tip_over_crown",
+        "head.prong_rotation_deg",
+        "head.prongs"
+      ],
+      "params": {
+        "head.prong_d": 1.05,
+        "head.tip_d": 1.2,
+        "head.tip_bite": 0.1,
+        "head.seat_overlap": 0.15,
+        "head.tip_over_crown": 0.45,
+        "head.prong_rotation_deg": 0,
+        "head.prongs": 6
+      },
+      "derived": {
+        "angle_deg": 0.0,
+        "residual_after_seat": 0.9
+      },
+      "shared_with": [
+        "prong[1]",
+        "prong[2]",
+        "prong[3]",
+        "prong[4]",
+        "prong[5]"
+      ],
+      "anchors": {
+        "root": [
+          2.75,
+          0.0,
+          10.5525
+        ],
+        "knee": [
+          3.625,
+          0.0,
+          10.5525
+        ],
+        "seat_low": [
+          3.625,
+          0.0,
+          11.8525
+        ],
+        "seat_bottom": [
+          3.625,
+          0.0,
+          13.0525
+        ],
+        "seat_top": [
+          3.625,
+          0.0,
+          13.2475
+        ],
+        "tip": [
+          3.4746,
+          0.0,
+          13.7009
+        ]
+      },
+      "bbox": [
+        [
+          2.226,
+          -0.599,
+          10.027
+        ],
+        [
+          4.15,
+          0.599,
+          14.301
+        ]
+      ],
+      "centroid": [
+        3.44,
+        -0.0,
+        11.963
+      ],
+      "triangles": 3796
+    },
+    {
+      "id": "prong[1]",
+      "kind": "metal",
+      "spec_paths": [
+        "head.prong_d",
+        "head.tip_d",
+        "head.tip_bite",
+        "head.seat_overlap",
+        "head.tip_over_crown",
+        "head.prong_rotation_deg",
+        "head.prongs"
+      ],
+      "params": {
+        "head.prong_d": 1.05,
+        "head.tip_d": 1.2,
+        "head.tip_bite": 0.1,
+        "head.seat_overlap": 0.15,
+        "head.tip_over_crown": 0.45,
+        "head.prong_rotation_deg": 0,
+        "head.prongs": 6
+      },
+      "derived": {
+        "angle_deg": 60.0,
+        "residual_after_seat": 0.9
+      },
+      "shared_with": [
+        "prong[0]",
+        "prong[2]",
+        "prong[3]",
+        "prong[4]",
+        "prong[5]"
+      ],
+      "anchors": {
+        "root": [
+          1.375,
+          2.3816,
+          10.5525
+        ],
+        "knee": [
+          1.8125,
+          3.1393,
+          10.5525
+        ],
+        "seat_low": [
+          1.8125,
+          3.1393,
+          11.8525
+        ],
+        "seat_bottom": [
+          1.8125,
+          3.1393,
+          13.0525
+        ],
+        "seat_top": [
+          1.8125,
+          3.1393,
+          13.2475
+        ],
+        "tip": [
+          1.7373,
+          3.0091,
+          13.7009
+        ]
+      },
+      "bbox": [
+        [
+          0.851,
+          1.858,
+          10.027
+        ],
+        [
+          2.338,
+          3.664,
+          14.301
+        ]
+      ],
+      "centroid": [
+        1.72,
+        2.98,
+        11.962
+      ],
+      "triangles": 5402
+    },
+    {
+      "id": "prong[2]",
+      "kind": "metal",
+      "spec_paths": [
+        "head.prong_d",
+        "head.tip_d",
+        "head.tip_bite",
+        "head.seat_overlap",
+        "head.tip_over_crown",
+        "head.prong_rotation_deg",
+        "head.prongs"
+      ],
+      "params": {
+        "head.prong_d": 1.05,
+        "head.tip_d": 1.2,
+        "head.tip_bite": 0.1,
+        "head.seat_overlap": 0.15,
+        "head.tip_over_crown": 0.45,
+        "head.prong_rotation_deg": 0,
+        "head.prongs": 6
+      },
+      "derived": {
+        "angle_deg": 120.0,
+        "residual_after_seat": 0.9
+      },
+      "shared_with": [
+        "prong[0]",
+        "prong[1]",
+        "prong[3]",
+        "prong[4]",
+        "prong[5]"
+      ],
+      "anchors": {
+        "root": [
+          -1.375,
+          2.3816,
+          10.5525
+        ],
+        "knee": [
+          -1.8125,
+          3.1393,
+          10.5525
+        ],
+        "seat_low": [
+          -1.8125,
+          3.1393,
+          11.8525
+        ],
+        "seat_bottom": [
+          -1.8125,
+          3.1393,
+          13.0525
+        ],
+        "seat_top": [
+          -1.8125,
+          3.1393,
+          13.2475
+        ],
+        "tip": [
+          -1.7373,
+          3.0091,
+          13.7009
+        ]
+      },
+      "bbox": [
+        [
+          -2.337,
+          1.858,
+          10.027
+        ],
+        [
+          -0.851,
+          3.664,
+          14.301
+        ]
+      ],
+      "centroid": [
+        -1.72,
+        2.98,
+        11.962
+      ],
+      "triangles": 5404
+    },
+    {
+      "id": "prong[3]",
+      "kind": "metal",
+      "spec_paths": [
+        "head.prong_d",
+        "head.tip_d",
+        "head.tip_bite",
+        "head.seat_overlap",
+        "head.tip_over_crown",
+        "head.prong_rotation_deg",
+        "head.prongs"
+      ],
+      "params": {
+        "head.prong_d": 1.05,
+        "head.tip_d": 1.2,
+        "head.tip_bite": 0.1,
+        "head.seat_overlap": 0.15,
+        "head.tip_over_crown": 0.45,
+        "head.prong_rotation_deg": 0,
+        "head.prongs": 6
+      },
+      "derived": {
+        "angle_deg": 180.0,
+        "residual_after_seat": 0.9
+      },
+      "shared_with": [
+        "prong[0]",
+        "prong[1]",
+        "prong[2]",
+        "prong[4]",
+        "prong[5]"
+      ],
+      "anchors": {
+        "root": [
+          -2.75,
+          0.0,
+          10.5525
+        ],
+        "knee": [
+          -3.625,
+          0.0,
+          10.5525
+        ],
+        "seat_low": [
+          -3.625,
+          0.0,
+          11.8525
+        ],
+        "seat_bottom": [
+          -3.625,
+          0.0,
+          13.0525
+        ],
+        "seat_top": [
+          -3.625,
+          0.0,
+          13.2475
+        ],
+        "tip": [
+          -3.4746,
+          0.0,
+          13.7009
+        ]
+      },
+      "bbox": [
+        [
+          -4.15,
+          -0.599,
+          10.027
+        ],
+        [
+          -2.226,
+          0.599,
+          14.301
+        ]
+      ],
+      "centroid": [
+        -3.44,
+        0.0,
+        11.963
+      ],
+      "triangles": 4104
+    },
+    {
+      "id": "prong[4]",
+      "kind": "metal",
+      "spec_paths": [
+        "head.prong_d",
+        "head.tip_d",
+        "head.tip_bite",
+        "head.seat_overlap",
+        "head.tip_over_crown",
+        "head.prong_rotation_deg",
+        "head.prongs"
+      ],
+      "params": {
+        "head.prong_d": 1.05,
+        "head.tip_d": 1.2,
+        "head.tip_bite": 0.1,
+        "head.seat_overlap": 0.15,
+        "head.tip_over_crown": 0.45,
+        "head.prong_rotation_deg": 0,
+        "head.prongs": 6
+      },
+      "derived": {
+        "angle_deg": 240.0,
+        "residual_after_seat": 0.9
+      },
+      "shared_with": [
+        "prong[0]",
+        "prong[1]",
+        "prong[2]",
+        "prong[3]",
+        "prong[5]"
+      ],
+      "anchors": {
+        "root": [
+          -1.375,
+          -2.3816,
+          10.5525
+        ],
+        "knee": [
+          -1.8125,
+          -3.1393,
+          10.5525
+        ],
+        "seat_low": [
+          -1.8125,
+          -3.1393,
+          11.8525
+        ],
+        "seat_bottom": [
+          -1.8125,
+          -3.1393,
+          13.0525
+        ],
+        "seat_top": [
+          -1.8125,
+          -3.1393,
+          13.2475
+        ],
+        "tip": [
+          -1.7373,
+          -3.0091,
+          13.7009
+        ]
+      },
+      "bbox": [
+        [
+          -2.337,
+          -3.664,
+          10.027
+        ],
+        [
+          -0.851,
+          -1.858,
+          14.301
+        ]
+      ],
+      "centroid": [
+        -1.72,
+        -2.98,
+        11.962
+      ],
+      "triangles": 5708
+    },
+    {
+      "id": "prong[5]",
+      "kind": "metal",
+      "spec_paths": [
+        "head.prong_d",
+        "head.tip_d",
+        "head.tip_bite",
+        "head.seat_overlap",
+        "head.tip_over_crown",
+        "head.prong_rotation_deg",
+        "head.prongs"
+      ],
+      "params": {
+        "head.prong_d": 1.05,
+        "head.tip_d": 1.2,
+        "head.tip_bite": 0.1,
+        "head.seat_overlap": 0.15,
+        "head.tip_over_crown": 0.45,
+        "head.prong_rotation_deg": 0,
+        "head.prongs": 6
+      },
+      "derived": {
+        "angle_deg": 300.0,
+        "residual_after_seat": 0.9
+      },
+      "shared_with": [
+        "prong[0]",
+        "prong[1]",
+        "prong[2]",
+        "prong[3]",
+        "prong[4]"
+      ],
+      "anchors": {
+        "root": [
+          1.375,
+          -2.3816,
+          10.5525
+        ],
+        "knee": [
+          1.8125,
+          -3.1393,
+          10.5525
+        ],
+        "seat_low": [
+          1.8125,
+          -3.1393,
+          11.8525
+        ],
+        "seat_bottom": [
+          1.8125,
+          -3.1393,
+          13.0525
+        ],
+        "seat_top": [
+          1.8125,
+          -3.1393,
+          13.2475
+        ],
+        "tip": [
+          1.7373,
+          -3.0091,
+          13.7009
+        ]
+      },
+      "bbox": [
+        [
+          0.851,
+          -3.664,
+          10.027
+        ],
+        [
+          2.338,
+          -1.858,
+          14.301
+        ]
+      ],
+      "centroid": [
+        1.72,
+        -2.98,
+        11.962
+      ],
+      "triangles": 5710
+    },
+    {
+      "id": "gallery",
+      "kind": "metal",
+      "spec_paths": [
+        "head.gallery_wire_d",
+        "head.gallery_radius",
+        "head.gallery_drop"
+      ],
+      "params": {
+        "head.gallery_wire_d": 0.9,
+        "head.gallery_radius": 2.6,
+        "head.gallery_drop": 2.5
+      },
+      "derived": {
+        "z": 10.552
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          0,
+          0,
+          10.5525
+        ]
+      },
+      "bbox": [
+        [
+          -3.046,
+          -3.049,
+          10.103
+        ],
+        [
+          3.05,
+          3.049,
+          11.002
+        ]
+      ],
+      "centroid": [
+        0.0,
+        -0.0,
+        10.552
+      ],
+      "triangles": 7938
+    },
+    {
+      "id": "halo_rail",
+      "kind": "metal",
+      "spec_paths": [
+        "hidden_halo.rail_thickness",
+        "hidden_halo.drop",
+        "hidden_halo.rail_face_overlap"
+      ],
+      "params": {
+        "hidden_halo.rail_thickness": 1.2,
+        "hidden_halo.drop": 1.45,
+        "hidden_halo.rail_face_overlap": 0.15
+      },
+      "derived": {
+        "face_radius": 3.25
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          0,
+          0,
+          11.6025
+        ]
+      },
+      "bbox": [
+        [
+          -3.246,
+          -3.249,
+          10.552
+        ],
+        [
+          3.25,
+          3.249,
+          12.332
+        ]
+      ],
+      "centroid": [
+        0.0,
+        -0.0,
+        11.486
+      ],
+      "triangles": 6732
+    },
+    {
+      "id": "bead[0]",
+      "kind": "metal",
+      "spec_paths": [
+        "hidden_halo.bead_d",
+        "hidden_halo.bead_offset"
+      ],
+      "params": {
+        "hidden_halo.bead_d": 0.65
+      },
+      "derived": {
+        "between": [
+          "halo[0]",
+          "halo[1]"
+        ],
+        "host": "halo_rail"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          2.8146,
+          1.625,
+          11.8025
+        ]
+      },
+      "bbox": [
+        [
+          2.49,
+          1.301,
+          11.477
+        ],
+        [
+          3.14,
+          1.949,
+          12.127
+        ]
+      ],
+      "centroid": [
+        2.815,
+        1.625,
+        11.802
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[1]",
+      "kind": "metal",
+      "spec_paths": [
+        "hidden_halo.bead_d",
+        "hidden_halo.bead_offset"
+      ],
+      "params": {
+        "hidden_halo.bead_d": 0.65
+      },
+      "derived": {
+        "between": [
+          "halo[0]",
+          "halo[1]"
+        ],
+        "host": "halo_rail"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          2.8146,
+          1.625,
+          11.4025
+        ]
+      },
+      "bbox": [
+        [
+          2.49,
+          1.301,
+          11.077
+        ],
+        [
+          3.14,
+          1.949,
+          11.727
+        ]
+      ],
+      "centroid": [
+        2.815,
+        1.625,
+        11.402
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[2]",
+      "kind": "metal",
+      "spec_paths": [
+        "hidden_halo.bead_d",
+        "hidden_halo.bead_offset"
+      ],
+      "params": {
+        "hidden_halo.bead_d": 0.65
+      },
+      "derived": {
+        "between": [
+          "halo[2]",
+          "halo[3]"
+        ],
+        "host": "halo_rail"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          0.0,
+          3.25,
+          11.8025
+        ]
+      },
+      "bbox": [
+        [
+          -0.324,
+          2.926,
+          11.477
+        ],
+        [
+          0.325,
+          3.574,
+          12.127
+        ]
+      ],
+      "centroid": [
+        0.0,
+        3.25,
+        11.802
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[3]",
+      "kind": "metal",
+      "spec_paths": [
+        "hidden_halo.bead_d",
+        "hidden_halo.bead_offset"
+      ],
+      "params": {
+        "hidden_halo.bead_d": 0.65
+      },
+      "derived": {
+        "between": [
+          "halo[2]",
+          "halo[3]"
+        ],
+        "host": "halo_rail"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          0.0,
+          3.25,
+          11.4025
+        ]
+      },
+      "bbox": [
+        [
+          -0.324,
+          2.926,
+          11.077
+        ],
+        [
+          0.325,
+          3.574,
+          11.727
+        ]
+      ],
+      "centroid": [
+        0.0,
+        3.25,
+        11.402
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[4]",
+      "kind": "metal",
+      "spec_paths": [
+        "hidden_halo.bead_d",
+        "hidden_halo.bead_offset"
+      ],
+      "params": {
+        "hidden_halo.bead_d": 0.65
+      },
+      "derived": {
+        "between": [
+          "halo[4]",
+          "halo[5]"
+        ],
+        "host": "halo_rail"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -2.8146,
+          1.625,
+          11.8025
+        ]
+      },
+      "bbox": [
+        [
+          -3.139,
+          1.301,
+          11.477
+        ],
+        [
+          -2.49,
+          1.949,
+          12.127
+        ]
+      ],
+      "centroid": [
+        -2.815,
+        1.625,
+        11.802
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[5]",
+      "kind": "metal",
+      "spec_paths": [
+        "hidden_halo.bead_d",
+        "hidden_halo.bead_offset"
+      ],
+      "params": {
+        "hidden_halo.bead_d": 0.65
+      },
+      "derived": {
+        "between": [
+          "halo[4]",
+          "halo[5]"
+        ],
+        "host": "halo_rail"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -2.8146,
+          1.625,
+          11.4025
+        ]
+      },
+      "bbox": [
+        [
+          -3.139,
+          1.301,
+          11.077
+        ],
+        [
+          -2.49,
+          1.949,
+          11.727
+        ]
+      ],
+      "centroid": [
+        -2.815,
+        1.625,
+        11.402
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[6]",
+      "kind": "metal",
+      "spec_paths": [
+        "hidden_halo.bead_d",
+        "hidden_halo.bead_offset"
+      ],
+      "params": {
+        "hidden_halo.bead_d": 0.65
+      },
+      "derived": {
+        "between": [
+          "halo[6]",
+          "halo[7]"
+        ],
+        "host": "halo_rail"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -2.8146,
+          -1.625,
+          11.8025
+        ]
+      },
+      "bbox": [
+        [
+          -3.139,
+          -1.949,
+          11.477
+        ],
+        [
+          -2.49,
+          -1.301,
+          12.127
+        ]
+      ],
+      "centroid": [
+        -2.815,
+        -1.625,
+        11.802
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[7]",
+      "kind": "metal",
+      "spec_paths": [
+        "hidden_halo.bead_d",
+        "hidden_halo.bead_offset"
+      ],
+      "params": {
+        "hidden_halo.bead_d": 0.65
+      },
+      "derived": {
+        "between": [
+          "halo[6]",
+          "halo[7]"
+        ],
+        "host": "halo_rail"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -2.8146,
+          -1.625,
+          11.4025
+        ]
+      },
+      "bbox": [
+        [
+          -3.139,
+          -1.949,
+          11.077
+        ],
+        [
+          -2.49,
+          -1.301,
+          11.727
+        ]
+      ],
+      "centroid": [
+        -2.815,
+        -1.625,
+        11.402
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[8]",
+      "kind": "metal",
+      "spec_paths": [
+        "hidden_halo.bead_d",
+        "hidden_halo.bead_offset"
+      ],
+      "params": {
+        "hidden_halo.bead_d": 0.65
+      },
+      "derived": {
+        "between": [
+          "halo[8]",
+          "halo[9]"
+        ],
+        "host": "halo_rail"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -0.0,
+          -3.25,
+          11.8025
+        ]
+      },
+      "bbox": [
+        [
+          -0.324,
+          -3.574,
+          11.477
+        ],
+        [
+          0.325,
+          -2.926,
+          12.127
+        ]
+      ],
+      "centroid": [
+        0.0,
+        -3.25,
+        11.802
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[9]",
+      "kind": "metal",
+      "spec_paths": [
+        "hidden_halo.bead_d",
+        "hidden_halo.bead_offset"
+      ],
+      "params": {
+        "hidden_halo.bead_d": 0.65
+      },
+      "derived": {
+        "between": [
+          "halo[8]",
+          "halo[9]"
+        ],
+        "host": "halo_rail"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -0.0,
+          -3.25,
+          11.4025
+        ]
+      },
+      "bbox": [
+        [
+          -0.324,
+          -3.574,
+          11.077
+        ],
+        [
+          0.325,
+          -2.926,
+          11.727
+        ]
+      ],
+      "centroid": [
+        0.0,
+        -3.25,
+        11.402
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[10]",
+      "kind": "metal",
+      "spec_paths": [
+        "hidden_halo.bead_d",
+        "hidden_halo.bead_offset"
+      ],
+      "params": {
+        "hidden_halo.bead_d": 0.65
+      },
+      "derived": {
+        "between": [
+          "halo[10]",
+          "halo[11]"
+        ],
+        "host": "halo_rail"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          2.8146,
+          -1.625,
+          11.8025
+        ]
+      },
+      "bbox": [
+        [
+          2.49,
+          -1.949,
+          11.477
+        ],
+        [
+          3.14,
+          -1.301,
+          12.127
+        ]
+      ],
+      "centroid": [
+        2.815,
+        -1.625,
+        11.802
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[11]",
+      "kind": "metal",
+      "spec_paths": [
+        "hidden_halo.bead_d",
+        "hidden_halo.bead_offset"
+      ],
+      "params": {
+        "hidden_halo.bead_d": 0.65
+      },
+      "derived": {
+        "between": [
+          "halo[10]",
+          "halo[11]"
+        ],
+        "host": "halo_rail"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          2.8146,
+          -1.625,
+          11.4025
+        ]
+      },
+      "bbox": [
+        [
+          2.49,
+          -1.949,
+          11.077
+        ],
+        [
+          3.14,
+          -1.301,
+          11.727
+        ]
+      ],
+      "centroid": [
+        2.815,
+        -1.625,
+        11.402
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[12]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[0]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          3.6191,
+          0.225,
+          9.9999
+        ]
+      },
+      "bbox": [
+        [
+          3.345,
+          -0.049,
+          9.725
+        ],
+        [
+          3.894,
+          0.499,
+          10.275
+        ]
+      ],
+      "centroid": [
+        3.619,
+        0.225,
+        10.0
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[13]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[0]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          3.6191,
+          -0.225,
+          9.9999
+        ]
+      },
+      "bbox": [
+        [
+          3.345,
+          -0.499,
+          9.725
+        ],
+        [
+          3.894,
+          0.049,
+          10.275
+        ]
+      ],
+      "centroid": [
+        3.619,
+        -0.225,
+        10.0
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[14]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[0]",
+          "pave_stone[1]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          4.7456,
+          0.225,
+          9.1768
+        ]
+      },
+      "bbox": [
+        [
+          4.471,
+          -0.049,
+          8.902
+        ],
+        [
+          5.021,
+          0.499,
+          9.452
+        ]
+      ],
+      "centroid": [
+        4.746,
+        0.225,
+        9.177
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[15]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[0]",
+          "pave_stone[1]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          4.7456,
+          -0.225,
+          9.1768
+        ]
+      },
+      "bbox": [
+        [
+          4.471,
+          -0.499,
+          8.902
+        ],
+        [
+          5.021,
+          0.049,
+          9.452
+        ]
+      ],
+      "centroid": [
+        4.746,
+        -0.225,
+        9.177
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[16]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[1]",
+          "pave_stone[2]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          5.865,
+          0.225,
+          8.2488
+        ]
+      },
+      "bbox": [
+        [
+          5.591,
+          -0.049,
+          7.974
+        ],
+        [
+          6.14,
+          0.499,
+          8.524
+        ]
+      ],
+      "centroid": [
+        5.865,
+        0.225,
+        8.249
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[17]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[1]",
+          "pave_stone[2]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          5.865,
+          -0.225,
+          8.2488
+        ]
+      },
+      "bbox": [
+        [
+          5.591,
+          -0.499,
+          7.974
+        ],
+        [
+          6.14,
+          0.049,
+          8.524
+        ]
+      ],
+      "centroid": [
+        5.865,
+        -0.225,
+        8.249
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[18]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[2]",
+          "pave_stone[3]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          6.9042,
+          0.225,
+          7.2904
+        ]
+      },
+      "bbox": [
+        [
+          6.63,
+          -0.049,
+          7.015
+        ],
+        [
+          7.179,
+          0.499,
+          7.565
+        ]
+      ],
+      "centroid": [
+        6.904,
+        0.225,
+        7.29
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[19]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[2]",
+          "pave_stone[3]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          6.9042,
+          -0.225,
+          7.2904
+        ]
+      },
+      "bbox": [
+        [
+          6.63,
+          -0.499,
+          7.015
+        ],
+        [
+          7.179,
+          0.049,
+          7.565
+        ]
+      ],
+      "centroid": [
+        6.904,
+        -0.225,
+        7.29
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[20]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[3]",
+          "pave_stone[4]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          7.8124,
+          0.225,
+          6.2644
+        ]
+      },
+      "bbox": [
+        [
+          7.538,
+          -0.049,
+          5.989
+        ],
+        [
+          8.087,
+          0.499,
+          6.539
+        ]
+      ],
+      "centroid": [
+        7.812,
+        0.225,
+        6.264
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[21]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[3]",
+          "pave_stone[4]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          7.8124,
+          -0.225,
+          6.2644
+        ]
+      },
+      "bbox": [
+        [
+          7.538,
+          -0.499,
+          5.989
+        ],
+        [
+          8.087,
+          0.049,
+          6.539
+        ]
+      ],
+      "centroid": [
+        7.812,
+        -0.225,
+        6.264
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[22]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[4]",
+          "pave_stone[5]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          8.5619,
+          0.225,
+          5.1672
+        ]
+      },
+      "bbox": [
+        [
+          8.288,
+          -0.049,
+          4.892
+        ],
+        [
+          8.837,
+          0.499,
+          5.442
+        ]
+      ],
+      "centroid": [
+        8.562,
+        0.225,
+        5.167
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[23]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[4]",
+          "pave_stone[5]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          8.5619,
+          -0.225,
+          5.1672
+        ]
+      },
+      "bbox": [
+        [
+          8.288,
+          -0.499,
+          4.892
+        ],
+        [
+          8.837,
+          0.049,
+          5.442
+        ]
+      ],
+      "centroid": [
+        8.562,
+        -0.225,
+        5.167
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[24]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[5]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          9.1469,
+          0.225,
+          4.0186
+        ]
+      },
+      "bbox": [
+        [
+          8.873,
+          -0.049,
+          3.744
+        ],
+        [
+          9.422,
+          0.499,
+          4.294
+        ]
+      ],
+      "centroid": [
+        9.147,
+        0.225,
+        4.019
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[25]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[5]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          9.1469,
+          -0.225,
+          4.0186
+        ]
+      },
+      "bbox": [
+        [
+          8.873,
+          -0.499,
+          3.744
+        ],
+        [
+          9.422,
+          0.049,
+          4.294
+        ]
+      ],
+      "centroid": [
+        9.147,
+        -0.225,
+        4.019
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[26]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[6]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -3.6191,
+          0.225,
+          9.9999
+        ]
+      },
+      "bbox": [
+        [
+          -3.893,
+          -0.049,
+          9.725
+        ],
+        [
+          -3.344,
+          0.499,
+          10.275
+        ]
+      ],
+      "centroid": [
+        -3.619,
+        0.225,
+        10.0
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[27]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[6]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -3.6191,
+          -0.225,
+          9.9999
+        ]
+      },
+      "bbox": [
+        [
+          -3.893,
+          -0.499,
+          9.725
+        ],
+        [
+          -3.344,
+          0.049,
+          10.275
+        ]
+      ],
+      "centroid": [
+        -3.619,
+        -0.225,
+        10.0
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[28]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[6]",
+          "pave_stone[7]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -4.7456,
+          0.225,
+          9.1768
+        ]
+      },
+      "bbox": [
+        [
+          -5.02,
+          -0.049,
+          8.902
+        ],
+        [
+          -4.471,
+          0.499,
+          9.452
+        ]
+      ],
+      "centroid": [
+        -4.746,
+        0.225,
+        9.177
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[29]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[6]",
+          "pave_stone[7]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -4.7456,
+          -0.225,
+          9.1768
+        ]
+      },
+      "bbox": [
+        [
+          -5.02,
+          -0.499,
+          8.902
+        ],
+        [
+          -4.471,
+          0.049,
+          9.452
+        ]
+      ],
+      "centroid": [
+        -4.746,
+        -0.225,
+        9.177
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[30]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[7]",
+          "pave_stone[8]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -5.865,
+          0.225,
+          8.2488
+        ]
+      },
+      "bbox": [
+        [
+          -6.139,
+          -0.049,
+          7.974
+        ],
+        [
+          -5.59,
+          0.499,
+          8.524
+        ]
+      ],
+      "centroid": [
+        -5.865,
+        0.225,
+        8.249
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[31]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[7]",
+          "pave_stone[8]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -5.865,
+          -0.225,
+          8.2488
+        ]
+      },
+      "bbox": [
+        [
+          -6.139,
+          -0.499,
+          7.974
+        ],
+        [
+          -5.59,
+          0.049,
+          8.524
+        ]
+      ],
+      "centroid": [
+        -5.865,
+        -0.225,
+        8.249
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[32]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[8]",
+          "pave_stone[9]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -6.9042,
+          0.225,
+          7.2904
+        ]
+      },
+      "bbox": [
+        [
+          -7.179,
+          -0.049,
+          7.015
+        ],
+        [
+          -6.629,
+          0.499,
+          7.565
+        ]
+      ],
+      "centroid": [
+        -6.904,
+        0.225,
+        7.29
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[33]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[8]",
+          "pave_stone[9]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -6.9042,
+          -0.225,
+          7.2904
+        ]
+      },
+      "bbox": [
+        [
+          -7.179,
+          -0.499,
+          7.015
+        ],
+        [
+          -6.629,
+          0.049,
+          7.565
+        ]
+      ],
+      "centroid": [
+        -6.904,
+        -0.225,
+        7.29
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[34]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[9]",
+          "pave_stone[10]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -7.8124,
+          0.225,
+          6.2644
+        ]
+      },
+      "bbox": [
+        [
+          -8.087,
+          -0.049,
+          5.989
+        ],
+        [
+          -7.537,
+          0.499,
+          6.539
+        ]
+      ],
+      "centroid": [
+        -7.812,
+        0.225,
+        6.264
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[35]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[9]",
+          "pave_stone[10]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -7.8124,
+          -0.225,
+          6.2644
+        ]
+      },
+      "bbox": [
+        [
+          -8.087,
+          -0.499,
+          5.989
+        ],
+        [
+          -7.537,
+          0.049,
+          6.539
+        ]
+      ],
+      "centroid": [
+        -7.812,
+        -0.225,
+        6.264
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[36]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[10]",
+          "pave_stone[11]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -8.5619,
+          0.225,
+          5.1672
+        ]
+      },
+      "bbox": [
+        [
+          -8.836,
+          -0.049,
+          4.892
+        ],
+        [
+          -8.287,
+          0.499,
+          5.442
+        ]
+      ],
+      "centroid": [
+        -8.562,
+        0.225,
+        5.167
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[37]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[10]",
+          "pave_stone[11]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -8.5619,
+          -0.225,
+          5.1672
+        ]
+      },
+      "bbox": [
+        [
+          -8.836,
+          -0.499,
+          4.892
+        ],
+        [
+          -8.287,
+          0.049,
+          5.442
+        ]
+      ],
+      "centroid": [
+        -8.562,
+        -0.225,
+        5.167
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[38]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[11]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -9.1469,
+          0.225,
+          4.0186
+        ]
+      },
+      "bbox": [
+        [
+          -9.421,
+          -0.049,
+          3.744
+        ],
+        [
+          -8.872,
+          0.499,
+          4.294
+        ]
+      ],
+      "centroid": [
+        -9.147,
+        0.225,
+        4.019
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "bead[39]",
+      "kind": "metal",
+      "spec_paths": [
+        "pave.bead_d",
+        "pave.bead_overlap",
+        "pave.bead_sink"
+      ],
+      "params": {
+        "pave.bead_d": 0.55
+      },
+      "derived": {
+        "between": [
+          "pave_stone[11]"
+        ],
+        "host": "shank"
+      },
+      "shared_with": [],
+      "anchors": {
+        "center": [
+          -9.1469,
+          -0.225,
+          4.0186
+        ]
+      },
+      "bbox": [
+        [
+          -9.421,
+          -0.499,
+          3.744
+        ],
+        [
+          -8.872,
+          0.049,
+          4.294
+        ]
+      ],
+      "centroid": [
+        -9.147,
+        -0.225,
+        4.019
+      ],
+      "triangles": 2022
+    },
+    {
+      "id": "stone[0]",
+      "kind": "stone",
+      "spec_paths": [
+        "stone.carat",
+        "stone.diameter",
+        "head.culet_clearance"
+      ],
+      "params": {
+        "stone.carat": 1.0,
+        "stone.diameter": null,
+        "head.culet_clearance": 0.65
+      },
+      "derived": {
+        "diameter_mm": 6.5,
+        "z_girdle": 13.15
+      },
+      "shared_with": [],
+      "anchors": {
+        "table": [
+          0,
+          0,
+          14.255
+        ],
+        "girdle": [
+          0,
+          0,
+          13.15
+        ],
+        "culet": [
+          0,
+          0,
+          10.251
+        ]
+      },
+      "bbox": [
+        [
+          -3.25,
+          -3.25,
+          10.251
+        ],
+        [
+          3.25,
+          3.25,
+          14.255
+        ]
+      ],
+      "centroid": [
+        0.0,
+        0.0,
+        12.939
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "halo[0]",
+      "kind": "stone",
+      "spec_paths": [
+        "hidden_halo.stone_d",
+        "hidden_halo.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.3
+      },
+      "derived": {
+        "d": 1.3,
+        "center": [
+          2.9708545459789093,
+          0.8145572519083303,
+          11.602486603377475
+        ],
+        "axis": [
+          0.964406604765106,
+          0.26442371430233086,
+          0.0
+        ],
+        "angle_deg": 15.33
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          2.9709,
+          0.8146,
+          11.6025
+        ]
+      },
+      "bbox": [
+        [
+          2.412,
+          0.184,
+          10.954
+        ],
+        [
+          3.28,
+          1.445,
+          12.251
+        ]
+      ],
+      "centroid": [
+        2.93,
+        0.803,
+        11.602
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "halo[1]",
+      "kind": "stone",
+      "spec_paths": [
+        "hidden_halo.stone_d",
+        "hidden_halo.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.3
+      },
+      "derived": {
+        "d": 1.3,
+        "center": [
+          2.1908545459789095,
+          2.1655568818120545,
+          11.602486603377475
+        ],
+        "axis": [
+          0.7112009563314102,
+          0.702988762152915,
+          0.0
+        ],
+        "angle_deg": 44.67
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          2.1909,
+          2.1656,
+          11.6025
+        ]
+      },
+      "bbox": [
+        [
+          1.72,
+          1.69,
+          10.952
+        ],
+        [
+          2.662,
+          2.642,
+          12.252
+        ]
+      ],
+      "centroid": [
+        2.161,
+        2.136,
+        11.602
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "halo[2]",
+      "kind": "stone",
+      "spec_paths": [
+        "hidden_halo.stone_d",
+        "hidden_halo.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.3
+      },
+      "derived": {
+        "d": 1.3,
+        "center": [
+          0.7800000000000001,
+          2.980114133720385,
+          11.602486603377475
+        ],
+        "axis": [
+          0.25320564843369586,
+          0.9674124764552459,
+          0.0
+        ],
+        "angle_deg": 75.33
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          0.78,
+          2.9801,
+          11.6025
+        ]
+      },
+      "bbox": [
+        [
+          0.147,
+          2.419,
+          10.954
+        ],
+        [
+          1.413,
+          3.286,
+          12.251
+        ]
+      ],
+      "centroid": [
+        0.769,
+        2.939,
+        11.602
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "halo[3]",
+      "kind": "stone",
+      "spec_paths": [
+        "hidden_halo.stone_d",
+        "hidden_halo.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.3
+      },
+      "derived": {
+        "d": 1.3,
+        "center": [
+          -0.7799999999999998,
+          2.980114133720385,
+          11.602486603377475
+        ],
+        "axis": [
+          -0.25320564843369575,
+          0.9674124764552459,
+          0.0
+        ],
+        "angle_deg": 104.67
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          -0.78,
+          2.9801,
+          11.6025
+        ]
+      },
+      "bbox": [
+        [
+          -1.413,
+          2.419,
+          10.954
+        ],
+        [
+          -0.147,
+          3.286,
+          12.251
+        ]
+      ],
+      "centroid": [
+        -0.769,
+        2.939,
+        11.602
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "halo[4]",
+      "kind": "stone",
+      "spec_paths": [
+        "hidden_halo.stone_d",
+        "hidden_halo.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.3
+      },
+      "derived": {
+        "d": 1.3,
+        "center": [
+          -2.1908545459789077,
+          2.165556881812056,
+          11.602486603377475
+        ],
+        "axis": [
+          -0.7112009563314097,
+          0.7029887621529154,
+          0.0
+        ],
+        "angle_deg": 135.33
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          -2.1909,
+          2.1656,
+          11.6025
+        ]
+      },
+      "bbox": [
+        [
+          -2.662,
+          1.69,
+          10.952
+        ],
+        [
+          -1.72,
+          2.642,
+          12.252
+        ]
+      ],
+      "centroid": [
+        -2.161,
+        2.136,
+        11.602
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "halo[5]",
+      "kind": "stone",
+      "spec_paths": [
+        "hidden_halo.stone_d",
+        "hidden_halo.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.3
+      },
+      "derived": {
+        "d": 1.3,
+        "center": [
+          -2.970854545978909,
+          0.814557251908331,
+          11.602486603377475
+        ],
+        "axis": [
+          -0.9644066047651059,
+          0.2644237143023311,
+          0.0
+        ],
+        "angle_deg": 164.67
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          -2.9709,
+          0.8146,
+          11.6025
+        ]
+      },
+      "bbox": [
+        [
+          -3.28,
+          0.184,
+          10.954
+        ],
+        [
+          -2.412,
+          1.445,
+          12.251
+        ]
+      ],
+      "centroid": [
+        -2.93,
+        0.803,
+        11.602
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "halo[6]",
+      "kind": "stone",
+      "spec_paths": [
+        "hidden_halo.stone_d",
+        "hidden_halo.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.3
+      },
+      "derived": {
+        "d": 1.3,
+        "center": [
+          -2.9708545459789093,
+          -0.8145572519083301,
+          11.602486603377475
+        ],
+        "axis": [
+          -0.964406604765106,
+          -0.2644237143023308,
+          0.0
+        ],
+        "angle_deg": 195.33
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          -2.9709,
+          -0.8146,
+          11.6025
+        ]
+      },
+      "bbox": [
+        [
+          -3.28,
+          -1.445,
+          10.954
+        ],
+        [
+          -2.412,
+          -0.184,
+          12.251
+        ]
+      ],
+      "centroid": [
+        -2.93,
+        -0.803,
+        11.602
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "halo[7]",
+      "kind": "stone",
+      "spec_paths": [
+        "hidden_halo.stone_d",
+        "hidden_halo.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.3
+      },
+      "derived": {
+        "d": 1.3,
+        "center": [
+          -2.19085454597891,
+          -2.1655568818120536,
+          11.602486603377475
+        ],
+        "axis": [
+          -0.7112009563314104,
+          -0.7029887621529146,
+          0.0
+        ],
+        "angle_deg": 224.67
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          -2.1909,
+          -2.1656,
+          11.6025
+        ]
+      },
+      "bbox": [
+        [
+          -2.662,
+          -2.642,
+          10.952
+        ],
+        [
+          -1.72,
+          -1.69,
+          12.252
+        ]
+      ],
+      "centroid": [
+        -2.161,
+        -2.136,
+        11.602
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "halo[8]",
+      "kind": "stone",
+      "spec_paths": [
+        "hidden_halo.stone_d",
+        "hidden_halo.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.3
+      },
+      "derived": {
+        "d": 1.3,
+        "center": [
+          -0.7800000000000011,
+          -2.980114133720385,
+          11.602486603377475
+        ],
+        "axis": [
+          -0.2532056484336962,
+          -0.9674124764552458,
+          0.0
+        ],
+        "angle_deg": 255.33
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          -0.78,
+          -2.9801,
+          11.6025
+        ]
+      },
+      "bbox": [
+        [
+          -1.413,
+          -3.286,
+          10.954
+        ],
+        [
+          -0.147,
+          -2.419,
+          12.251
+        ]
+      ],
+      "centroid": [
+        -0.769,
+        -2.939,
+        11.602
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "halo[9]",
+      "kind": "stone",
+      "spec_paths": [
+        "hidden_halo.stone_d",
+        "hidden_halo.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.3
+      },
+      "derived": {
+        "d": 1.3,
+        "center": [
+          0.7800000000000001,
+          -2.980114133720385,
+          11.602486603377475
+        ],
+        "axis": [
+          0.25320564843369586,
+          -0.9674124764552459,
+          0.0
+        ],
+        "angle_deg": 284.67
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          0.78,
+          -2.9801,
+          11.6025
+        ]
+      },
+      "bbox": [
+        [
+          0.147,
+          -3.286,
+          10.954
+        ],
+        [
+          1.413,
+          -2.419,
+          12.251
+        ]
+      ],
+      "centroid": [
+        0.769,
+        -2.939,
+        11.602
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "halo[10]",
+      "kind": "stone",
+      "spec_paths": [
+        "hidden_halo.stone_d",
+        "hidden_halo.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.3
+      },
+      "derived": {
+        "d": 1.3,
+        "center": [
+          2.1908545459789073,
+          -2.1655568818120563,
+          11.602486603377475
+        ],
+        "axis": [
+          0.7112009563314096,
+          -0.7029887621529155,
+          0.0
+        ],
+        "angle_deg": 315.33
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          2.1909,
+          -2.1656,
+          11.6025
+        ]
+      },
+      "bbox": [
+        [
+          1.72,
+          -2.642,
+          10.952
+        ],
+        [
+          2.662,
+          -1.69,
+          12.252
+        ]
+      ],
+      "centroid": [
+        2.161,
+        -2.136,
+        11.602
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "halo[11]",
+      "kind": "stone",
+      "spec_paths": [
+        "hidden_halo.stone_d",
+        "hidden_halo.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.3
+      },
+      "derived": {
+        "d": 1.3,
+        "center": [
+          2.970854545978909,
+          -0.8145572519083313,
+          11.602486603377475
+        ],
+        "axis": [
+          0.9644066047651059,
+          -0.2644237143023312,
+          0.0
+        ],
+        "angle_deg": 344.67
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          2.9709,
+          -0.8146,
+          11.6025
+        ]
+      },
+      "bbox": [
+        [
+          2.412,
+          -1.445,
+          10.954
+        ],
+        [
+          3.28,
+          -0.184,
+          12.251
+        ]
+      ],
+      "centroid": [
+        2.93,
+        -0.803,
+        11.602
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "pave_stone[0]",
+      "kind": "stone",
+      "spec_paths": [
+        "pave.d_start",
+        "pave.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.3
+      },
+      "derived": {
+        "d": 1.3,
+        "center": [
+          4.123971362879665,
+          0.0,
+          9.59495245711367
+        ],
+        "axis": [
+          0.5917974789641064,
+          -0.0,
+          0.8060866850976562
+        ],
+        "theta_deg": 23.404,
+        "side": "right"
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          4.124,
+          0.0,
+          9.595
+        ]
+      },
+      "bbox": [
+        [
+          3.588,
+          -0.65,
+          9.128
+        ],
+        [
+          4.659,
+          0.65,
+          9.995
+        ]
+      ],
+      "centroid": [
+        4.099,
+        -0.0,
+        9.561
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "pave_stone[1]",
+      "kind": "stone",
+      "spec_paths": [
+        "pave.d_start",
+        "pave.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.26
+      },
+      "derived": {
+        "d": 1.26,
+        "center": [
+          5.288766753317003,
+          0.0,
+          8.69480444635991
+        ],
+        "axis": [
+          0.6425311818090534,
+          -0.0,
+          0.7662595385396915
+        ],
+        "theta_deg": 31.411,
+        "side": "right"
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          5.2888,
+          0.0,
+          8.6948
+        ]
+      },
+      "bbox": [
+        [
+          4.794,
+          -0.63,
+          8.264
+        ],
+        [
+          5.784,
+          0.63,
+          9.114
+        ]
+      ],
+      "centroid": [
+        5.263,
+        -0.0,
+        8.663
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "pave_stone[2]",
+      "kind": "stone",
+      "spec_paths": [
+        "pave.d_start",
+        "pave.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.22
+      },
+      "derived": {
+        "d": 1.22,
+        "center": [
+          6.370372896982007,
+          0.0,
+          7.751870974355132
+        ],
+        "axis": [
+          0.6744358879040773,
+          -0.0,
+          0.7383334159490811
+        ],
+        "theta_deg": 39.448,
+        "side": "right"
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          6.3704,
+          0.0,
+          7.7519
+        ]
+      },
+      "bbox": [
+        [
+          5.908,
+          -0.61,
+          7.327
+        ],
+        [
+          6.833,
+          0.61,
+          8.177
+        ]
+      ],
+      "centroid": [
+        6.344,
+        0.0,
+        7.723
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "pave_stone[3]",
+      "kind": "stone",
+      "spec_paths": [
+        "pave.d_start",
+        "pave.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.18
+      },
+      "derived": {
+        "d": 1.18,
+        "center": [
+          7.344620130702491,
+          0.0,
+          6.764331524424676
+        ],
+        "axis": [
+          0.7468140069420691,
+          -0.0,
+          0.6650329608636936
+        ],
+        "theta_deg": 47.366,
+        "side": "right"
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          7.3446,
+          0.0,
+          6.7643
+        ]
+      },
+      "bbox": [
+        [
+          6.939,
+          -0.59,
+          6.312
+        ],
+        [
+          7.75,
+          0.59,
+          7.217
+        ]
+      ],
+      "centroid": [
+        7.316,
+        -0.0,
+        6.739
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "pave_stone[4]",
+      "kind": "stone",
+      "spec_paths": [
+        "pave.d_start",
+        "pave.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.14
+      },
+      "derived": {
+        "d": 1.14,
+        "center": [
+          8.174324266717434,
+          0.0,
+          5.707011454308972
+        ],
+        "axis": [
+          0.8256948257852387,
+          -0.0,
+          0.5641170575966342
+        ],
+        "theta_deg": 55.085,
+        "side": "right"
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          8.1743,
+          0.0,
+          5.707
+        ]
+      },
+      "bbox": [
+        [
+          7.755,
+          -0.57,
+          5.227
+        ],
+        [
+          8.514,
+          0.57,
+          6.187
+        ]
+      ],
+      "centroid": [
+        8.144,
+        0.0,
+        5.686
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "pave_stone[5]",
+      "kind": "stone",
+      "spec_paths": [
+        "pave.d_start",
+        "pave.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.1
+      },
+      "derived": {
+        "d": 1.1,
+        "center": [
+          8.840101347589048,
+          0.0,
+          4.585631807958881
+        ],
+        "axis": [
+          0.8910558169881537,
+          -0.0,
+          0.4538937441864274
+        ],
+        "theta_deg": 62.588,
+        "side": "right"
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          8.8401,
+          0.0,
+          4.5856
+        ]
+      },
+      "bbox": [
+        [
+          8.403,
+          -0.55,
+          4.088
+        ],
+        [
+          9.147,
+          0.55,
+          5.083
+        ]
+      ],
+      "centroid": [
+        8.808,
+        0.0,
+        4.569
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "pave_stone[6]",
+      "kind": "stone",
+      "spec_paths": [
+        "pave.d_start",
+        "pave.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.3
+      },
+      "derived": {
+        "d": 1.3,
+        "center": [
+          -4.123971362879665,
+          0.0,
+          9.59495245711367
+        ],
+        "axis": [
+          -0.5917974789641064,
+          -0.0,
+          0.8060866850976562
+        ],
+        "theta_deg": -23.404,
+        "side": "left"
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          -4.124,
+          0.0,
+          9.595
+        ]
+      },
+      "bbox": [
+        [
+          -4.659,
+          -0.65,
+          9.128
+        ],
+        [
+          -3.588,
+          0.65,
+          9.995
+        ]
+      ],
+      "centroid": [
+        -4.099,
+        0.0,
+        9.561
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "pave_stone[7]",
+      "kind": "stone",
+      "spec_paths": [
+        "pave.d_start",
+        "pave.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.26
+      },
+      "derived": {
+        "d": 1.26,
+        "center": [
+          -5.288766753317003,
+          0.0,
+          8.69480444635991
+        ],
+        "axis": [
+          -0.6425311818090534,
+          -0.0,
+          0.7662595385396915
+        ],
+        "theta_deg": -31.411,
+        "side": "left"
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          -5.2888,
+          0.0,
+          8.6948
+        ]
+      },
+      "bbox": [
+        [
+          -5.784,
+          -0.63,
+          8.264
+        ],
+        [
+          -4.794,
+          0.63,
+          9.114
+        ]
+      ],
+      "centroid": [
+        -5.263,
+        -0.0,
+        8.663
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "pave_stone[8]",
+      "kind": "stone",
+      "spec_paths": [
+        "pave.d_start",
+        "pave.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.22
+      },
+      "derived": {
+        "d": 1.22,
+        "center": [
+          -6.370372896982007,
+          0.0,
+          7.751870974355132
+        ],
+        "axis": [
+          -0.6744358879040773,
+          -0.0,
+          0.7383334159490811
+        ],
+        "theta_deg": -39.448,
+        "side": "left"
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          -6.3704,
+          0.0,
+          7.7519
+        ]
+      },
+      "bbox": [
+        [
+          -6.833,
+          -0.61,
+          7.327
+        ],
+        [
+          -5.908,
+          0.61,
+          8.177
+        ]
+      ],
+      "centroid": [
+        -6.344,
+        -0.0,
+        7.723
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "pave_stone[9]",
+      "kind": "stone",
+      "spec_paths": [
+        "pave.d_start",
+        "pave.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.18
+      },
+      "derived": {
+        "d": 1.18,
+        "center": [
+          -7.344620130702491,
+          0.0,
+          6.764331524424676
+        ],
+        "axis": [
+          -0.7468140069420691,
+          -0.0,
+          0.6650329608636936
+        ],
+        "theta_deg": -47.366,
+        "side": "left"
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          -7.3446,
+          0.0,
+          6.7643
+        ]
+      },
+      "bbox": [
+        [
+          -7.75,
+          -0.59,
+          6.312
+        ],
+        [
+          -6.939,
+          0.59,
+          7.217
+        ]
+      ],
+      "centroid": [
+        -7.316,
+        -0.0,
+        6.739
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "pave_stone[10]",
+      "kind": "stone",
+      "spec_paths": [
+        "pave.d_start",
+        "pave.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.14
+      },
+      "derived": {
+        "d": 1.14,
+        "center": [
+          -8.174324266717434,
+          0.0,
+          5.707011454308972
+        ],
+        "axis": [
+          -0.8256948257852387,
+          -0.0,
+          0.5641170575966342
+        ],
+        "theta_deg": -55.085,
+        "side": "left"
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          -8.1743,
+          0.0,
+          5.707
+        ]
+      },
+      "bbox": [
+        [
+          -8.514,
+          -0.57,
+          5.227
+        ],
+        [
+          -7.755,
+          0.57,
+          6.187
+        ]
+      ],
+      "centroid": [
+        -8.144,
+        -0.0,
+        5.686
+      ],
+      "triangles": 287
+    },
+    {
+      "id": "pave_stone[11]",
+      "kind": "stone",
+      "spec_paths": [
+        "pave.d_start",
+        "pave.girdle_depth"
+      ],
+      "params": {
+        "d_mm": 1.1
+      },
+      "derived": {
+        "d": 1.1,
+        "center": [
+          -8.840101347589048,
+          0.0,
+          4.585631807958881
+        ],
+        "axis": [
+          -0.8910558169881537,
+          -0.0,
+          0.4538937441864274
+        ],
+        "theta_deg": -62.588,
+        "side": "left"
+      },
+      "shared_with": [],
+      "anchors": {
+        "girdle": [
+          -8.8401,
+          0.0,
+          4.5856
+        ]
+      },
+      "bbox": [
+        [
+          -9.147,
+          -0.55,
+          4.088
+        ],
+        [
+          -8.403,
+          0.55,
+          5.083
+        ]
+      ],
+      "centroid": [
+        -8.808,
+        0.0,
+        4.569
+      ],
+      "triangles": 287
+    }
+  ]
+}

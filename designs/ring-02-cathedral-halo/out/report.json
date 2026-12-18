@@ -1,0 +1,574 @@
+{
+  "id": "ring-02-cathedral-halo",
+  "type": "ring.engagement",
+  "spec_sha1": "d3d9d7bbf10b49fd9a4743a3a688d34b0bfa46ef",
+  "ok": true,
+  "check": {
+    "metal": "pt950",
+    "metal_name": "Platinum 950",
+    "density": 21.4,
+    "watertight": true,
+    "winding_consistent": true,
+    "bodies": 1,
+    "volume_mm3": 298.49,
+    "weight_g_est": 6.39,
+    "bbox_mm": [
+      20.17,
+      7.33,
+      24.13
+    ],
+    "thickness_mm_unsegmented": {
+      "samples": 2000,
+      "min": 0.067,
+      "p01": 0.249,
+      "p05": 0.794,
+      "median": 1.951
+    },
+    "issues": [],
+    "ok": true,
+    "note": "mesh facts only; run `python -m jkit gate <design.json>` for the manufacturing verdict"
+  },
+  "meta": {
+    "inner_diameter": 16.202,
+    "inner_circumference": 50.9,
+    "band_width": 1.9,
+    "band_thickness": 1.7,
+    "shank": {
+      "width_top": 2.45,
+      "width_shoulder": 2.6,
+      "width_back": 1.9,
+      "thickness_back": 1.7,
+      "thickness_shoulder": 2.0,
+      "bridge_thickness": 1.5,
+      "comfort_fit": 0.22
+    },
+    "stone_diameter": 6.5,
+    "stone_carat": 1.0,
+    "prongs": 6,
+    "prong_d": 1.05,
+    "tip_d": 1.2,
+    "setting_height_above_finger": 6.154,
+    "z_girdle": 13.15,
+    "seat_overlap": 0.15,
+    "culet_above_bridge": 0.65,
+    "metal": "pt950",
+    "stone_schedule": [
+      {
+        "position": "centre",
+        "part": "stone[0]",
+        "shape": "round brilliant",
+        "d_mm": 6.5,
+        "count": 1,
+        "carat_each": 1.027
+      },
+      {
+        "position": "hidden halo",
+        "part": "halo[*]",
+        "shape": "round brilliant",
+        "d_mm": 1.3,
+        "count": 12,
+        "carat_each": 0.0082
+      },
+      {
+        "position": "pavé shoulders",
+        "part": "pave_stone[*]",
+        "shape": "round brilliant",
+        "d_mm": 1.3,
+        "count": 2,
+        "carat_each": 0.0082
+      },
+      {
+        "position": "pavé shoulders",
+        "part": "pave_stone[*]",
+        "shape": "round brilliant",
+        "d_mm": 1.26,
+        "count": 2,
+        "carat_each": 0.0075
+      },
+      {
+        "position": "pavé shoulders",
+        "part": "pave_stone[*]",
+        "shape": "round brilliant",
+        "d_mm": 1.22,
+        "count": 2,
+        "carat_each": 0.0068
+      },
+      {
+        "position": "pavé shoulders",
+        "part": "pave_stone[*]",
+        "shape": "round brilliant",
+        "d_mm": 1.18,
+        "count": 2,
+        "carat_each": 0.0061
+      },
+      {
+        "position": "pavé shoulders",
+        "part": "pave_stone[*]",
+        "shape": "round brilliant",
+        "d_mm": 1.14,
+        "count": 2,
+        "carat_each": 0.0055
+      },
+      {
+        "position": "pavé shoulders",
+        "part": "pave_stone[*]",
+        "shape": "round brilliant",
+        "d_mm": 1.1,
+        "count": 2,
+        "carat_each": 0.005
+      }
+    ],
+    "melee_count": 24,
+    "total_carat_model": 1.204,
+    "halo": {
+      "count": 12,
+      "d": 1.3
+    },
+    "pave": {
+      "count": 12,
+      "diameters_per_side": [
+        1.3,
+        1.26,
+        1.22,
+        1.18,
+        1.14,
+        1.1
+      ]
+    },
+    "beads": 40
+  },
+  "files": {
+    "metal_step": "out/metal.step",
+    "assembly_step": "out/assembly.step",
+    "metal_stl": "out/ring-02-cathedral-halo.stl",
+    "stone_0_stl": "out/stone_0.stl",
+    "melee_stl": "out/melee.stl",
+    "preview_glb": "out/preview.glb",
+    "parts_json": "out/parts.json",
+    "render_hero": "out/renders/hero.png",
+    "render_front": "out/renders/front.png",
+    "render_top": "out/renders/top.png",
+    "render_side": "out/renders/side.png",
+    "drawing_pdf": "out/drawing.pdf",
+    "drawing_png": "out/renders/drawing.png"
+  },
+  "web": {
+    "glb_bytes": 2046268,
+    "tessellation_tol": 0.02,
+    "part_ids": [
+      "shank",
+      "cathedral[0]",
+      "cathedral[1]",
+      "prong[0]",
+      "prong[1]",
+      "prong[2]",
+      "prong[3]",
+      "prong[4]",
+      "prong[5]",
+      "gallery",
+      "halo_rail",
+      "bead[0]",
+      "bead[1]",
+      "bead[2]",
+      "bead[3]",
+      "bead[4]",
+      "bead[5]",
+      "bead[6]",
+      "bead[7]",
+      "bead[8]",
+      "bead[9]",
+      "bead[10]",
+      "bead[11]",
+      "bead[12]",
+      "bead[13]",
+      "bead[14]",
+      "bead[15]",
+      "bead[16]",
+      "bead[17]",
+      "bead[18]",
+      "bead[19]",
+      "bead[20]",
+      "bead[21]",
+      "bead[22]",
+      "bead[23]",
+      "bead[24]",
+      "bead[25]",
+      "bead[26]",
+      "bead[27]",
+      "bead[28]",
+      "bead[29]",
+      "bead[30]",
+      "bead[31]",
+      "bead[32]",
+      "bead[33]",
+      "bead[34]",
+      "bead[35]",
+      "bead[36]",
+      "bead[37]",
+      "bead[38]",
+      "bead[39]",
+      "stone[0]",
+      "halo[0]",
+      "halo[1]",
+      "halo[2]",
+      "halo[3]",
+      "halo[4]",
+      "halo[5]",
+      "halo[6]",
+      "halo[7]",
+      "halo[8]",
+      "halo[9]",
+      "halo[10]",
+      "halo[11]",
+      "pave_stone[0]",
+      "pave_stone[1]",
+      "pave_stone[2]",
+      "pave_stone[3]",
+      "pave_stone[4]",
+      "pave_stone[5]",
+      "pave_stone[6]",
+      "pave_stone[7]",
+      "pave_stone[8]",
+      "pave_stone[9]",
+      "pave_stone[10]",
+      "pave_stone[11]"
+    ]
+  },
+  "skipped": [],
+  "stone_frames": [
+    {
+      "d": 6.5,
+      "center": [
+        0.0,
+        0.0,
+        13.14999
+      ],
+      "axis": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "d": 1.3,
+      "center": [
+        2.97085,
+        0.81456,
+        11.60249
+      ],
+      "axis": [
+        0.964407,
+        0.264424,
+        0.0
+      ]
+    },
+    {
+      "d": 1.3,
+      "center": [
+        2.19085,
+        2.16556,
+        11.60249
+      ],
+      "axis": [
+        0.711201,
+        0.702989,
+        0.0
+      ]
+    },
+    {
+      "d": 1.3,
+      "center": [
+        0.78,
+        2.98011,
+        11.60249
+      ],
+      "axis": [
+        0.253206,
+        0.967412,
+        0.0
+      ]
+    },
+    {
+      "d": 1.3,
+      "center": [
+        -0.78,
+        2.98011,
+        11.60249
+      ],
+      "axis": [
+        -0.253206,
+        0.967412,
+        0.0
+      ]
+    },
+    {
+      "d": 1.3,
+      "center": [
+        -2.19085,
+        2.16556,
+        11.60249
+      ],
+      "axis": [
+        -0.711201,
+        0.702989,
+        0.0
+      ]
+    },
+    {
+      "d": 1.3,
+      "center": [
+        -2.97085,
+        0.81456,
+        11.60249
+      ],
+      "axis": [
+        -0.964407,
+        0.264424,
+        0.0
+      ]
+    },
+    {
+      "d": 1.3,
+      "center": [
+        -2.97085,
+        -0.81456,
+        11.60249
+      ],
+      "axis": [
+        -0.964407,
+        -0.264424,
+        0.0
+      ]
+    },
+    {
+      "d": 1.3,
+      "center": [
+        -2.19085,
+        -2.16556,
+        11.60249
+      ],
+      "axis": [
+        -0.711201,
+        -0.702989,
+        0.0
+      ]
+    },
+    {
+      "d": 1.3,
+      "center": [
+        -0.78,
+        -2.98011,
+        11.60249
+      ],
+      "axis": [
+        -0.253206,
+        -0.967412,
+        0.0
+      ]
+    },
+    {
+      "d": 1.3,
+      "center": [
+        0.78,
+        -2.98011,
+        11.60249
+      ],
+      "axis": [
+        0.253206,
+        -0.967412,
+        0.0
+      ]
+    },
+    {
+      "d": 1.3,
+      "center": [
+        2.19085,
+        -2.16556,
+        11.60249
+      ],
+      "axis": [
+        0.711201,
+        -0.702989,
+        0.0
+      ]
+    },
+    {
+      "d": 1.3,
+      "center": [
+        2.97085,
+        -0.81456,
+        11.60249
+      ],
+      "axis": [
+        0.964407,
+        -0.264424,
+        0.0
+      ]
+    },
+    {
+      "d": 1.3,
+      "center": [
+        4.12397,
+        0.0,
+        9.59495
+      ],
+      "axis": [
+        0.591797,
+        -0.0,
+        0.806087
+      ]
+    },
+    {
+      "d": 1.26,
+      "center": [
+        5.28877,
+        0.0,
+        8.6948
+      ],
+      "axis": [
+        0.642531,
+        -0.0,
+        0.76626
+      ]
+    },
+    {
+      "d": 1.22,
+      "center": [
+        6.37037,
+        0.0,
+        7.75187
+      ],
+      "axis": [
+        0.674436,
+        -0.0,
+        0.738333
+      ]
+    },
+    {
+      "d": 1.18,
+      "center": [
+        7.34462,
+        0.0,
+        6.76433
+      ],
+      "axis": [
+        0.746814,
+        -0.0,
+        0.665033
+      ]
+    },
+    {
+      "d": 1.14,
+      "center": [
+        8.17432,
+        0.0,
+        5.70701
+      ],
+      "axis": [
+        0.825695,
+        -0.0,
+        0.564117
+      ]
+    },
+    {
+      "d": 1.1,
+      "center": [
+        8.8401,
+        0.0,
+        4.58563
+      ],
+      "axis": [
+        0.891056,
+        -0.0,
+        0.453894
+      ]
+    },
+    {
+      "d": 1.3,
+      "center": [
+        -4.12397,
+        0.0,
+        9.59495
+      ],
+      "axis": [
+        -0.591797,
+        -0.0,
+        0.806087
+      ]
+    },
+    {
+      "d": 1.26,
+      "center": [
+        -5.28877,
+        0.0,
+        8.6948
+      ],
+      "axis": [
+        -0.642531,
+        -0.0,
+        0.76626
+      ]
+    },
+    {
+      "d": 1.22,
+      "center": [
+        -6.37037,
+        0.0,
+        7.75187
+      ],
+      "axis": [
+        -0.674436,
+        -0.0,
+        0.738333
+      ]
+    },
+    {
+      "d": 1.18,
+      "center": [
+        -7.34462,
+        0.0,
+        6.76433
+      ],
+      "axis": [
+        -0.746814,
+        -0.0,
+        0.665033
+      ]
+    },
+    {
+      "d": 1.14,
+      "center": [
+        -8.17432,
+        0.0,
+        5.70701
+      ],
+      "axis": [
+        -0.825695,
+        -0.0,
+        0.564117
+      ]
+    },
+    {
+      "d": 1.1,
+      "center": [
+        -8.8401,
+        0.0,
+        4.58563
+      ],
+      "axis": [
+        -0.891056,
+        -0.0,
+        0.453894
+      ]
+    }
+  ],
+  "seconds": 72.5,
+  "timings_s": {
+    "model": 12.72,
+    "step_stl": 3.78,
+    "glb": 2.06,
+    "check": 5.31,
+    "render": 37.74,
+    "drawing": 10.85
+  }
+}
