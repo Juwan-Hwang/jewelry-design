@@ -24,6 +24,20 @@ def _mesh(shape, path, tol=0.01, ang=0.1):
     return m
 
 
+def _normalize_step(path, name):
+    """Make STEP output byte-deterministic: OCCT writes the wall-clock time and a generic name into the
+    FILE_NAME header, so identical geometry produced different files (noisy git diffs, gate fingerprints that
+    never match across builds). Timestamp = SOURCE_DATE_EPOCH (reproducible-builds.org convention) or 2000-01-01."""
+    import re, datetime
+    epoch = int(os.environ.get("SOURCE_DATE_EPOCH", "946684800"))
+    ts = datetime.datetime.fromtimestamp(epoch, datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
+    raw = open(path, encoding="latin-1").read()
+    head, sep, body = raw.partition("ENDSEC;")
+    head = re.sub(r"FILE_NAME\('[^']*','[^']*'", f"FILE_NAME('{name}','{ts}'", head, count=1)
+    with open(path, "w", encoding="latin-1", newline="") as f:
+        f.write(head + sep + body)
+
+
 def build(spec_path, out_dir=None, renders=True, draw=True):
     t0 = time.time()
     T = {}
@@ -39,12 +53,14 @@ def build(spec_path, out_dir=None, renders=True, draw=True):
     lap("model")
 
     files = {}
-    p = os.path.join(out, "metal.step"); cq.exporters.export(metal, p); files["metal_step"] = p
+    p = os.path.join(out, "metal.step"); cq.exporters.export(metal, p); _normalize_step(p, f"{spec['id']} metal")
+    files["metal_step"] = p
     asm = cq.Assembly(name=spec["id"])
     asm.add(metal, name="metal", color=cq.Color(0.85, 0.85, 0.85))
     for i, s in enumerate(stones):
         asm.add(s, name=f"stone_{i}", color=cq.Color(0.8, 0.9, 1.0))
-    p = os.path.join(out, "assembly.step"); asm.save(p); files["assembly_step"] = p
+    p = os.path.join(out, "assembly.step"); (asm.export(p) if hasattr(asm, "export") else asm.save(p)); _normalize_step(p, f"{spec['id']} assembly")
+    files["assembly_step"] = p
     p = os.path.join(out, f"{spec['id']}.stl"); mm = _mesh(metal, p); files["metal_stl"] = p
     stone_meshes = []
     for i, s in enumerate(stones):

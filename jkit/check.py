@@ -7,15 +7,11 @@ from . import data
 
 def thickness_samples(mesh: trimesh.Trimesh, n=2000, seed=0, chunk=100):
     """Ray from each surface sample inward along -normal; first hit distance = local wall."""
+    from .gate import _first_hits
     pts, fidx = trimesh.sample.sample_surface_even(mesh, n, seed=seed)
     normals = mesh.face_normals[fidx]
-    origins = pts - normals * 1e-3
-    d = np.full(len(pts), np.nan)
-    for i in range(0, len(pts), chunk):
-        o, dv = origins[i:i + chunk], -normals[i:i + chunk]
-        locs, idx_ray, _ = mesh.ray.intersects_location(o, dv, multiple_hits=False)
-        if len(idx_ray):
-            d[i + idx_ray] = np.linalg.norm(locs - o[idx_ray], axis=1)
+    diag = float(np.linalg.norm(mesh.extents)) + 1.0
+    d, _ = _first_hits(mesh, pts - normals * 1e-3, -normals, (3.0, 8.0, diag))
     return pts, d
 
 

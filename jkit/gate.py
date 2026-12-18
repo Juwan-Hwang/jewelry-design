@@ -95,35 +95,60 @@ def _import_solids(path):
     return cq.importers.importStep(path).solids().vals()
 
 
-def _chunked(fn, mesh, pts, nrm, *a, chunk=150):
-    return np.concatenate([fn(mesh, pts[i:i + chunk], nrm[i:i + chunk], *a) for i in range(0, len(pts), chunk)]) \
-        if len(pts) else np.array([])
+def _caster(mesh):
+    """Bounded-segment caster cached on the mesh (jkit/raycast.py; identical first hits, ~3-10x faster)."""
+    c = getattr(mesh, "_jkit_caster", None)
+    if c is None:
+        from .raycast import SegmentCaster
+        c = SegmentCaster(mesh)
+        mesh._jkit_caster = c
+    return c
+
+
+def _first_hits(mesh, o, d, tiers):
+    """First hit along each ray, searching increasing max distances (rays resolved early stop marching)."""
+    C = _caster(mesh)
+    T = np.full(len(o), np.nan)
+    F = np.full(len(o), -1, np.int64)
+    todo = np.arange(len(o))
+    for L in tiers:
+        if not len(todo):
+            break
+        t, f = C.first_hit(o[todo], d[todo], L)
+        got = f >= 0
+        T[todo[got]], F[todo[got]] = t[got], f[got]
+        todo = todo[~got]
+    return T, F
 
 
 def wall_rays(mesh, pts, nrm, opposed):
-    if len(pts) > 150:
-        return _chunked(wall_rays, mesh, pts, nrm, opposed)
+    """Wall chord along -normal: distance to the first hit, kept only if the exit face is opposed.
+    Hits are searched up to the model's bounding diagonal, so results equal an unbounded first-hit caster."""
+    if not len(pts):
+        return np.array([])
     o = pts - nrm * 1e-4
-    loc, ir, itri = mesh.ray.intersects_location(o, -nrm, multiple_hits=False)
+    diag = float(np.linalg.norm(mesh.extents)) + 1.0
+    t, f = _first_hits(mesh, o, -nrm, (3.0, 8.0, diag))
     th = np.full(len(pts), np.nan)
-    if len(ir):
-        dot = (mesh.face_normals[itri] * nrm[ir]).sum(1)
-        good = dot < opposed
-        th[ir[good]] = np.linalg.norm(loc[good] - o[ir[good]], axis=1)
+    ok = f >= 0
+    dot = np.ones(len(pts))
+    dot[ok] = (mesh.face_normals[f[ok]] * nrm[ok]).sum(1)
+    good = ok & (dot < opposed)
+    th[good] = t[good]
     return th
 
 
 def gap_rays(mesh, pts, nrm, opposed, max_gap=3.0):
-    if len(pts) > 150:
-        return _chunked(gap_rays, mesh, pts, nrm, opposed, max_gap)
+    if not len(pts):
+        return np.array([])
     o = pts + nrm * 1e-3
-    loc, ir, itri = mesh.ray.intersects_location(o, nrm, multiple_hits=False)
+    t, f = _first_hits(mesh, o, nrm, (max_gap,))
     g = np.full(len(pts), np.nan)
-    if len(ir):
-        dist = np.linalg.norm(loc - o[ir], axis=1)
-        dot = (mesh.face_normals[itri] * nrm[ir]).sum(1)
-        good = (dot < opposed) & (dist < max_gap)
-        g[ir[good]] = dist[good]
+    ok = f >= 0
+    dot = np.ones(len(pts))
+    dot[ok] = (mesh.face_normals[f[ok]] * nrm[ok]).sum(1)
+    good = ok & (dot < opposed) & (t < max_gap)
+    g[good] = t[good]
     return g
 
 

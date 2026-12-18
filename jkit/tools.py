@@ -18,7 +18,7 @@ PKG = os.path.dirname(os.path.abspath(__file__))
 SCHEMA_PATH = os.path.join(PKG, "schema", "design.schema.json")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")
 OUT_FILES = ("metal.step", "assembly.step", "preview.glb", "parts.json")  # + <id>.stl
-GATE_SOURCES = ("designs.py", "parts.py", "build.py", "gate.py", "web.py", "sizes.py", "data.py", "check.py")
+GATE_SOURCES = ("designs.py", "parts.py", "build.py", "gate.py", "raycast.py", "web.py", "sizes.py", "data.py", "check.py")
 KEEP_SNAPSHOTS = 12
 
 

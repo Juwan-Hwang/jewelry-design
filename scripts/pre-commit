@@ -5,7 +5,20 @@
 set -euo pipefail
 ROOT="$(git rev-parse --show-toplevel)"
 cd "$ROOT"
-PY="${JKIT_PYTHON:-python}"
+# Interpreter: $JKIT_PYTHON, else the one behind the `jkit` entry point on PATH, else python3/python.
+PY="${JKIT_PYTHON:-}"
+if [ -z "$PY" ] && command -v jkit >/dev/null 2>&1; then
+  shebang=$(head -1 "$(command -v jkit)" | sed 's/^#!//')
+  [ -x "$shebang" ] && PY="$shebang"
+fi
+for cand in "$PY" python3 python; do
+  [ -n "$cand" ] && "$cand" -c "import jkit, jsonschema, cadquery" >/dev/null 2>&1 && { PY="$cand"; break; }
+  PY=""
+done
+if [ -z "$PY" ]; then
+  echo "jkit pre-commit: no Python that can import jkit+cadquery (activate the jkit venv or set JKIT_PYTHON=/path/to/python)" >&2
+  exit 1
+fi
 designs=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '^designs/[^/]+/' | cut -d/ -f1-2 | sort -u || true)
 # a change to the gate, its rules or the builders re-gates every design
 if git diff --cached --name-only | grep -qE '^(rules/|jkit/)'; then
