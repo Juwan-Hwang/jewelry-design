@@ -79,8 +79,8 @@ def make(objects, meta, check, spec, out_pdf, out_png=None, size=1400):
         shk = meta["shank"]
         a = axes["front"]
         zb = rin + shk["bridge_thickness"]
-        _dim(a, (-rin - shk["thickness_back"] - 1.0, -rin - shk["thickness_back"]), (-rin - shk["thickness_back"] - 1.0, -rin),
-             f"T {shk['thickness_back']:.2f}")
+        # back thickness measured where it is: across the band at the bottom of the ring (finger axis view)
+        _dim(a, (-0.6, -rin - shk["thickness_back"]), (-0.6, -rin), f"T back {shk['thickness_back']:.2f}", color="#1f6f8b")
         _dim(a, (-0.6, rin), (-0.6, zb), f"bridge {shk['bridge_thickness']:.2f}", color="#1f6f8b")
         a = axes["side"]
         _dim(a, (-shk["width_top"] / 2, rin - 1.4), (shk["width_top"] / 2, rin - 1.4), f"W top {shk['width_top']:.2f}", color="#1f6f8b")
