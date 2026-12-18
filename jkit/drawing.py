@@ -65,7 +65,8 @@ def make(objects, meta, check, spec, out_pdf, out_png=None, size=1400):
     a = axes["front"]
     _dim(a, (-rin, 0), (rin, 0), f"ID {meta['inner_diameter']:.2f}")
     _dim(a, (rin + bt + 1.2, -rin - bt), (rin + bt + 1.2, ztab), f"H {ztab + rin + bt:.2f}")
-    _dim(a, (-rin - bt - 1.0, rin), (-rin - bt - 1.0, rin + bt), f"T {bt:.2f}")
+    if not meta.get("shank"):  # solitaire: band thickness at the top; engagement draws bridge/back below
+        _dim(a, (-rin - bt - 1.0, rin), (-rin - bt - 1.0, rin + bt), f"T {bt:.2f}")
     a = axes["side"]
     _dim(a, (-bw / 2, -rin - bt - 1.0), (bw / 2, -rin - bt - 1.0), f"W {bw:.2f}")
     _dim(a, (-D / 2, ztab + 0.9), (D / 2, ztab + 0.9), f"stone {D:.2f}")
@@ -96,9 +97,9 @@ def make(objects, meta, check, spec, out_pdf, out_png=None, size=1400):
     ]
     if meta.get("shank"):
         shk = meta["shank"]
-        rows.append(("Shank", f"cathedral, comfort fit {shk['comfort_fit']:.2f}; W {shk['width_top']:.2f}/{shk['width_shoulder']:.2f}/"
-                     f"{shk['width_back']:.2f} (top/shoulder/back), T {shk['thickness_shoulder']:.2f}/{shk['thickness_back']:.2f}"
-                     f" (shoulder/back), bridge {shk['bridge_thickness']:.2f}"))
+        rows.append(("Shank (cathedral)", f"W {shk['width_top']:.2f}/{shk['width_shoulder']:.2f}/{shk['width_back']:.2f} top/shoulder/back;"
+                     f" T {shk['thickness_shoulder']:.2f}/{shk['thickness_back']:.2f}; bridge {shk['bridge_thickness']:.2f};"
+                     f" comfort fit {shk['comfort_fit']:.2f}"))
     rows += [
         ("Metal volume / est. weight", f"{check['volume_mm3']:.1f} mm³ / {check['weight_g_est']:.2f} g (before finishing)"),
         ("Checks", ("mesh PASS" if check["ok"] else "mesh FAIL") + "; manufacturing: see `jkit gate` (gate.json)"),
