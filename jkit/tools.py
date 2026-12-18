@@ -18,7 +18,7 @@ PKG = os.path.dirname(os.path.abspath(__file__))
 SCHEMA_PATH = os.path.join(PKG, "schema", "design.schema.json")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")
 OUT_FILES = ("metal.step", "assembly.step", "preview.glb", "parts.json")  # + <id>.stl
-GATE_SOURCES = ("designs.py", "parts.py", "build.py", "gate.py", "raycast.py", "web.py", "sizes.py", "data.py", "check.py")
+GATE_SOURCES = ("designs.py", "engagement.py", "parts.py", "drawing.py", "build.py", "gate.py", "raycast.py", "web.py", "sizes.py", "data.py", "check.py")
 KEEP_SNAPSHOTS = 12
 
 
@@ -69,8 +69,17 @@ def schema():
 def validate_spec(spec, did=None):
     """-> list of {path, message, expected?}; empty = valid."""
     errs = []
+    if isinstance(spec, dict) and spec.get("type") in TYPE_BLOCKS:
+        tb = TYPE_BLOCKS[spec["type"]]
+        for k in spec:
+            if k in ALL_BLOCKS and k not in tb["required"] + tb["optional"]:
+                errs.append({"path": k, "message": f"block {k!r} is not used by type {spec['type']}",
+                             "allowed_blocks": tb["required"] + tb["optional"],
+                             **({"hint": tb["instead"][k]} if k in tb.get("instead", {}) else {})})
     v = jsonschema.Draft202012Validator(schema())
     for e in sorted(v.iter_errors(spec), key=lambda e: list(e.absolute_path)):
+        if e.validator is None or e.schema is False:  # forbidden block for this type: reported above
+            continue
         path = ".".join(str(x) for x in e.absolute_path) or "(root)"
         item = {"path": path, "message": e.message}
         if e.validator == "additionalProperties":
@@ -94,6 +103,21 @@ def validate_spec(spec, did=None):
         except Exception as e:  # noqa
             errs.append({"path": "size", "message": f"size not resolvable: {e}"})
     return errs
+
+
+ALL_BLOCKS = ("band", "head", "shank", "hidden_halo", "pave")
+TYPE_BLOCKS = {
+    "ring.solitaire": {"required": ["stone"], "optional": ["band", "head"],
+                       "instead": {"shank": "ring.solitaire uses `band`; for a shaped shank use type ring.engagement"},
+                       "description": "plain band + n-prong basket head for one round centre stone",
+                       "parts": ["band", "prong[i]", "gallery", "stone[0]"], "example": "designs/ring-01-solitaire/design.json"},
+    "ring.engagement": {"required": ["stone"], "optional": ["shank", "head", "hidden_halo", "pave"],
+                        "instead": {"band": "ring.engagement uses `shank` (width_back/thickness_back etc.)"},
+                        "description": "lofted shank (taper, cathedral arches, comfort fit) + n-prong head on a lower gallery ring"
+                                       " + optional hidden halo + optional pavé shoulders (shared beads, drilled seats)",
+                        "parts": ["shank", "cathedral[0..1]", "prong[i]", "gallery", "halo_rail", "bead[i]", "stone[0]",
+                                  "halo[i]", "pave_stone[i]"], "example": "designs/ring-02-cathedral-halo/design.json"},
+}
 
 
 def _dotted_get(d, path):
@@ -184,7 +208,7 @@ def _snapshot(did):
     os.makedirs(os.path.join(dst, "renders"))
     for f in ("design.json",):
         shutil.copy2(os.path.join(d, f), dst)
-    for f in ("report.json", "preview.glb", "parts.json", f"{did}.stl", "stone_0.stl"):
+    for f in ("report.json", "preview.glb", "parts.json", f"{did}.stl", "stone_0.stl", "melee.stl"):
         if os.path.isfile(os.path.join(out, f)):
             shutil.copy2(os.path.join(out, f), dst)
     rep = _load(os.path.join(out, "report.json"), {})
@@ -209,9 +233,10 @@ def _snap_hero(snap_dir, did):
     from .build import METAL_MATERIAL
     spec = _load(os.path.join(snap_dir, "design.json"), {})
     objs = [(trimesh.load(stl, force="mesh"), METAL_MATERIAL.get(spec.get("metal"), "white_gold"))]
-    st = os.path.join(snap_dir, "stone_0.stl")
-    if os.path.isfile(st):
-        objs.append((trimesh.load(st, force="mesh"), "diamond"))
+    for f in ("stone_0.stl", "melee.stl"):
+        st = os.path.join(snap_dir, f)
+        if os.path.isfile(st):
+            objs.append((trimesh.load(st, force="mesh"), "diamond"))
     render.render_png(objs, (-0.55, 0.75, -0.45), p, size=500, ss=1)
     return p
 
@@ -313,8 +338,13 @@ def t_build(a):
     if errs:
         return {"ok": False, "error": "design.json fails schema; fix before building", "errors": errs}
     from .build import build
+    from .engagement import BuildError
     full = a.get("mode", "fast") == "full"
-    r = build(p, renders=full, draw=full)
+    try:
+        r = build(p, renders=full, draw=full)
+    except BuildError as e:
+        return {"ok": False, "id": did, "error": e.payload["code"], **e.payload,
+                "next": "patch_design per hint (nothing was written to out/)"}
     snap = _snapshot(did)
     base = design_dir(did)
     arts = {k: rel(os.path.join(base, v)) for k, v in r["files"].items()}
@@ -322,8 +352,22 @@ def t_build(a):
             "mesh_check": {k: r["check"].get(k) for k in ("watertight", "bodies", "volume_mm3", "weight_g_est",
                                                          "bbox_mm", "issues")},
             "meta": r["meta"], "skipped": r["skipped"], "timings_s": r["timings_s"], "seconds": r["seconds"],
-            "artifacts": arts, "snapshot": rel(snap),
+            "artifacts": arts, "snapshot": rel(snap), "since_previous_build": _since_previous(did),
             "next": "gate (build ok only means closed single mesh; the gate decides manufacturability)"}
+
+
+def _since_previous(did):
+    """Compact before/after of the last two snapshots (spec paths + measured meta), so every build answers
+    'did my change do what I meant' without a separate diff_builds call."""
+    snaps = list_snapshots(did)
+    if len(snaps) < 2:
+        return None
+    try:
+        d = t_diff_builds({"id": did, "images": False})
+    except ToolError:
+        return None
+    md = {k: v for k, v in d["measured_deltas"].items() if not isinstance(v.get("before"), (dict, list))}
+    return {"spec": d["spec_diff"][:20], "measured": md, "previous_snapshot": d["a"]}
 
 
 def t_gate(a):
@@ -383,7 +427,7 @@ def t_render_views(a):
     out = os.path.join(base, "out")
     spec = _load(spec_path(did))
     objs = [(trimesh.load(os.path.join(out, f"{did}.stl"), force="mesh"), METAL_MATERIAL[spec["metal"]])]
-    for st in sorted(glob.glob(os.path.join(out, "stone_*.stl"))):
+    for st in sorted(glob.glob(os.path.join(out, "stone_*.stl"))) + glob.glob(os.path.join(out, "melee.stl")):
         objs.append((trimesh.load(st, force="mesh"), "diamond"))
     views = {"hero": (-0.55, 0.75, -0.45), "front": (0, 1, 0), "top": (0, 0, -1), "side": (-1, 0, -0.05)}
     want = a.get("views") or list(views)
@@ -569,6 +613,28 @@ def t_ring_size(a):
             "source": sizes.source(a["system"]), "equivalents": sizes.nearest_all(c)}
 
 
+def t_list_types(a):
+    from .designs import BUILDERS
+    from . import engagement
+    defaults = {"ring.engagement": {"shank": engagement.SHANK_DEFAULTS, "head": engagement.HEAD_DEFAULTS,
+                                    "hidden_halo": engagement.HALO_DEFAULTS, "pave": engagement.PAVE_DEFAULTS}}
+    S = schema()
+    out = []
+    for t in sorted(BUILDERS):
+        info = dict(TYPE_BLOCKS.get(t, {}))
+        info.pop("instead", None)
+        ex = info.get("example")
+        info["example_exists"] = bool(ex and os.path.isfile(os.path.join(root(), ex)))
+        info["defaults"] = defaults.get(t) or {k: {p: v.get("default") for p, v in
+                                                   (S["$defs"]["head_solitaire"]["properties"] if k == "head"
+                                                    else S["properties"][k]["properties"]).items()}
+                                               for k in ("band", "head")}
+        out.append({"type": t, **info})
+    return {"ok": True, "types": out,
+            "hint": "start from the example spec (read_design) or the defaults; every block is optional except stone; "
+                    "builder errors come back as {error: CODE, message, hint}"}
+
+
 def t_get_schema(a):
     return {"ok": True, "schema": schema(), "doc": "docs/spec.md"}
 
@@ -584,6 +650,9 @@ TOOLS = [
     {"name": "read_design", "fn": t_read_design, "write": False,
      "description": "Read one design.json plus build status, last gate verdict, schema errors and annotation files.",
      "input_schema": S({"id": ID}, ["id"])},
+    {"name": "list_types", "fn": t_list_types, "write": False,
+     "description": "Design types jkit can build: blocks (required/optional), builder defaults per block, named part families and an example spec path. Read before write_design.",
+     "input_schema": S({})},
     {"name": "get_schema", "fn": t_get_schema, "write": False,
      "description": "Return the strict JSON Schema for design.json (allowed keys, enums, ranges, defaults).",
      "input_schema": S({})},

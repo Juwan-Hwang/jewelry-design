@@ -53,10 +53,14 @@ class Gate:
     def __init__(self, rules):
         self.R = rules
         self.rules = {r["id"]: r for r in rules["rules"]}
+        pend = rules.get("pending") or {}
+        self.pending = {r["id"] for r in pend.get("rules", [])}
+        self.rules.update({r["id"]: r for r in pend.get("rules", [])})
+        self.sources = {**rules["sources"], **pend.get("sources", {})}
         self.checks = []
 
     def src(self, rid):
-        return [self.R["sources"][s]["url"] for s in self.rules[rid]["source"]]
+        return [self.sources[s]["url"] for s in self.rules[rid]["source"]]
 
     def add(self, rid, ok, measured=None, part=None, note=None, limit=None):
         r = self.rules[rid]
@@ -73,6 +77,8 @@ class Gate:
             c["part"] = part
         if note:
             c["note"] = note
+        if rid in self.pending:
+            c["pending_ratification"] = True
         self.checks.append(c)
         return status
 
@@ -179,6 +185,11 @@ def run_gate(spec_path, build_first=False):
     spec_sha1 = hashlib.sha1(open(spec_path, "rb").read()).hexdigest()
     built_sha1 = json.load(open(rep_p)).get("spec_sha1") if os.path.isfile(rep_p) else None
     G.add("build.fresh", built_sha1 == spec_sha1, {"spec_sha1": spec_sha1, "built_sha1": built_sha1})
+    if built_sha1 != spec_sha1 and not os.environ.get("JKIT_GATE_MEASURE_STALE"):
+        # measuring a stale (or failed) build only wastes time and confuses: stop here with a clear failure
+        res["error"] = ("BUILD_STALE: out/ was built from a different design.json (or the last build failed); "
+                        "run build, then gate")
+        return _finish(G, res, meas, t0)
     paths = {"metal_step": "metal.step", "assembly_step": "assembly.step", "stl": f"{did}.stl",
              "glb": "preview.glb", "parts": "parts.json"}
     paths = {k: os.path.join(out, v) for k, v in paths.items()}
@@ -213,10 +224,13 @@ def run_gate(spec_path, build_first=False):
     weight = vol_step / 1000 * dens if dens else None
     meas.update({"volume_mm3": _r(vol_step, 2), "weight_g": _r(weight, 2), "metal_density": dens})
     wr = G.rules["weight.range"]["limit"].get(spec.get("type"))
+    wrid = "weight.range"
+    if wr is None and "weight.range_ext" in G.rules:
+        wr, wrid = G.rules["weight.range_ext"]["limit"].get(spec.get("type")), "weight.range_ext"
     if weight is None or wr is None:
-        G.add("weight.range", None, _r(weight, 2), note="no density or no range for this type")
+        G.add(wrid, None, _r(weight, 2), note="no density or no range for this type")
     else:
-        G.add("weight.range", wr[0] <= weight <= wr[1], _r(weight, 2), limit=wr)
+        G.add(wrid, wr[0] <= weight <= wr[1], _r(weight, 2), limit=wr)
 
     _dbg('# --- measured ring size')
     # --- measured ring size ----------------------------------------------------------------------
@@ -228,38 +242,41 @@ def run_gate(spec_path, build_first=False):
 
     _dbg('# --- stone measurements')
     # --- stone measurements ----------------------------------------------------------------------
+    stones.sort(key=lambda s: -s.Volume())  # centre stone = largest (measured, not named)
     stone_info = []
     for s in stones:
-        sv, sf = s.tessellate(0.005, 0.05)
-        sm = trimesh.Trimesh(np.array([(p.x, p.y, p.z) for p in sv]), np.array(sf), process=True)
-        rr = np.sqrt(sm.vertices[:, 0] ** 2 + sm.vertices[:, 1] ** 2)
-        R = float(rr.max())
-        zg = sm.vertices[rr >= R - 0.01, 2]
-        culet = sm.vertices[np.argmin(sm.vertices[:, 2])]
-        sg = data.gem_sg(spec.get("stone", {}).get("material", "diamond"))
-        ct = s.Volume() / 1000 * sg * 5 if sg else None
-        stone_info.append({"R": R, "z_girdle_lo": float(zg.min()), "z_girdle_hi": float(zg.max()),
-                           "culet": culet, "volume": s.Volume(), "carat": ct, "solid": s})
+        stone_info.append(_stone_geom(s, spec))
     meas["stones"] = [{"girdle_diameter_mm": _r(2 * si["R"]), "girdle_z_mm": [_r(si["z_girdle_lo"]), _r(si["z_girdle_hi"])],
                        "culet_xyz": [_r(c) for c in si["culet"]], "volume_mm3": _r(si["volume"], 2),
-                       "carat_measured": _r(si["carat"], 3)} for si in stone_info]
+                       "carat_measured": _r(si["carat"], 3)} for si in stone_info[:1]]
+    # interference: ONE boolean metal ∩ all stones, pieces assigned to the stone containing them
+    iv_by = _interference(metal, stones)
     for i, si in enumerate(stone_info):
-        inter = metal.intersect(si["solid"])
-        iv = inter.Volume() if inter is not None else 0.0
-        G.cmp("stone.interference", iv, part=f"stone[{i}]")
+        G.cmp("stone.interference", iv_by[i], part=f"stone[{i}]")
         cu = si["culet"]
         G.cmp("culet.finger_clearance", float(np.hypot(cu[0], cu[2]) - r_in), part=f"stone[{i}]")
-        dist = float(trimesh.proximity.closest_point(mesh, cu[None, :])[1][0])
-        G.cmp("culet.metal_clearance", dist, part=f"stone[{i}]")
-        decl = spec.get("stone", {}).get("carat")
-        if decl and si["carat"]:
-            G.cmp("stone.carat_vs_declared", abs(si["carat"] - decl) / decl, part=f"stone[{i}]",
-                  note=f"measured {si['carat']:.3f} ct vs declared {decl} ct")
+        if i == 0:  # Stuller centre-prong rule: culet of the centre stone to the ring rail
+            dist = float(trimesh.proximity.closest_point(mesh, cu[None, :])[1][0])
+            G.cmp("culet.metal_clearance", dist, part=f"stone[{i}]")
+            decl = spec.get("stone", {}).get("carat")
+            if decl and si["carat"]:
+                G.cmp("stone.carat_vs_declared", abs(si["carat"] - decl) / decl, part=f"stone[{i}]",
+                      note=f"measured {si['carat']:.3f} ct vs declared {decl} ct")
+    if len(stone_info) > 1:
+        tot = sum(si["carat"] or 0 for si in stone_info)
+        meas["stones_summary"] = {"count": len(stone_info), "melee_count": len(stone_info) - 1,
+                                  "total_carat_measured": _r(tot, 3), "centre_carat_measured": _r(stone_info[0]["carat"], 3),
+                                  "melee_diameters_mm": sorted({_r(2 * si["R"], 2) for si in stone_info[1:]})}
 
     _dbg('# --- segmentation + walls')
     # --- segmentation + walls --------------------------------------------------------------------
     scene = trimesh.load(paths["glb"])
-    part_names = [k for k in scene.geometry if not k.startswith("stone")]
+    pj = json.load(open(paths["parts"]))
+    stone_names = {r["id"] for r in pj.get("parts", []) if r.get("kind") == "stone"} | \
+        {k for k in scene.geometry if k.startswith("stone")}
+    part_names = [k for k in scene.geometry if k not in stone_names]
+    melee = stone_info[1:]
+    _label_melee(melee, scene, stone_names)
     pts, fi = trimesh.sample.sample_surface_even(mesh, M["surface_samples"], seed=M["seed"])
     nrm = mesh.face_normals[fi]
     D = np.stack([cKDTree(scene.geometry[k].vertices).query(pts)[0] for k in part_names])
@@ -311,16 +328,24 @@ def run_gate(spec_path, build_first=False):
                 G.add("retention.tip_above_girdle", False, None, part=k)
         else:
             vals = th
+            excl = 0
+            if fam in SEAT_HOSTS and melee:  # seat bores are judged by melee.seat_floor / stones.min_spacing
+                inb = _in_seat_bore(pts[idx], melee)
+                excl = int(inb.sum())
+                vals = np.where(inb, np.nan, th)
             n = int((~np.isnan(vals)).sum())
             stat = _pct(vals, q) if n >= M["region_min_samples"] else None
             walls[k] = {"all": {"n": n, "stat": _r(stat), "min": _r(np.nanmin(vals)) if n else None,
-                                "median": _r(_pct(vals, 50)) if n else None}}
-            rid = {"band": "wall.band", "gallery": "wall.gallery"}.get(fam)
-            if rid:
+                                "median": _r(_pct(vals, 50)) if n else None, **({"excluded_in_seats": excl} if excl else {})}}
+            rid = WALL_RULE.get(fam)
+            if rid and rid in G.rules:
                 G.cmp(rid, stat, part=k)
     _dbg('if st0 is not None:')
     if st0 is not None:
         G.cmp("retention.min_prongs", len(retaining), note=f"retaining: {retaining}")
+    if melee or spec.get("type") == "ring.engagement":
+        _dbg("# --- multi-stone / shank checks")
+        _multi_stone_checks(G, spec, mesh, scene, part_names, pts, nrm, lab, walls, stone_info, r_in, meas, M)
     g = np.concatenate(gaps_all) if gaps_all else np.array([])
     ng = int((~np.isnan(g)).sum())
     meas["gaps"] = {"n": ng, "min": _r(np.nanmin(g)) if ng else None, "p01": _r(_pct(g, 1)) if ng else None}
@@ -331,6 +356,272 @@ def run_gate(spec_path, build_first=False):
     meas["walls"] = walls
     meas["region_statistic"] = M["region_statistic"]
     return _finish(G, res, meas, t0)
+
+
+WALL_RULE = {"band": "wall.band", "shank": "wall.band", "gallery": "wall.gallery", "cathedral": "wall.cathedral",
+             "halo_rail": "wall.halo_rail"}
+SEAT_HOSTS = {"shank", "cathedral", "halo_rail"}
+CLAWS = {"bead", "prong"}
+
+
+def _label_melee(melee, scene, stone_names):
+    """Names for measured melee (segmentation only): nearest glb stone node by centroid."""
+    names = [k for k in scene.geometry if k in stone_names and not k.startswith("stone")]
+    cents = {k: scene.geometry[k].centroid for k in names}
+    for si in melee:
+        si["name"] = min(names, key=lambda k: np.linalg.norm(cents[k] - si["center"])) if names else "melee"
+
+
+def _in_seat_bore(P, melee, pad=0.12):
+    m = np.zeros(len(P), bool)
+    for si in melee:
+        X = P - si["girdle_center"]
+        t = X @ si["axis"]
+        lat = np.linalg.norm(X - np.outer(t, si["axis"]), axis=1)
+        culet_t = float((si["culet"] - si["girdle_center"]) @ si["axis"])
+        m |= (lat <= si["R"] + pad) & (t >= culet_t - 1.0) & (t <= si["girdle_top_t"] + 2.0)
+    return m
+
+
+def _sphere_fit(P, N, x_init=None):
+    """Bead sphere from surface samples + outward normals. (1) linear fit p_i = c + r n_i (gives a start even for
+    a small cap), (2) robust geometric fit |p_i - c| - r (soft-L1), (3) refit on inliers whose normals point away
+    from the centre (notch faces / junction crotches / neighbouring surfaces drop out). -> (centre, r, n_inliers)"""
+    from scipy.optimize import least_squares
+    P, N = np.asarray(P, float), np.asarray(N, float)
+    if len(P) < 8:
+        return None, None, len(P)
+    A = np.zeros((3 * len(P), 4))
+    A[:, :3] = np.tile(np.eye(3), (len(P), 1))
+    A[:, 3] = N.ravel()
+    x, *_ = np.linalg.lstsq(A, P.ravel(), rcond=None)
+    x0 = np.r_[x[:3], abs(x[3])] if x_init is None else np.asarray(x_init, float)
+    keep = np.ones(len(P), bool)
+    for _ in range(3):
+        Q = P[keep]
+        f = lambda v: np.linalg.norm(Q - v[:3], axis=1) - v[3]
+        sol = least_squares(f, x0, loss="soft_l1", f_scale=0.01)
+        x0 = sol.x
+        d = P - x0[:3]
+        dist = np.linalg.norm(d, axis=1)
+        cosn = (d * N).sum(1) / np.maximum(dist, 1e-9)
+        keep = (np.abs(dist - x0[3]) < 0.02) & (cosn > 0.9)
+        if keep.sum() < 8:
+            return None, None, int(keep.sum())
+    return x0[:3], float(abs(x0[3])), int(keep.sum())
+
+
+def _multi_stone_checks(G, spec, mesh, scene, part_names, pts, nrm_all, lab, walls, stone_info, r_in, meas, M):
+    import cadquery as cq
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    melee = stone_info[1:]
+    fam = [k.split("[")[0] for k in part_names]
+    # --- bead diameters (sphere fit on the fused STL samples labelled bead[i])
+    bead_d = {}
+    trees_all = None
+    for i, k in enumerate(part_names):
+        if fam[i] != "bead":
+            continue
+        # dense local samples around the bead (its glb node only locates it), labelled by nearest part
+        gv = scene.geometry[k].vertices
+        c0 = gv.mean(0)
+        r0 = float(np.linalg.norm(gv - c0, axis=1).mean())
+        near = np.where(np.linalg.norm(mesh.triangles_center - c0, axis=1) < r0 + 0.25)[0]
+        if trees_all is None:
+            trees_all = [cKDTree(scene.geometry[q].vertices) for q in part_names]
+        if len(near):
+            sub = mesh.submesh([near], append=True)
+            Pl, fl = trimesh.sample.sample_surface_even(sub, 1500, seed=M["seed"])
+            Nl = sub.face_normals[fl]
+            ll = np.stack([tr.query(Pl)[0] for tr in trees_all]).argmin(0)
+            c, r, n = _sphere_fit(Pl[ll == i], Nl[ll == i], x_init=np.r_[c0, r0])
+        else:
+            c, r, n = None, None, 0
+        bead_d[k] = None if r is None else 2 * r
+        G.cmp("bead.min_diameter", bead_d[k], part=k, note=f"sphere fit on {n} local samples")
+    prong_d = {k: (walls.get(k, {}).get("shaft") or {}).get("median") for k in part_names if k.startswith("prong")}
+    # --- stone spacing: exact B-rep distance between neighbouring stones
+    sp = []
+    for a in range(len(stone_info)):
+        for b in range(a + 1, len(stone_info)):
+            A, B = stone_info[a], stone_info[b]
+            if np.linalg.norm(A["center"] - B["center"]) > A["R"] + B["R"] + 1.2:
+                continue
+            ext = BRepExtrema_DistShapeShape(A["solid"].wrapped, B["solid"].wrapped)
+            ext.Perform()
+            dist = float(ext.Value())
+            na = "stone[0]" if a == 0 else A["name"]
+            sp.append((dist, na, B["name"]))
+    if sp:
+        sp.sort()
+        for dist, na, nb in sp:
+            G.cmp("stones.min_spacing", dist, part=f"{na}|{nb}")
+        meas["stone_spacing"] = {"pairs": len(sp), "min": _r(sp[0][0]), "min_pair": [sp[0][1], sp[0][2]]}
+    names_all = part_names
+    trees = [cKDTree(scene.geometry[k].vertices) for k in names_all]
+    mdat = []
+    for si in melee:
+        ax, gc, R = si["axis"], si["girdle_center"], si["R"]
+        gt = si["girdle_top_t"]
+        e1 = np.cross(ax, [0, 0, 1.0] if abs(ax[2]) < 0.9 else [1.0, 0, 0])
+        e1 /= np.linalg.norm(e1)
+        e2 = np.cross(ax, e1)
+        # girdle below surface: rays along -axis at girdle radius + 0.08
+        phis = np.linspace(0, 2 * np.pi, 32, endpoint=False)
+        ring = gc + (R + 0.08) * (np.outer(np.cos(phis), e1) + np.outer(np.sin(phis), e2))
+        o = ring + ax * (gt + 1.5)
+        t, f = _first_hits(mesh, o, np.tile(-ax, (len(o), 1)), (3.0,))
+        h = (gt + 1.5) - t[f >= 0]
+        surf = float(np.percentile(h, 25)) if len(h) >= 8 else None
+        depth = None if surf is None else surf - gt
+        G.cmp("melee.girdle_below_surface", depth, part=si["name"], note=f"{len(h)}/32 rays hit metal")
+        # seat floor: from the culet along -axis, enter metal, then exit
+        floors = []
+        for off in [np.zeros(3), 0.08 * e1, -0.08 * e1, 0.08 * e2, -0.08 * e2]:
+            o1 = si["culet"] + off + ax * 0.02
+            t1, f1 = _first_hits(mesh, o1[None], -ax[None], (4.0,))
+            if f1[0] < 0:
+                continue
+            o2 = o1 - ax * (t1[0] + 1e-4)
+            t2, f2 = _first_hits(mesh, o2[None], -ax[None], (6.0,))
+            if f2[0] >= 0 and float(mesh.face_normals[f2[0]] @ -ax) > 0.3:
+                floors.append(float(t2[0]))
+        G.cmp("melee.seat_floor", min(floors) if floors else None, part=si["name"])
+        # claws: dense local samples around the girdle, labelled by nearest part
+        near = np.where(np.linalg.norm(mesh.triangles_center - gc, axis=1) < R + 1.0)[0]
+        claws = {}
+        if len(near):
+            sub = mesh.submesh([near], append=True)
+            P, _ = trimesh.sample.sample_surface_even(sub, 4000, seed=M["seed"])
+            # + the tessellation vertices: the claw's innermost point lies on the notch edge cut by the stone,
+            # where the STL has exact vertices (random samples alone add ~0.02 mm noise to the overlap)
+            P = np.vstack([P, sub.vertices])
+            Dn = np.stack([tr.query(P)[0] for tr in trees])
+            lb = Dn.argmin(0)
+            X = P - gc
+            tt = X @ ax
+            lat = np.linalg.norm(X - np.outer(tt, ax), axis=1)
+            sel = (tt > gt) & (tt < gt + 1.2)
+            for j, k in enumerate(names_all):
+                if k.split("[")[0] not in CLAWS:
+                    continue
+                m = sel & (lb == j)
+                if m.sum() < 3:
+                    continue
+                ov = R - float(lat[m].min())
+                dia = bead_d.get(k) if k.startswith("bead") else prong_d.get(k)
+                if dia and ov > 0:
+                    claws[k] = (ov, ov / dia)
+        fr = sorted((v[1] for v in claws.values()), reverse=True)
+        G.cmp("melee.girdle_overlap", fr[2] if len(fr) >= 3 else (fr[-1] if fr else None), part=si["name"],
+              note=f"claws: {{{', '.join(f'{k}: {v[0]:.3f} mm' for k, v in sorted(claws.items()))}}}")
+        ret = [k for k, v in claws.items() if v[1] >= G.rules["melee.girdle_overlap"]["limit"] - 1e-9]
+        G.cmp("retention.min_prongs", len(ret), part=si["name"], note=f"retaining: {sorted(ret)}")
+        mdat.append({"name": si["name"], "d": _r(2 * R), "carat": _r(si["carat"], 4), "girdle_depth": _r(depth),
+                     "seat_floor": _r(min(floors)) if floors else None, "claws": len(ret)})
+        # outside wall (pavé on the shank): half-width of the shank section at the girdle-top level - R
+        if si["name"].startswith("pave"):
+            n_pl = np.cross([0, 1.0, 0], [gc[0], 0, gc[2]])
+            sec = mesh.section(plane_origin=gc, plane_normal=n_pl / np.linalg.norm(n_pl))
+            if sec is not None:
+                V = np.asarray(sec.vertices)
+                lvl = (V - gc) @ ax
+                ys = V[(np.abs(lvl - gt) < 0.12) & ((V - gc) @ np.array([gc[0], 0, gc[2]]) > -3.0), 1]
+                if len(ys):
+                    w = min(ys.max() - gc[1], gc[1] - ys.min())
+                    G.cmp("melee.outside_wall", float(w - R), part=si["name"])
+                else:
+                    G.cmp("melee.outside_wall", None, part=si["name"], note="no section points at girdle level")
+    meas["melee"] = mdat
+    if spec.get("type") == "ring.engagement":
+        _shank_sections(G, mesh, stone_info, r_in, meas)
+
+
+def _shank_sections(G, mesh, stone_info, r_in, meas):
+    ws, ts = [], []
+    for sgn in (1, -1):
+        for th in range(30, 181, 5):
+            if sgn < 0 and th == 180:
+                continue
+            t = np.radians(th) * sgn
+            er = np.array([np.sin(t), 0, np.cos(t)])
+            sec = mesh.section(plane_origin=[0, 0, 0], plane_normal=[np.cos(t), 0, -np.sin(t)])
+            if sec is None:
+                ws.append((None, th * sgn)); continue
+            V = np.asarray(sec.vertices)
+            V = V[V @ er > 0]
+            if len(V) < 4:
+                ws.append((None, th * sgn)); continue
+            r = V @ er
+            V = V[r < r_in + 4.0]
+            r = V @ er
+            ws.append((float(np.ptp(V[:, 1])), th * sgn))
+            ts.append((float(r.max() - r.min()), th * sgn))
+    wv = [w for w in ws if w[0] is not None]
+    if len(wv) < len(ws) or not wv:
+        G.cmp("shank.min_width", None, note="a section did not cut the shank")
+    else:
+        w, a = min(wv)
+        G.cmp("shank.min_width", w, part=f"shank@{a}deg")
+    if ts:
+        t, a = min(ts)
+        G.cmp("shank.min_thickness", t, part=f"shank@{a}deg")
+    # bridge: metal under the culet in the 0 deg section
+    sec = mesh.section(plane_origin=[0, 0, 0], plane_normal=[1.0, 0, 0])
+    cul = stone_info[0]["culet"] if stone_info else None
+    if sec is None or cul is None:
+        G.cmp("shank.bridge_height", None)
+    else:
+        V = np.asarray(sec.vertices)
+        z = V[(np.abs(V[:, 1]) < 0.3) & (V[:, 2] > 0) & (V[:, 2] < cul[2]), 2]
+        G.cmp("shank.bridge_height", float(z.max() - z.min()) if len(z) >= 2 else None, part="shank@0deg")
+    meas["shank_sections"] = {"min_width": _r(min(wv)[0]) if wv else None, "min_thickness": _r(min(ts)[0]) if ts else None}
+
+
+def _stone_geom(s, spec):
+    """Measured stone frame: axis = principal axis with the distinct moment of inertia (solid of revolution),
+    oriented from culet to table; girdle = vertices at max distance from the axis."""
+    sv, sf = s.tessellate(0.005, 0.05)
+    sm = trimesh.Trimesh(np.array([(p.x, p.y, p.z) for p in sv]), np.array(sf), process=True)
+    c = np.array(s.Center().toTuple())
+    X = sm.vertices - c
+    w, V = np.linalg.eigh(np.cov(X.T))
+    # the odd-one-out eigenvalue is the axis for a body of revolution
+    k = int(np.argmax([abs(w[i] - np.mean(np.delete(w, i))) for i in range(3)]))
+    ax = V[:, k] / np.linalg.norm(V[:, k])
+    if abs(ax[2]) > 0.9 and ax[2] < 0:
+        ax = -ax
+    t = X @ ax
+    lat = np.linalg.norm(X - np.outer(t, ax), axis=1)
+    R = float(lat.max())
+    tg = t[lat >= R - 0.01]
+    tmid = 0.5 * (tg.min() + tg.max())
+    if (t.max() - tmid) > (tmid - t.min()):  # pavilion is the long side: flip so +axis points to the table
+        ax, t, tg, tmid = -ax, -t, -tg, -tmid
+    culet = c + ax * t.min()
+    gc = c + ax * tmid
+    sg = data.gem_sg(spec.get("stone", {}).get("material", "diamond"))
+    ct = s.Volume() / 1000 * sg * 5 if sg else None
+    zg = sm.vertices[lat >= R - 0.01, 2]
+    return {"R": R, "axis": ax, "girdle_center": gc, "girdle_top_t": float(tg.max() - tmid),
+            "girdle_bot_t": float(tg.min() - tmid), "culet": culet, "z_girdle_lo": float(zg.min()),
+            "z_girdle_hi": float(zg.max()), "volume": s.Volume(), "carat": ct, "solid": s, "center": c}
+
+
+def _interference(metal, stones):
+    import cadquery as cq
+    out = [0.0] * len(stones)
+    if not stones:
+        return out
+    inter = metal.intersect(cq.Compound.makeCompound(stones))
+    for piece in (inter.Solids() if inter is not None else []):
+        v = piece.Volume()
+        if v <= 0:
+            continue
+        pc = piece.Center()
+        j = min(range(len(stones)), key=lambda i: (stones[i].Center() - pc).Length - stones[i].BoundingBox().DiagonalLength / 2)
+        out[j] += v
+    return out
 
 
 def _check_size(G, spec, circ, meas):

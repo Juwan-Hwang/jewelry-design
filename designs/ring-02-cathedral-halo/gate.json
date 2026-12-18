@@ -1,0 +1,4498 @@
+{
+ "design": "ring-02-cathedral-halo",
+ "rules_sha256": "02a73c73f05f400d91597e25029995caa18896307a7169e8e84cb0fa31111db2",
+ "rules_lock": "02a73c73f05f400d91597e25029995caa18896307a7169e8e84cb0fa31111db2",
+ "rules_locked": true,
+ "ok": true,
+ "failed": [],
+ "warnings": [],
+ "n_checks": 285,
+ "checks": [
+  {
+   "id": "rules.locked",
+   "status": "pass",
+   "measured": {
+    "sha256": "02a73c73f05f400d91597e25029995caa18896307a7169e8e84cb0fa31111db2",
+    "lock": "02a73c73f05f400d91597e25029995caa18896307a7169e8e84cb0fa31111db2"
+   },
+   "limit": "sha256(rules/gate.json) == rules/gate.lock",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ]
+  },
+  {
+   "id": "build.fresh",
+   "status": "pass",
+   "measured": {
+    "spec_sha1": "3b0a981dd71eb25d9a02b7e7358f2306d8888995",
+    "built_sha1": "3b0a981dd71eb25d9a02b7e7358f2306d8888995"
+   },
+   "limit": "out/report.json spec_sha1 == sha1(design.json)",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ]
+  },
+  {
+   "id": "files.present",
+   "status": "pass",
+   "measured": {
+    "missing": []
+   },
+   "limit": "metal.step, assembly.step, <id>.stl, preview.glb, parts.json exist",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ]
+  },
+  {
+   "id": "step.reimport_valid",
+   "status": "pass",
+   "measured": {
+    "metal_solids": 1,
+    "assembly_solids": 24,
+    "all_valid": true
+   },
+   "limit": "metal.step re-imports as exactly 1 valid solid; assembly.step all solids valid",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ]
+  },
+  {
+   "id": "mesh.watertight",
+   "status": "pass",
+   "measured": {
+    "watertight": true,
+    "winding_consistent": true
+   },
+   "limit": "STL watertight and winding-consistent",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide"
+   ]
+  },
+  {
+   "id": "metal.single_body",
+   "status": "pass",
+   "measured": 1.0,
+   "limit": 1,
+   "cmp": "==",
+   "unit": "bodies",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "note": "stl_bodies=1, step_solids=1"
+  },
+  {
+   "id": "stl_step.volume_agree",
+   "status": "pass",
+   "measured": 0.0022,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "relative",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ]
+  },
+  {
+   "id": "weight.range_ext",
+   "status": "pass",
+   "measured": 6.39,
+   "limit": [
+    2.0,
+    20.0
+   ],
+   "cmp": "in",
+   "unit": "g",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "pending_ratification": true
+  },
+  {
+   "id": "size.matches_declared",
+   "status": "pass",
+   "measured": 0.0021,
+   "limit": 0.5,
+   "cmp": "<=",
+   "unit": "fraction of local size step",
+   "source": [
+    "https://cdn.chowsangsang.com/eshop/hk/web/Ring_Size_Chi.pdf"
+   ],
+   "note": "measured 50.90 mm vs hk 12 = 50.9 mm (step 1.0 mm)"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[0]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 2.1503,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]"
+  },
+  {
+   "id": "culet.metal_clearance",
+   "status": "pass",
+   "measured": 0.5514,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]"
+  },
+  {
+   "id": "stone.carat_vs_declared",
+   "status": "pass",
+   "measured": 0.0267,
+   "limit": 0.1,
+   "cmp": "<=",
+   "unit": "relative",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[0]",
+   "note": "measured 1.027 ct vs declared 1.0 ct"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[1]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 3.7498,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[1]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[2]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 3.7498,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[2]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[3]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 1.779,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[3]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[4]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 3.6374,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[4]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[5]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 3.6374,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[5]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[6]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 3.6374,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[6]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[7]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 3.6374,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[7]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[8]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 1.779,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[8]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[9]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 3.5191,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[9]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[10]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 3.5191,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[10]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[11]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 3.5191,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[11]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[12]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 3.5191,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[12]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[13]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 3.7498,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[13]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[14]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 3.7498,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[14]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[15]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 1.5265,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[15]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[16]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 1.5265,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[16]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[17]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 1.3999,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[17]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[18]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 1.3999,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[18]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[19]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 1.3727,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[19]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[20]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 1.3727,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[20]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[21]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 1.3796,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[21]"
+  },
+  {
+   "id": "stone.interference",
+   "status": "pass",
+   "measured": 0.0,
+   "limit": 0.01,
+   "cmp": "<=",
+   "unit": "mm3",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "stone[22]"
+  },
+  {
+   "id": "culet.finger_clearance",
+   "status": "pass",
+   "measured": 1.3796,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[22]"
+  },
+  {
+   "id": "wall.band",
+   "status": "pass",
+   "measured": 1.7561,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.3dwerk.com.au/design-for-casting-guide"
+   ],
+   "part": "shank"
+  },
+  {
+   "id": "wall.cathedral",
+   "status": "pass",
+   "measured": 1.4686,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.cooksongold.com/precious-metal-casting/design-guidelines",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "cathedral[0]",
+   "pending_ratification": true
+  },
+  {
+   "id": "wall.cathedral",
+   "status": "pass",
+   "measured": 1.4339,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.cooksongold.com/precious-metal-casting/design-guidelines",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "cathedral[1]",
+   "pending_ratification": true
+  },
+  {
+   "id": "wall.prong_shaft",
+   "status": "pass",
+   "measured": 1.05,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[0].shaft"
+  },
+  {
+   "id": "wall.prong_tip",
+   "status": "pass",
+   "measured": 1.038,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[0].tip"
+  },
+  {
+   "id": "wall.prong_seat",
+   "status": "pass",
+   "measured": 0.864,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.cooksongold.com/precious-metal-casting/design-guidelines",
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[0].seat"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.038,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[0].tip"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.05,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[0].shaft"
+  },
+  {
+   "id": "seat.depth_fraction",
+   "status": "pass",
+   "measured": 0.1769,
+   "limit": 0.25,
+   "cmp": "<=",
+   "unit": "fraction of prong",
+   "source": [
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[0]",
+   "note": "nominal prong width (shaft median) 1.050 mm"
+  },
+  {
+   "id": "retention.tip_above_girdle",
+   "status": "pass",
+   "measured": {
+    "z_max": 14.299,
+    "girdle_top": 13.247
+   },
+   "limit": "each retaining prong has metal above the measured girdle top",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[0]"
+  },
+  {
+   "id": "retention.girdle_overlap",
+   "status": "pass",
+   "measured": 0.3752,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.3dwerk.com.au/design-for-casting-guide",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[0]"
+  },
+  {
+   "id": "wall.prong_shaft",
+   "status": "pass",
+   "measured": 1.05,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[1].shaft"
+  },
+  {
+   "id": "wall.prong_tip",
+   "status": "pass",
+   "measured": 1.053,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[1].tip"
+  },
+  {
+   "id": "wall.prong_seat",
+   "status": "pass",
+   "measured": 0.869,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.cooksongold.com/precious-metal-casting/design-guidelines",
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[1].seat"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.053,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[1].tip"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.05,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[1].shaft"
+  },
+  {
+   "id": "seat.depth_fraction",
+   "status": "pass",
+   "measured": 0.1721,
+   "limit": 0.25,
+   "cmp": "<=",
+   "unit": "fraction of prong",
+   "source": [
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[1]",
+   "note": "nominal prong width (shaft median) 1.050 mm"
+  },
+  {
+   "id": "retention.tip_above_girdle",
+   "status": "pass",
+   "measured": {
+    "z_max": 14.3,
+    "girdle_top": 13.247
+   },
+   "limit": "each retaining prong has metal above the measured girdle top",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[1]"
+  },
+  {
+   "id": "retention.girdle_overlap",
+   "status": "pass",
+   "measured": 0.373,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.3dwerk.com.au/design-for-casting-guide",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[1]"
+  },
+  {
+   "id": "wall.prong_shaft",
+   "status": "pass",
+   "measured": 1.05,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[2].shaft"
+  },
+  {
+   "id": "wall.prong_tip",
+   "status": "pass",
+   "measured": 1.066,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[2].tip"
+  },
+  {
+   "id": "wall.prong_seat",
+   "status": "pass",
+   "measured": 0.876,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.cooksongold.com/precious-metal-casting/design-guidelines",
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[2].seat"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.066,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[2].tip"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.05,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[2].shaft"
+  },
+  {
+   "id": "seat.depth_fraction",
+   "status": "pass",
+   "measured": 0.1655,
+   "limit": 0.25,
+   "cmp": "<=",
+   "unit": "fraction of prong",
+   "source": [
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[2]",
+   "note": "nominal prong width (shaft median) 1.050 mm"
+  },
+  {
+   "id": "retention.tip_above_girdle",
+   "status": "pass",
+   "measured": {
+    "z_max": 14.293,
+    "girdle_top": 13.247
+   },
+   "limit": "each retaining prong has metal above the measured girdle top",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[2]"
+  },
+  {
+   "id": "retention.girdle_overlap",
+   "status": "pass",
+   "measured": 0.3745,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.3dwerk.com.au/design-for-casting-guide",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[2]"
+  },
+  {
+   "id": "wall.prong_shaft",
+   "status": "pass",
+   "measured": 1.05,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[3].shaft"
+  },
+  {
+   "id": "wall.prong_tip",
+   "status": "pass",
+   "measured": 1.041,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[3].tip"
+  },
+  {
+   "id": "wall.prong_seat",
+   "status": "pass",
+   "measured": 0.872,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.cooksongold.com/precious-metal-casting/design-guidelines",
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[3].seat"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.041,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[3].tip"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.05,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[3].shaft"
+  },
+  {
+   "id": "seat.depth_fraction",
+   "status": "pass",
+   "measured": 0.1693,
+   "limit": 0.25,
+   "cmp": "<=",
+   "unit": "fraction of prong",
+   "source": [
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[3]",
+   "note": "nominal prong width (shaft median) 1.050 mm"
+  },
+  {
+   "id": "retention.tip_above_girdle",
+   "status": "pass",
+   "measured": {
+    "z_max": 14.3,
+    "girdle_top": 13.247
+   },
+   "limit": "each retaining prong has metal above the measured girdle top",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[3]"
+  },
+  {
+   "id": "retention.girdle_overlap",
+   "status": "pass",
+   "measured": 0.3687,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.3dwerk.com.au/design-for-casting-guide",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[3]"
+  },
+  {
+   "id": "wall.prong_shaft",
+   "status": "pass",
+   "measured": 1.049,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[4].shaft"
+  },
+  {
+   "id": "wall.prong_tip",
+   "status": "pass",
+   "measured": 1.034,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[4].tip"
+  },
+  {
+   "id": "wall.prong_seat",
+   "status": "pass",
+   "measured": 0.863,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.cooksongold.com/precious-metal-casting/design-guidelines",
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[4].seat"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.034,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[4].tip"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.049,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[4].shaft"
+  },
+  {
+   "id": "seat.depth_fraction",
+   "status": "pass",
+   "measured": 0.1779,
+   "limit": 0.25,
+   "cmp": "<=",
+   "unit": "fraction of prong",
+   "source": [
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[4]",
+   "note": "nominal prong width (shaft median) 1.050 mm"
+  },
+  {
+   "id": "retention.tip_above_girdle",
+   "status": "pass",
+   "measured": {
+    "z_max": 14.299,
+    "girdle_top": 13.247
+   },
+   "limit": "each retaining prong has metal above the measured girdle top",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[4]"
+  },
+  {
+   "id": "retention.girdle_overlap",
+   "status": "pass",
+   "measured": 0.3745,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.3dwerk.com.au/design-for-casting-guide",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[4]"
+  },
+  {
+   "id": "wall.prong_shaft",
+   "status": "pass",
+   "measured": 1.05,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[5].shaft"
+  },
+  {
+   "id": "wall.prong_tip",
+   "status": "pass",
+   "measured": 1.067,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold"
+   ],
+   "part": "prong[5].tip"
+  },
+  {
+   "id": "wall.prong_seat",
+   "status": "pass",
+   "measured": 0.867,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.cooksongold.com/precious-metal-casting/design-guidelines",
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[5].seat"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.067,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[5].tip"
+  },
+  {
+   "id": "wall.prong_tip_ge_1ct",
+   "status": "pass",
+   "measured": 1.05,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.jewellerycadstudios.com/prong-shank-tolerance-guide.html",
+    "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
+   ],
+   "part": "prong[5].shaft"
+  },
+  {
+   "id": "seat.depth_fraction",
+   "status": "pass",
+   "measured": 0.1741,
+   "limit": 0.25,
+   "cmp": "<=",
+   "unit": "fraction of prong",
+   "source": [
+    "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
+   ],
+   "part": "prong[5]",
+   "note": "nominal prong width (shaft median) 1.050 mm"
+  },
+  {
+   "id": "retention.tip_above_girdle",
+   "status": "pass",
+   "measured": {
+    "z_max": 14.298,
+    "girdle_top": 13.247
+   },
+   "limit": "each retaining prong has metal above the measured girdle top",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[5]"
+  },
+  {
+   "id": "retention.girdle_overlap",
+   "status": "pass",
+   "measured": 0.372,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://www.3dwerk.com.au/design-for-casting-guide",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "prong[5]"
+  },
+  {
+   "id": "wall.gallery",
+   "status": "pass",
+   "measured": 0.8994,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.shapeways.com/materials/gold",
+    "https://www.cooksongold.com/precious-metal-casting/design-guidelines"
+   ],
+   "part": "gallery"
+  },
+  {
+   "id": "wall.halo_rail",
+   "status": "pass",
+   "measured": 0.9379,
+   "limit": 0.8,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
+    "https://www.cooksongold.com/precious-metal-casting/design-guidelines",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo_rail",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 6.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "note": "retaining: ['prong[0]', 'prong[1]', 'prong[2]', 'prong[3]', 'prong[4]', 'prong[5]']"
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.6496,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[0]",
+   "note": "sphere fit on 472 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.6496,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[1]",
+   "note": "sphere fit on 464 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.6496,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[2]",
+   "note": "sphere fit on 461 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.6496,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[3]",
+   "note": "sphere fit on 475 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.6496,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[4]",
+   "note": "sphere fit on 464 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.6496,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[5]",
+   "note": "sphere fit on 466 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.6496,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[6]",
+   "note": "sphere fit on 488 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.6496,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[7]",
+   "note": "sphere fit on 469 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.6496,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[8]",
+   "note": "sphere fit on 454 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.6496,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[9]",
+   "note": "sphere fit on 471 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.6496,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[10]",
+   "note": "sphere fit on 472 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.6497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[11]",
+   "note": "sphere fit on 477 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[12]",
+   "note": "sphere fit on 163 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5498,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[13]",
+   "note": "sphere fit on 144 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[14]",
+   "note": "sphere fit on 368 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[15]",
+   "note": "sphere fit on 351 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[16]",
+   "note": "sphere fit on 352 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[17]",
+   "note": "sphere fit on 334 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[18]",
+   "note": "sphere fit on 356 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[19]",
+   "note": "sphere fit on 342 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[20]",
+   "note": "sphere fit on 359 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[21]",
+   "note": "sphere fit on 326 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[22]",
+   "note": "sphere fit on 411 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[23]",
+   "note": "sphere fit on 335 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5498,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[24]",
+   "note": "sphere fit on 172 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5498,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[25]",
+   "note": "sphere fit on 138 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[26]",
+   "note": "sphere fit on 361 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[27]",
+   "note": "sphere fit on 345 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[28]",
+   "note": "sphere fit on 344 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[29]",
+   "note": "sphere fit on 332 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[30]",
+   "note": "sphere fit on 365 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[31]",
+   "note": "sphere fit on 323 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[32]",
+   "note": "sphere fit on 353 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[33]",
+   "note": "sphere fit on 337 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[34]",
+   "note": "sphere fit on 428 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.5497,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[35]",
+   "note": "sphere fit on 370 local samples",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.1848,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[3]|pave_stone[4]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.1848,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[8]|pave_stone[9]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.1872,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[7]|pave_stone[8]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.1872,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[2]|pave_stone[3]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.1918,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[5]|pave_stone[6]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.1918,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[0]|pave_stone[1]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.1946,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[6]|pave_stone[7]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.1946,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[1]|pave_stone[2]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.2925,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[10]|halo[11]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.2925,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[1]|halo[0]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.2925,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[5]|halo[4]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.2925,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[6]|halo[7]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.2925,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[3]|halo[2]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.2925,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[8]|halo[9]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.3651,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[11]|halo[0]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.3651,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[5]|halo[6]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.3651,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[10]|halo[9]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.3651,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[1]|halo[2]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.3651,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[4]|halo[3]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.3651,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[7]|halo[8]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.4825,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]|halo[4]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.4825,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]|halo[1]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.4825,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]|halo[7]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.4825,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]|halo[10]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.4825,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]|halo[6]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.4825,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]|halo[0]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.4825,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]|halo[11]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.4825,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]|halo[5]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.4825,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]|halo[9]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.4825,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]|halo[3]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.4825,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]|halo[8]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.4825,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]|halo[2]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 1.2373,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[5]|pave_stone[5]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 1.2373,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[6]|pave_stone[5]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 1.2373,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[0]|halo[0]",
+   "pending_ratification": true
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 1.2373,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[0]|halo[11]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.1377,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[5]",
+   "note": "31/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 0.4396,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[5]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.1916,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[5]",
+   "note": "claws: {bead[4]: 0.124 mm, bead[5]: 0.124 mm, prong[3]: 0.216 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 3.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "halo[5]",
+   "note": "retaining: ['bead[4]', 'bead[5]', 'prong[3]']"
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.1377,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[6]",
+   "note": "31/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 0.4396,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[6]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.1916,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[6]",
+   "note": "claws: {bead[6]: 0.124 mm, bead[7]: 0.124 mm, prong[3]: 0.216 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 3.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "halo[6]",
+   "note": "retaining: ['bead[6]', 'bead[7]', 'prong[3]']"
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.0861,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[5]",
+   "note": "32/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 1.5082,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[5]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.2364,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[5]",
+   "note": "claws: {bead[24]: 0.202 mm, bead[25]: 0.202 mm, bead[26]: 0.130 mm, bead[27]: 0.130 mm, prong[3]: 0.206 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 5.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "pave_stone[5]",
+   "note": "retaining: ['bead[24]', 'bead[25]', 'bead[26]', 'bead[27]', 'prong[3]']"
+  },
+  {
+   "id": "melee.outside_wall",
+   "status": "pass",
+   "measured": 0.4927,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[5]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.1377,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[7]",
+   "note": "31/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 0.4396,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[7]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.1916,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[7]",
+   "note": "claws: {bead[6]: 0.124 mm, bead[7]: 0.124 mm, prong[4]: 0.214 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 3.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "halo[7]",
+   "note": "retaining: ['bead[6]', 'bead[7]', 'prong[4]']"
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.1377,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[4]",
+   "note": "31/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 0.4396,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[4]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.1916,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[4]",
+   "note": "claws: {bead[4]: 0.124 mm, bead[5]: 0.124 mm, prong[2]: 0.215 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 3.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "halo[4]",
+   "note": "retaining: ['bead[4]', 'bead[5]', 'prong[2]']"
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.1377,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[10]",
+   "note": "31/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 0.4396,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[10]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.1916,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[10]",
+   "note": "claws: {bead[10]: 0.124 mm, bead[11]: 0.124 mm, prong[5]: 0.214 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 3.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "halo[10]",
+   "note": "retaining: ['bead[10]', 'bead[11]', 'prong[5]']"
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.1377,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[1]",
+   "note": "31/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 0.4396,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[1]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.1916,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[1]",
+   "note": "claws: {bead[0]: 0.124 mm, bead[1]: 0.124 mm, prong[1]: 0.214 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 3.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "halo[1]",
+   "note": "retaining: ['bead[0]', 'bead[1]', 'prong[1]']"
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.0861,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[0]",
+   "note": "32/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 1.5082,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[0]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.2364,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[0]",
+   "note": "claws: {bead[12]: 0.202 mm, bead[13]: 0.202 mm, bead[14]: 0.130 mm, bead[15]: 0.130 mm, prong[0]: 0.206 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 5.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "pave_stone[0]",
+   "note": "retaining: ['bead[12]', 'bead[13]', 'bead[14]', 'bead[15]', 'prong[0]']"
+  },
+  {
+   "id": "melee.outside_wall",
+   "status": "pass",
+   "measured": 0.4927,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[0]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.1377,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[3]",
+   "note": "31/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 0.4396,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[3]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.1916,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[3]",
+   "note": "claws: {bead[2]: 0.124 mm, bead[3]: 0.124 mm, prong[2]: 0.216 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 3.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "halo[3]",
+   "note": "retaining: ['bead[2]', 'bead[3]', 'prong[2]']"
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.1377,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[8]",
+   "note": "31/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 0.4396,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[8]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.1916,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[8]",
+   "note": "claws: {bead[8]: 0.124 mm, bead[9]: 0.124 mm, prong[4]: 0.216 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 3.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "halo[8]",
+   "note": "retaining: ['bead[8]', 'bead[9]', 'prong[4]']"
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.1377,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[9]",
+   "note": "31/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 0.4396,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[9]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.1916,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[9]",
+   "note": "claws: {bead[8]: 0.124 mm, bead[9]: 0.124 mm, prong[5]: 0.213 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 3.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "halo[9]",
+   "note": "retaining: ['bead[8]', 'bead[9]', 'prong[5]']"
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.1377,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[2]",
+   "note": "31/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 0.4396,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[2]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.1916,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[2]",
+   "note": "claws: {bead[2]: 0.124 mm, bead[3]: 0.124 mm, prong[1]: 0.216 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 3.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "halo[2]",
+   "note": "retaining: ['bead[2]', 'bead[3]', 'prong[1]']"
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.1377,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[11]",
+   "note": "31/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 0.4396,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[11]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.1916,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[11]",
+   "note": "claws: {bead[10]: 0.124 mm, bead[11]: 0.124 mm, prong[0]: 0.216 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 3.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "halo[11]",
+   "note": "retaining: ['bead[10]', 'bead[11]', 'prong[0]']"
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.1377,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[0]",
+   "note": "31/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 0.4396,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[0]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.1916,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "halo[0]",
+   "note": "claws: {bead[0]: 0.124 mm, bead[1]: 0.124 mm, prong[0]: 0.216 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 3.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "halo[0]",
+   "note": "retaining: ['bead[0]', 'bead[1]', 'prong[0]']"
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.0894,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[1]",
+   "note": "32/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 1.2245,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[1]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.2336,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[1]",
+   "note": "claws: {bead[14]: 0.128 mm, bead[15]: 0.128 mm, bead[16]: 0.129 mm, bead[17]: 0.129 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 4.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "pave_stone[1]",
+   "note": "retaining: ['bead[14]', 'bead[15]', 'bead[16]', 'bead[17]']"
+  },
+  {
+   "id": "melee.outside_wall",
+   "status": "pass",
+   "measured": 0.5471,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[1]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.0894,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[6]",
+   "note": "32/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 1.2245,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[6]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.2336,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[6]",
+   "note": "claws: {bead[26]: 0.128 mm, bead[27]: 0.128 mm, bead[28]: 0.129 mm, bead[29]: 0.129 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 4.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "pave_stone[6]",
+   "note": "retaining: ['bead[26]', 'bead[27]', 'bead[28]', 'bead[29]']"
+  },
+  {
+   "id": "melee.outside_wall",
+   "status": "pass",
+   "measured": 0.5471,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[6]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.0904,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[7]",
+   "note": "32/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 1.0866,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[7]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.232,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[7]",
+   "note": "claws: {bead[28]: 0.128 mm, bead[29]: 0.128 mm, bead[30]: 0.128 mm, bead[31]: 0.128 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 4.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "pave_stone[7]",
+   "note": "retaining: ['bead[28]', 'bead[29]', 'bead[30]', 'bead[31]']"
+  },
+  {
+   "id": "melee.outside_wall",
+   "status": "pass",
+   "measured": 0.6157,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[7]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.0904,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[2]",
+   "note": "32/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 1.0866,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[2]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.232,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[2]",
+   "note": "claws: {bead[16]: 0.128 mm, bead[17]: 0.127 mm, bead[18]: 0.128 mm, bead[19]: 0.128 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 4.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "pave_stone[2]",
+   "note": "retaining: ['bead[16]', 'bead[17]', 'bead[18]', 'bead[19]']"
+  },
+  {
+   "id": "melee.outside_wall",
+   "status": "pass",
+   "measured": 0.6157,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[2]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.0834,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[8]",
+   "note": "32/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 1.0599,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[8]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.2314,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[8]",
+   "note": "claws: {bead[30]: 0.127 mm, bead[31]: 0.127 mm, bead[32]: 0.127 mm, bead[33]: 0.127 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 4.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "pave_stone[8]",
+   "note": "retaining: ['bead[30]', 'bead[31]', 'bead[32]', 'bead[33]']"
+  },
+  {
+   "id": "melee.outside_wall",
+   "status": "pass",
+   "measured": 0.6403,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[8]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.0834,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[3]",
+   "note": "32/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 1.0599,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[3]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.2314,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[3]",
+   "note": "claws: {bead[18]: 0.127 mm, bead[19]: 0.127 mm, bead[20]: 0.127 mm, bead[21]: 0.127 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 4.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "pave_stone[3]",
+   "note": "retaining: ['bead[18]', 'bead[19]', 'bead[20]', 'bead[21]']"
+  },
+  {
+   "id": "melee.outside_wall",
+   "status": "pass",
+   "measured": 0.6403,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[3]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.0863,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[4]",
+   "note": "32/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 1.0697,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[4]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.2292,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[4]",
+   "note": "claws: {bead[20]: 0.126 mm, bead[21]: 0.126 mm, bead[22]: 0.126 mm, bead[23]: 0.126 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 4.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "pave_stone[4]",
+   "note": "retaining: ['bead[20]', 'bead[21]', 'bead[22]', 'bead[23]']"
+  },
+  {
+   "id": "melee.outside_wall",
+   "status": "pass",
+   "measured": 0.6674,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[4]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.0863,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[9]",
+   "note": "32/32 rays hit metal",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 1.0697,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[9]",
+   "pending_ratification": true
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.2293,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[9]",
+   "note": "claws: {bead[32]: 0.126 mm, bead[33]: 0.126 mm, bead[34]: 0.126 mm, bead[35]: 0.126 mm}",
+   "pending_ratification": true
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 4.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "pave_stone[9]",
+   "note": "retaining: ['bead[32]', 'bead[33]', 'bead[34]', 'bead[35]']"
+  },
+  {
+   "id": "melee.outside_wall",
+   "status": "pass",
+   "measured": 0.6708,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[9]",
+   "pending_ratification": true
+  },
+  {
+   "id": "shank.min_width",
+   "status": "pass",
+   "measured": 1.9061,
+   "limit": 1.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "shank@180deg",
+   "pending_ratification": true
+  },
+  {
+   "id": "shank.min_thickness",
+   "status": "pass",
+   "measured": 1.7285,
+   "limit": 1.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "shank@180deg",
+   "pending_ratification": true
+  },
+  {
+   "id": "shank.bridge_height",
+   "status": "pass",
+   "measured": 1.5321,
+   "limit": 1.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "shank@0deg",
+   "pending_ratification": true
+  },
+  {
+   "id": "openings.min_gap",
+   "status": "pass",
+   "measured": 0.5488,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ]
+  }
+ ],
+ "measured": {
+  "volume_mm3": 298.7,
+  "weight_g": 6.39,
+  "metal_density": 21.4,
+  "inner_diameter_mm": 16.201,
+  "inner_circumference_mm": 50.9,
+  "size": {
+   "declared": {
+    "system": "hk",
+    "value": 12,
+    "circumference_mm": 50.9,
+    "step_mm": 1.0,
+    "source": "https://cdn.chowsangsang.com/eshop/hk/web/Ring_Size_Chi.pdf"
+   },
+   "nearest": {
+    "hk": 12.0,
+    "cn": 11.0,
+    "us": 5.5,
+    "uk": "K",
+    "jp": 10.0,
+    "eu": 51.0
+   }
+  },
+  "stones": [
+   {
+    "girdle_diameter_mm": 6.5,
+    "girdle_z_mm": [
+     13.052,
+     13.247
+    ],
+    "culet_xyz": [
+     0.0,
+     0.0,
+     10.251
+    ],
+    "volume_mm3": 58.34,
+    "carat_measured": 1.027
+   }
+  ],
+  "stones_summary": {
+   "count": 23,
+   "melee_count": 22,
+   "total_carat_measured": 1.191,
+   "centre_carat_measured": 1.027,
+   "melee_diameters_mm": [
+    1.1,
+    1.15,
+    1.2,
+    1.25,
+    1.3
+   ]
+  },
+  "stone_spacing": {
+   "pairs": 36,
+   "min": 0.185,
+   "min_pair": [
+    "pave_stone[3]",
+    "pave_stone[4]"
+   ]
+  },
+  "melee": [
+   {
+    "name": "halo[5]",
+    "d": 1.3,
+    "carat": 0.0082,
+    "girdle_depth": 0.138,
+    "seat_floor": 0.44,
+    "claws": 3
+   },
+   {
+    "name": "halo[6]",
+    "d": 1.3,
+    "carat": 0.0082,
+    "girdle_depth": 0.138,
+    "seat_floor": 0.44,
+    "claws": 3
+   },
+   {
+    "name": "pave_stone[5]",
+    "d": 1.3,
+    "carat": 0.0082,
+    "girdle_depth": 0.086,
+    "seat_floor": 1.508,
+    "claws": 5
+   },
+   {
+    "name": "halo[7]",
+    "d": 1.3,
+    "carat": 0.0082,
+    "girdle_depth": 0.138,
+    "seat_floor": 0.44,
+    "claws": 3
+   },
+   {
+    "name": "halo[4]",
+    "d": 1.3,
+    "carat": 0.0082,
+    "girdle_depth": 0.138,
+    "seat_floor": 0.44,
+    "claws": 3
+   },
+   {
+    "name": "halo[10]",
+    "d": 1.3,
+    "carat": 0.0082,
+    "girdle_depth": 0.138,
+    "seat_floor": 0.44,
+    "claws": 3
+   },
+   {
+    "name": "halo[1]",
+    "d": 1.3,
+    "carat": 0.0082,
+    "girdle_depth": 0.138,
+    "seat_floor": 0.44,
+    "claws": 3
+   },
+   {
+    "name": "pave_stone[0]",
+    "d": 1.3,
+    "carat": 0.0082,
+    "girdle_depth": 0.086,
+    "seat_floor": 1.508,
+    "claws": 5
+   },
+   {
+    "name": "halo[3]",
+    "d": 1.3,
+    "carat": 0.0082,
+    "girdle_depth": 0.138,
+    "seat_floor": 0.44,
+    "claws": 3
+   },
+   {
+    "name": "halo[8]",
+    "d": 1.3,
+    "carat": 0.0082,
+    "girdle_depth": 0.138,
+    "seat_floor": 0.44,
+    "claws": 3
+   },
+   {
+    "name": "halo[9]",
+    "d": 1.3,
+    "carat": 0.0082,
+    "girdle_depth": 0.138,
+    "seat_floor": 0.44,
+    "claws": 3
+   },
+   {
+    "name": "halo[2]",
+    "d": 1.3,
+    "carat": 0.0082,
+    "girdle_depth": 0.138,
+    "seat_floor": 0.44,
+    "claws": 3
+   },
+   {
+    "name": "halo[11]",
+    "d": 1.3,
+    "carat": 0.0082,
+    "girdle_depth": 0.138,
+    "seat_floor": 0.44,
+    "claws": 3
+   },
+   {
+    "name": "halo[0]",
+    "d": 1.3,
+    "carat": 0.0082,
+    "girdle_depth": 0.138,
+    "seat_floor": 0.44,
+    "claws": 3
+   },
+   {
+    "name": "pave_stone[1]",
+    "d": 1.25,
+    "carat": 0.0073,
+    "girdle_depth": 0.089,
+    "seat_floor": 1.225,
+    "claws": 4
+   },
+   {
+    "name": "pave_stone[6]",
+    "d": 1.25,
+    "carat": 0.0073,
+    "girdle_depth": 0.089,
+    "seat_floor": 1.225,
+    "claws": 4
+   },
+   {
+    "name": "pave_stone[7]",
+    "d": 1.2,
+    "carat": 0.0065,
+    "girdle_depth": 0.09,
+    "seat_floor": 1.087,
+    "claws": 4
+   },
+   {
+    "name": "pave_stone[2]",
+    "d": 1.2,
+    "carat": 0.0065,
+    "girdle_depth": 0.09,
+    "seat_floor": 1.087,
+    "claws": 4
+   },
+   {
+    "name": "pave_stone[8]",
+    "d": 1.15,
+    "carat": 0.0057,
+    "girdle_depth": 0.083,
+    "seat_floor": 1.06,
+    "claws": 4
+   },
+   {
+    "name": "pave_stone[3]",
+    "d": 1.15,
+    "carat": 0.0057,
+    "girdle_depth": 0.083,
+    "seat_floor": 1.06,
+    "claws": 4
+   },
+   {
+    "name": "pave_stone[4]",
+    "d": 1.1,
+    "carat": 0.005,
+    "girdle_depth": 0.086,
+    "seat_floor": 1.07,
+    "claws": 4
+   },
+   {
+    "name": "pave_stone[9]",
+    "d": 1.1,
+    "carat": 0.005,
+    "girdle_depth": 0.086,
+    "seat_floor": 1.07,
+    "claws": 4
+   }
+  ],
+  "shank_sections": {
+   "min_width": 1.906,
+   "min_thickness": 1.729
+  },
+  "gaps": {
+   "n": 853,
+   "min": 0.549,
+   "p01": 0.549
+  },
+  "walls": {
+   "shank": {
+    "all": {
+     "n": 1427,
+     "stat": 1.756,
+     "min": 1.012,
+     "median": 1.994,
+     "excluded_in_seats": 40
+    }
+   },
+   "cathedral[0]": {
+    "all": {
+     "n": 980,
+     "stat": 1.469,
+     "min": 0.907,
+     "median": 2.459,
+     "excluded_in_seats": 265
+    }
+   },
+   "cathedral[1]": {
+    "all": {
+     "n": 983,
+     "stat": 1.434,
+     "min": 0.904,
+     "median": 2.46,
+     "excluded_in_seats": 230
+    }
+   },
+   "prong[0]": {
+    "tip": {
+     "n": 203,
+     "stat": 1.038,
+     "min": 0.872,
+     "median": 1.199
+    },
+    "seat": {
+     "n": 83,
+     "stat": 0.864,
+     "min": 0.717,
+     "median": 1.05
+    },
+    "shaft": {
+     "n": 198,
+     "stat": 1.05,
+     "min": 1.005,
+     "median": 1.05
+    }
+   },
+   "prong[1]": {
+    "tip": {
+     "n": 216,
+     "stat": 1.053,
+     "min": 0.867,
+     "median": 1.199
+    },
+    "seat": {
+     "n": 93,
+     "stat": 0.869,
+     "min": 0.776,
+     "median": 1.05
+    },
+    "shaft": {
+     "n": 243,
+     "stat": 1.05,
+     "min": 1.005,
+     "median": 1.05
+    }
+   },
+   "prong[2]": {
+    "tip": {
+     "n": 196,
+     "stat": 1.066,
+     "min": 0.871,
+     "median": 1.199
+    },
+    "seat": {
+     "n": 85,
+     "stat": 0.876,
+     "min": 0.773,
+     "median": 1.05
+    },
+    "shaft": {
+     "n": 261,
+     "stat": 1.05,
+     "min": 0.998,
+     "median": 1.05
+    }
+   },
+   "prong[3]": {
+    "tip": {
+     "n": 208,
+     "stat": 1.041,
+     "min": 0.868,
+     "median": 1.199
+    },
+    "seat": {
+     "n": 87,
+     "stat": 0.872,
+     "min": 0.703,
+     "median": 1.05
+    },
+    "shaft": {
+     "n": 209,
+     "stat": 1.05,
+     "min": 1.011,
+     "median": 1.05
+    }
+   },
+   "prong[4]": {
+    "tip": {
+     "n": 215,
+     "stat": 1.034,
+     "min": 0.871,
+     "median": 1.199
+    },
+    "seat": {
+     "n": 87,
+     "stat": 0.863,
+     "min": 0.721,
+     "median": 1.05
+    },
+    "shaft": {
+     "n": 234,
+     "stat": 1.049,
+     "min": 0.999,
+     "median": 1.05
+    }
+   },
+   "prong[5]": {
+    "tip": {
+     "n": 209,
+     "stat": 1.067,
+     "min": 0.869,
+     "median": 1.199
+    },
+    "seat": {
+     "n": 98,
+     "stat": 0.867,
+     "min": 0.725,
+     "median": 1.05
+    },
+    "shaft": {
+     "n": 227,
+     "stat": 1.05,
+     "min": 1.005,
+     "median": 1.05
+    }
+   },
+   "gallery": {
+    "all": {
+     "n": 919,
+     "stat": 0.899,
+     "min": 0.778,
+     "median": 1.154
+    }
+   },
+   "halo_rail": {
+    "all": {
+     "n": 329,
+     "stat": 0.938,
+     "min": 0.115,
+     "median": 1.2,
+     "excluded_in_seats": 1053
+    }
+   },
+   "bead[0]": {
+    "all": {
+     "n": 19,
+     "stat": null,
+     "min": 0.367,
+     "median": 1.543
+    }
+   },
+   "bead[1]": {
+    "all": {
+     "n": 28,
+     "stat": 0.532,
+     "min": 0.369,
+     "median": 1.332
+    }
+   },
+   "bead[2]": {
+    "all": {
+     "n": 26,
+     "stat": 0.538,
+     "min": 0.427,
+     "median": 0.79
+    }
+   },
+   "bead[3]": {
+    "all": {
+     "n": 35,
+     "stat": 0.579,
+     "min": 0.399,
+     "median": 1.303
+    }
+   },
+   "bead[4]": {
+    "all": {
+     "n": 19,
+     "stat": null,
+     "min": 0.388,
+     "median": 1.342
+    }
+   },
+   "bead[5]": {
+    "all": {
+     "n": 29,
+     "stat": 0.538,
+     "min": 0.384,
+     "median": 1.325
+    }
+   },
+   "bead[6]": {
+    "all": {
+     "n": 21,
+     "stat": 0.525,
+     "min": 0.391,
+     "median": 0.65
+    }
+   },
+   "bead[7]": {
+    "all": {
+     "n": 31,
+     "stat": 0.563,
+     "min": 0.396,
+     "median": 1.2
+    }
+   },
+   "bead[8]": {
+    "all": {
+     "n": 28,
+     "stat": 0.542,
+     "min": 0.382,
+     "median": 1.392
+    }
+   },
+   "bead[9]": {
+    "all": {
+     "n": 28,
+     "stat": 0.625,
+     "min": 0.393,
+     "median": 1.326
+    }
+   },
+   "bead[10]": {
+    "all": {
+     "n": 24,
+     "stat": 0.528,
+     "min": 0.367,
+     "median": 1.504
+    }
+   },
+   "bead[11]": {
+    "all": {
+     "n": 29,
+     "stat": 0.498,
+     "min": 0.371,
+     "median": 1.2
+    }
+   },
+   "bead[12]": {
+    "all": {
+     "n": 13,
+     "stat": null,
+     "min": 0.079,
+     "median": 2.725
+    }
+   },
+   "bead[13]": {
+    "all": {
+     "n": 9,
+     "stat": null,
+     "min": 2.267,
+     "median": 2.725
+    }
+   },
+   "bead[14]": {
+    "all": {
+     "n": 19,
+     "stat": null,
+     "min": 0.402,
+     "median": 2.314
+    }
+   },
+   "bead[15]": {
+    "all": {
+     "n": 19,
+     "stat": null,
+     "min": 0.403,
+     "median": 2.377
+    }
+   },
+   "bead[16]": {
+    "all": {
+     "n": 18,
+     "stat": null,
+     "min": 0.855,
+     "median": 2.058
+    }
+   },
+   "bead[17]": {
+    "all": {
+     "n": 21,
+     "stat": 1.683,
+     "min": 0.408,
+     "median": 2.152
+    }
+   },
+   "bead[18]": {
+    "all": {
+     "n": 22,
+     "stat": 0.535,
+     "min": 0.401,
+     "median": 1.974
+    }
+   },
+   "bead[19]": {
+    "all": {
+     "n": 16,
+     "stat": null,
+     "min": 0.182,
+     "median": 2.062
+    }
+   },
+   "bead[20]": {
+    "all": {
+     "n": 15,
+     "stat": null,
+     "min": 0.401,
+     "median": 2.087
+    }
+   },
+   "bead[21]": {
+    "all": {
+     "n": 21,
+     "stat": 1.761,
+     "min": 0.406,
+     "median": 2.034
+    }
+   },
+   "bead[22]": {
+    "all": {
+     "n": 29,
+     "stat": 1.895,
+     "min": 1.6,
+     "median": 1.937
+    }
+   },
+   "bead[23]": {
+    "all": {
+     "n": 29,
+     "stat": 1.989,
+     "min": 1.795,
+     "median": 2.021
+    }
+   },
+   "bead[24]": {
+    "all": {
+     "n": 12,
+     "stat": null,
+     "min": 0.222,
+     "median": 2.31
+    }
+   },
+   "bead[25]": {
+    "all": {
+     "n": 10,
+     "stat": null,
+     "min": 1.066,
+     "median": 2.766
+    }
+   },
+   "bead[26]": {
+    "all": {
+     "n": 16,
+     "stat": null,
+     "min": 0.405,
+     "median": 2.395
+    }
+   },
+   "bead[27]": {
+    "all": {
+     "n": 20,
+     "stat": 0.388,
+     "min": 0.264,
+     "median": 2.359
+    }
+   },
+   "bead[28]": {
+    "all": {
+     "n": 28,
+     "stat": 0.77,
+     "min": 0.265,
+     "median": 2.059
+    }
+   },
+   "bead[29]": {
+    "all": {
+     "n": 20,
+     "stat": 0.408,
+     "min": 0.278,
+     "median": 2.165
+    }
+   },
+   "bead[30]": {
+    "all": {
+     "n": 24,
+     "stat": 0.519,
+     "min": 0.402,
+     "median": 1.963
+    }
+   },
+   "bead[31]": {
+    "all": {
+     "n": 20,
+     "stat": 0.535,
+     "min": 0.183,
+     "median": 2.051
+    }
+   },
+   "bead[32]": {
+    "all": {
+     "n": 15,
+     "stat": null,
+     "min": 0.55,
+     "median": 2.024
+    }
+   },
+   "bead[33]": {
+    "all": {
+     "n": 22,
+     "stat": 0.403,
+     "min": 0.27,
+     "median": 2.069
+    }
+   },
+   "bead[34]": {
+    "all": {
+     "n": 27,
+     "stat": 1.914,
+     "min": 1.698,
+     "median": 1.96
+    }
+   },
+   "bead[35]": {
+    "all": {
+     "n": 33,
+     "stat": 1.8,
+     "min": 0.267,
+     "median": 2.017
+    }
+   }
+  },
+  "region_statistic": "p10"
+ },
+ "seconds": 39.9,
+ "spec_sha1": "3b0a981dd71eb25d9a02b7e7358f2306d8888995",
+ "fingerprint": "607f2de6abbaa8ac62813b32677843bd5f8d967aec9b671c040dd09774aa00f4",
+ "ts": 1797576611.262354
+}

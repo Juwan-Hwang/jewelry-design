@@ -135,6 +135,9 @@ def ring_solitaire(spec):
     return {"metal": metal, "stones": [gem], "meta": meta, "parts": named}
 
 
+from .engagement import ring_engagement  # noqa: E402
+
 BUILDERS = {
     "ring.solitaire": ring_solitaire,
+    "ring.engagement": ring_engagement,
 }

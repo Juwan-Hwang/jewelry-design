@@ -1,6 +1,6 @@
 """spec JSON -> out/ {metal.step, assembly.step, <id>.stl, stone_<i>.stl, preview.glb, parts.json,
                      renders/*.png, drawing.pdf, report.json}"""
-import json, os, time, hashlib
+import glob, json, os, time, hashlib
 import cadquery as cq
 import trimesh
 import trimesh.repair
@@ -63,10 +63,16 @@ def build(spec_path, out_dir=None, renders=True, draw=True):
     files["assembly_step"] = p
     p = os.path.join(out, f"{spec['id']}.stl"); mm = _mesh(metal, p); files["metal_stl"] = p
     stone_meshes = []
-    for i, s in enumerate(stones):
-        p = os.path.join(out, f"stone_{i}.stl")
-        # coarse angular tolerance -> visible facets for rendering; not a production file
-        stone_meshes.append(_mesh(s, p, tol=0.05, ang=0.4)); files[f"stone_{i}_stl"] = p
+    # coarse angular tolerance -> visible facets for rendering; not production files.
+    # stone_0.stl = centre stone; melee.stl = every other stone in one mesh (keeps out/ small for pavé work)
+    for old in glob.glob(os.path.join(out, "stone_*.stl")) + glob.glob(os.path.join(out, "melee.stl")):
+        os.remove(old)
+    if stones:
+        p = os.path.join(out, "stone_0.stl")
+        stone_meshes.append(_mesh(stones[0], p, tol=0.05, ang=0.4)); files["stone_0_stl"] = p
+    if len(stones) > 1:
+        p = os.path.join(out, "melee.stl")
+        stone_meshes.append(_mesh(cq.Compound.makeCompound(stones[1:]), p, tol=0.02, ang=0.4)); files["melee_stl"] = p
 
     lap("step_stl")
     files_web = {}

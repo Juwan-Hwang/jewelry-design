@@ -25,8 +25,14 @@ import trimesh
 from . import data, web
 
 # primary knob per part kind when a note asks for "thicker/thinner/bigger/smaller"
-PRIMARY = {"band": "band.thickness", "prong": "head.prong_d", "gallery": "head.gallery_wire_d", "stone": "stone.carat"}
-SECONDARY = {"band": ["band.width"], "prong": ["head.tip_over_crown", "head.seat_overlap"],
+PRIMARY = {"band": "band.thickness", "prong": "head.prong_d", "gallery": "head.gallery_wire_d", "stone": "stone.carat",
+           "shank": "shank.thickness_back", "cathedral": "shank.width_top", "halo_rail": "hidden_halo.rail_thickness",
+           "halo": "hidden_halo.stone_d", "pave_stone": "pave.d_start"}  # bead: its own block's bead_d (spec_paths[0])
+SECONDARY = {"shank": ["shank.width_back", "shank.thickness_shoulder", "shank.width_shoulder", "shank.comfort_fit"],
+             "cathedral": ["shank.cathedral.sweep", "shank.cathedral.crest_overlap", "shank.bridge_thickness"],
+             "halo_rail": ["hidden_halo.drop", "hidden_halo.rail_top_margin"], "halo": ["hidden_halo.count", "hidden_halo.gap"],
+             "pave_stone": ["pave.d_end", "pave.gap", "pave.girdle_depth"],
+             "band": ["band.width"], "prong": ["head.tip_over_crown", "head.seat_overlap"],
              "gallery": [], "stone": ["head.culet_clearance"]}
 
 
@@ -37,7 +43,7 @@ def _family(pid):
 def _rule(rid):
     from .gate import find_rules_dir, load_rules
     r, _, _ = load_rules(find_rules_dir(os.getcwd()))
-    return next(x for x in r["rules"] if x["id"] == rid)
+    return next(x for x in r["rules"] + (r.get("pending") or {}).get("rules", []) if x["id"] == rid)
 
 
 def _limits(path, metal_key, params):
@@ -54,6 +60,18 @@ def _limits(path, metal_key, params):
         if pd is not None:
             f = _rule("seat.depth_fraction")["limit"]
             return {"max": round(pd * f, 3), "why": f"gate seat.depth_fraction: seat <= {f:.0%} of prong"}
+    if path in ("shank.thickness_back", "shank.thickness_shoulder"):
+        return {"min": _rule("shank.min_thickness")["limit"], "why": "gate shank.min_thickness (measured sections)"}
+    if path in ("shank.width_back", "shank.width_shoulder", "shank.width_top"):
+        return {"min": _rule("shank.min_width")["limit"], "why": "gate shank.min_width (measured sections)"}
+    if path == "shank.bridge_thickness":
+        return {"min": _rule("shank.bridge_height")["limit"], "why": "gate shank.bridge_height"}
+    if path == "hidden_halo.rail_thickness":
+        return {"min": _rule("wall.halo_rail")["limit"], "why": "gate wall.halo_rail + melee.seat_floor (rail - seat depth)"}
+    if path in ("hidden_halo.bead_d", "pave.bead_d"):
+        return {"min": _rule("bead.min_diameter")["limit"], "why": "gate bead.min_diameter (sphere fit)"}
+    if path in ("hidden_halo.gap", "pave.gap"):
+        return {"min": _rule("stones.min_spacing")["limit"], "why": "gate stones.min_spacing (B-rep distance)"}
     if path == "band.width":
         return {"min": 1.5, "why": "comfort/strength rule of thumb for a solitaire shank (not gated)"}
     return None
@@ -156,7 +174,7 @@ def resolve(spec_path, ann_path):
             if lim:
                 e["limits"] = lim
             sp.append(e)
-        res["spec"] = {"paths": sp, "primary_path": PRIMARY.get(fam), "secondary_paths": SECONDARY.get(fam, []),
+        res["spec"] = {"paths": sp, "primary_path": PRIMARY.get(fam) or (row["spec_paths"] or [None])[0], "secondary_paths": SECONDARY.get(fam, []),
                        "shared_with": row.get("shared_with", []), "derived": row.get("derived", {})}
         if row.get("shared_with"):
             res["spec"]["scope_note"] = (f"{fam} params are shared: editing them changes {near} and "

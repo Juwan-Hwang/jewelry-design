@@ -52,5 +52,169 @@
     {"id": "openings.min_gap", "cmp": ">=", "limit": 0.5, "unit": "mm", "applies": "p01 of metal-metal gaps (outward ray hits opposed metal face within 3 mm)", "source": ["stuller_center_prong"], "note": "Stuller: >= 0.50 mm between gallery rails"},
     {"id": "weight.range", "cmp": "in", "limit": {"ring.solitaire": [1.5, 12.0]}, "unit": "g", "source": ["jkit_own"], "note": "sanity band from measured STEP volume x alloy density; outside it the model is almost surely wrong scale"},
     {"id": "stone.carat_vs_declared", "severity": "warn", "cmp": "<=", "limit": 0.1, "unit": "relative", "source": ["jkit_own"], "note": "measured stone volume x SG vs declared carat"}
-  ]
+  ],
+  "pending": {
+    "status": "added 2026-12-18 by Hark, pending owner ratification",
+    "note": "Rules for multi-stone settings (hidden halo, pavé), shaped shanks and the ring.engagement type. Enforced by the gate exactly like the rules above (a failing pending rule fails the gate), but NOT yet ratified by the owner (黄治文 / Juwan-Hwang): the owner may change or remove any of them. Nothing above this block was changed. Measurement method per rule: docs/gate.md.",
+    "sources": {
+      "stuller_melee": {
+        "publisher": "Stuller",
+        "title": "Production Standards: Best Practices for CAD/CAM Services, Melee settings p.12-15 (pinpoint / shared prong / faux pavé: girdle-to-girdle spacing >= 0.15 mm, prongs >= 0.35 mm diameter, prongs overlap the girdle 15%, outside walls >= 0.40 mm, girdles surface level; French: gems 0.10 mm below the surface)",
+        "url": "https://assets.stullercloud.com/das/118331137.pdf"
+      },
+      "stuller_shank": {
+        "publisher": "Stuller",
+        "title": "Production Standards p.17 Shank dimensions (width >= 1.50 mm, thickness >= 1.50 mm, bridge >= 1.00 mm high)",
+        "url": "https://assets.stullercloud.com/das/118331137.pdf"
+      },
+      "stuller_rails": {
+        "publisher": "Stuller",
+        "title": "Production Standards p.6, 8, 14 (hollow-out side walls >= 0.7 mm; gallery rail >= 0.40 mm; bezel wall >= 0.40 mm)",
+        "url": "https://assets.stullercloud.com/das/118331137.pdf"
+      },
+      "stuller_culet": {
+        "publisher": "Stuller",
+        "title": "Production Standards p.4 Stone culet: every stone >= 0.50 mm from culet to finger rail",
+        "url": "https://assets.stullercloud.com/das/118331137.pdf"
+      }
+    },
+    "rules": [
+      {
+        "id": "stones.min_spacing",
+        "cmp": ">=",
+        "limit": 0.15,
+        "unit": "mm",
+        "applies": "every pair of neighbouring stones (centre, halo, pavé): exact B-rep distance between the stone solids",
+        "source": [
+          "stuller_melee"
+        ],
+        "note": "girdle-to-girdle >= 0.15 mm; also centre-to-halo clearance and 'stones don't collide'"
+      },
+      {
+        "id": "melee.girdle_below_surface",
+        "cmp": ">=",
+        "limit": 0.0,
+        "unit": "mm",
+        "applies": "each melee: local metal surface (p25 of first hits of rays along -axis at girdle radius + 0.08 mm, 32 azimuths) minus the measured girdle top, along the stone axis",
+        "source": [
+          "stuller_melee"
+        ],
+        "note": "girdle at or below the metal surface (faux pavé 'surface level'; French setting 0.10 mm below)"
+      },
+      {
+        "id": "melee.girdle_overlap",
+        "cmp": ">=",
+        "limit": 0.15,
+        "unit": "fraction of claw diameter",
+        "applies": "each melee: 3rd-largest top-view overlap (girdle radius - min lateral distance of claw metal above the girdle) of bead/prong parts, divided by that claw's measured diameter",
+        "source": [
+          "stuller_melee",
+          "stuller_center_prong"
+        ],
+        "note": "prongs/beads must overlap the girdle 15%; the retaining count per melee uses retention.min_prongs (owner rule, >= 3)"
+      },
+      {
+        "id": "bead.min_diameter",
+        "cmp": ">=",
+        "limit": 0.35,
+        "unit": "mm",
+        "applies": "each bead: least-squares sphere fit to its surface samples on the fused STL",
+        "source": [
+          "stuller_melee"
+        ]
+      },
+      {
+        "id": "melee.seat_floor",
+        "cmp": ">=",
+        "limit": 0.4,
+        "unit": "mm",
+        "applies": "each melee: metal thickness along -axis behind the deepest seat cut (cone tip or drilled divot), min of 5 parallel rays",
+        "source": [
+          "stuller_rails"
+        ],
+        "note": "rail / bezel minimum 0.40 mm; the finger side is also held by culet.finger_clearance (0.50)"
+      },
+      {
+        "id": "melee.outside_wall",
+        "cmp": ">=",
+        "limit": 0.4,
+        "unit": "mm",
+        "applies": "each pavé stone: shank half-width at the girdle-top level in the section through the stone, minus the girdle radius",
+        "source": [
+          "stuller_melee"
+        ]
+      },
+      {
+        "id": "shank.min_width",
+        "cmp": ">=",
+        "limit": 1.5,
+        "unit": "mm",
+        "applies": "ring.engagement: min width (finger-axis extent) of shank sections every 5 deg from 30 to 180 deg on both sides",
+        "source": [
+          "stuller_shank"
+        ]
+      },
+      {
+        "id": "shank.min_thickness",
+        "cmp": ">=",
+        "limit": 1.5,
+        "unit": "mm",
+        "applies": "ring.engagement: min radial thickness of the same sections",
+        "source": [
+          "stuller_shank"
+        ]
+      },
+      {
+        "id": "shank.bridge_height",
+        "cmp": ">=",
+        "limit": 1.0,
+        "unit": "mm",
+        "applies": "ring.engagement: radial metal under the culet (section at 0 deg, |y| < 0.3 mm, below the culet)",
+        "source": [
+          "stuller_shank"
+        ]
+      },
+      {
+        "id": "wall.cathedral",
+        "cmp": ">=",
+        "limit": 0.8,
+        "unit": "mm",
+        "applies": "parts cathedral[i] (ray wall p10, samples inside melee seat bores excluded)",
+        "source": [
+          "imat_gold",
+          "cooksongold",
+          "stuller_rails"
+        ],
+        "note": "structural walls 0.8 mm (stricter than Stuller's 0.7 mm hollow-out walls)"
+      },
+      {
+        "id": "wall.halo_rail",
+        "cmp": ">=",
+        "limit": 0.8,
+        "unit": "mm",
+        "applies": "part halo_rail (ray wall p10, samples inside melee seat bores excluded; seat floors are melee.seat_floor)",
+        "source": [
+          "imat_gold",
+          "cooksongold",
+          "stuller_rails"
+        ],
+        "note": "same floor as wall.gallery; Stuller allows 0.40 mm gallery rails"
+      },
+      {
+        "id": "weight.range_ext",
+        "cmp": "in",
+        "limit": {
+          "ring.engagement": [
+            2.0,
+            20.0
+          ]
+        },
+        "unit": "g",
+        "source": [
+          "jkit_own"
+        ],
+        "note": "sanity band for types not listed in weight.range (that owner rule is unchanged)"
+      }
+    ]
+  }
 }

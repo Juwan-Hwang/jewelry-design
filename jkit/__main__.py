@@ -124,8 +124,7 @@ def main(argv=None):
             r = tools.t_ring_size({"system": argv[0], "value": argv[1]})
             return _out(r, 0)
         if cmd == "types":
-            from .designs import BUILDERS
-            return _out({"ok": True, "types": sorted(BUILDERS)}, 0)
+            return _out(tools.call("list_types", {}), 0)
         if cmd == "data":
             from . import data
             return _out({"ok": True, **data.dump()}, 0)

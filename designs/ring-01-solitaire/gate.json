@@ -1,7 +1,7 @@
 {
  "design": "ring-01-solitaire",
- "rules_sha256": "d2e034ec6cd1a666be620d66c6debe1a12e379bf564d38bda4a42491a2ea62ef",
- "rules_lock": "d2e034ec6cd1a666be620d66c6debe1a12e379bf564d38bda4a42491a2ea62ef",
+ "rules_sha256": "02a73c73f05f400d91597e25029995caa18896307a7169e8e84cb0fa31111db2",
+ "rules_lock": "02a73c73f05f400d91597e25029995caa18896307a7169e8e84cb0fa31111db2",
  "rules_locked": true,
  "ok": true,
  "failed": [],
@@ -12,8 +12,8 @@
    "id": "rules.locked",
    "status": "pass",
    "measured": {
-    "sha256": "d2e034ec6cd1a666be620d66c6debe1a12e379bf564d38bda4a42491a2ea62ef",
-    "lock": "d2e034ec6cd1a666be620d66c6debe1a12e379bf564d38bda4a42491a2ea62ef"
+    "sha256": "02a73c73f05f400d91597e25029995caa18896307a7169e8e84cb0fa31111db2",
+    "lock": "02a73c73f05f400d91597e25029995caa18896307a7169e8e84cb0fa31111db2"
    },
    "limit": "sha256(rules/gate.json) == rules/gate.lock",
    "cmp": null,
@@ -797,6 +797,6 @@
  },
  "seconds": 9.8,
  "spec_sha1": "a315ff16cd2e546787fe44e0411ae5258cf512a9",
- "fingerprint": "08af163495849d449bb96543b5b9c6417524c9f740e2e32a0e3b66a325dd18b0",
- "ts": 1797574544.9728765
+ "fingerprint": "a054e1b725f5ebfae52f3e91eaa71c6dac03a0d649df3e9636f6ad3c46f31008",
+ "ts": 1797576569.8552752
 }

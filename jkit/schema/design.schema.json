@@ -2,63 +2,730 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Juwan-Hwang/jewelry-design/jkit/schema/design.schema.json",
   "title": "jkit design.json",
-  "description": "One jewelry piece. Units mm / degrees. jkit frame: finger axis +Y, ring top +Z, origin ring centre. Unknown keys are rejected (typos must not silently fall back to builder defaults). Free text goes in `intent` / `notes`.",
+  "description": "One jewelry piece. Units mm / degrees. jkit frame: finger axis +Y, ring top +Z, origin ring centre. Unknown keys are rejected (typos must not silently fall back to builder defaults). Free text goes in `intent` / `notes`. Blocks per type: ring.solitaire = band, stone, head; ring.engagement = shank, stone, head, hidden_halo?, pave? (tool list_types).",
   "type": "object",
-  "required": ["id", "type", "metal", "size", "stone"],
+  "required": [
+    "id",
+    "type",
+    "metal",
+    "size",
+    "stone"
+  ],
   "additionalProperties": false,
   "properties": {
-    "$schema": {"type": "string"},
-    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$", "description": "== directory name designs/<id>/; lowercase, digits, hyphens"},
-    "type": {"enum": ["ring.solitaire"], "description": "registered builder (jkit types)"},
-    "intent": {"type": "string"},
-    "metal": {"enum": ["au750_white", "au750_yellow", "au750_rose", "pt950", "ag925"], "description": "key of jkit/tables/metals.json"},
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,63}$",
+      "description": "== directory name designs/<id>/; lowercase, digits, hyphens"
+    },
+    "type": {
+      "enum": [
+        "ring.solitaire",
+        "ring.engagement"
+      ],
+      "description": "registered builder (tool list_types: blocks, defaults and an example per type). ring.solitaire: band + head. ring.engagement: shank (taper, cathedral, comfort fit) + multi-prong head + optional hidden_halo + optional pave."
+    },
+    "intent": {
+      "type": "string"
+    },
+    "metal": {
+      "enum": [
+        "au750_white",
+        "au750_yellow",
+        "au750_rose",
+        "pt950",
+        "ag925"
+      ],
+      "description": "key of jkit/tables/metals.json"
+    },
     "size": {
-      "type": "object", "additionalProperties": false,
+      "type": "object",
+      "additionalProperties": false,
       "description": "Ring size. inner_circumference_mm is canonical (ISO 8653); declared is the claimed size the gate checks against.",
-      "anyOf": [{"required": ["inner_circumference_mm"]}, {"required": ["declared"]}, {"required": ["system", "value"]}],
+      "anyOf": [
+        {
+          "required": [
+            "inner_circumference_mm"
+          ]
+        },
+        {
+          "required": [
+            "declared"
+          ]
+        },
+        {
+          "required": [
+            "system",
+            "value"
+          ]
+        }
+      ],
       "properties": {
-        "inner_circumference_mm": {"type": "number", "minimum": 35, "maximum": 80},
-        "declared": {"type": "object", "required": ["system", "value"], "additionalProperties": false,
-                     "properties": {"system": {"enum": ["hk", "cn", "us", "uk", "au", "jp", "eu", "iso", "circ", "mm"]},
-                                    "value": {"type": ["number", "string"]}}},
-        "system": {"enum": ["hk", "cn", "us", "uk", "au", "jp", "eu", "iso", "circ", "mm"], "description": "legacy; prefer declared"},
-        "value": {"type": ["number", "string"], "description": "legacy; prefer declared"}
+        "inner_circumference_mm": {
+          "type": "number",
+          "minimum": 35,
+          "maximum": 80
+        },
+        "declared": {
+          "type": "object",
+          "required": [
+            "system",
+            "value"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "system": {
+              "enum": [
+                "hk",
+                "cn",
+                "us",
+                "uk",
+                "au",
+                "jp",
+                "eu",
+                "iso",
+                "circ",
+                "mm"
+              ]
+            },
+            "value": {
+              "type": [
+                "number",
+                "string"
+              ]
+            }
+          }
+        },
+        "system": {
+          "enum": [
+            "hk",
+            "cn",
+            "us",
+            "uk",
+            "au",
+            "jp",
+            "eu",
+            "iso",
+            "circ",
+            "mm"
+          ],
+          "description": "legacy; prefer declared"
+        },
+        "value": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "description": "legacy; prefer declared"
+        }
       }
     },
     "band": {
-      "type": "object", "additionalProperties": false,
+      "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "width": {"type": "number", "exclusiveMinimum": 0, "maximum": 12, "default": 2.0},
-        "thickness": {"type": "number", "exclusiveMinimum": 0, "maximum": 5, "default": 1.7},
-        "edge_fillet": {"type": "number", "minimum": 0, "maximum": 3, "default": 0.5}
+        "width": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 12,
+          "default": 2.0
+        },
+        "thickness": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 5,
+          "default": 1.7
+        },
+        "edge_fillet": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 3,
+          "default": 0.5
+        }
       }
     },
     "stone": {
-      "type": "object", "additionalProperties": false,
-      "anyOf": [{"required": ["carat"]}, {"required": ["diameter"], "properties": {"diameter": {"type": "number"}}}],
+      "type": "object",
+      "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": [
+            "carat"
+          ]
+        },
+        {
+          "required": [
+            "diameter"
+          ],
+          "properties": {
+            "diameter": {
+              "type": "number"
+            }
+          }
+        }
+      ],
       "properties": {
-        "cut": {"enum": ["round_brilliant"], "default": "round_brilliant"},
-        "material": {"type": "string", "default": "diamond", "description": "key of jkit/tables/gems_loupewise.json"},
-        "carat": {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 20},
-        "diameter": {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 25}
+        "cut": {
+          "enum": [
+            "round_brilliant"
+          ],
+          "default": "round_brilliant"
+        },
+        "material": {
+          "type": "string",
+          "default": "diamond",
+          "description": "key of jkit/tables/gems_loupewise.json"
+        },
+        "carat": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "maximum": 20
+        },
+        "diameter": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "maximum": 25
+        }
       }
     },
     "head": {
-      "type": "object", "additionalProperties": false,
+      "type": "object",
+      "description": "centre-stone head; keys depend on type (see $defs/head_solitaire, $defs/head_engagement)"
+    },
+    "notes": {
+      "description": "free-form history for humans/agents; never read by builders or the gate"
+    },
+    "shank": {
+      "$ref": "#/$defs/shank"
+    },
+    "hidden_halo": {
+      "$ref": "#/$defs/hidden_halo"
+    },
+    "pave": {
+      "$ref": "#/$defs/pave"
+    }
+  },
+  "$defs": {
+    "head_solitaire": {
+      "type": "object",
+      "additionalProperties": false,
       "properties": {
-        "prongs": {"type": "integer", "minimum": 3, "maximum": 8, "default": 4},
-        "prong_d": {"type": "number", "exclusiveMinimum": 0, "maximum": 3, "default": 1.0},
-        "prong_rotation_deg": {"type": "number", "default": 45},
-        "seat_overlap": {"type": "number", "minimum": 0, "maximum": 1.5, "default": 0.3},
-        "culet_clearance": {"type": "number", "minimum": 0, "maximum": 5, "default": 0.3},
-        "tip_over_crown": {"type": "number", "minimum": 0, "maximum": 1, "default": 0.45},
-        "tip_d": {"type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 3},
-        "tip_bite": {"type": ["number", "null"], "minimum": 0, "maximum": 1},
-        "pavilion_offset": {"type": ["number", "null"], "minimum": 0, "maximum": 3},
-        "gallery": {"type": "boolean", "default": true},
-        "gallery_wire_d": {"type": "number", "exclusiveMinimum": 0, "maximum": 3, "default": 0.9}
+        "prongs": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 8,
+          "default": 4
+        },
+        "prong_d": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3,
+          "default": 1.0
+        },
+        "prong_rotation_deg": {
+          "type": "number",
+          "default": 45
+        },
+        "seat_overlap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.5,
+          "default": 0.3
+        },
+        "culet_clearance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5,
+          "default": 0.3
+        },
+        "tip_over_crown": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.45
+        },
+        "tip_d": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "maximum": 3
+        },
+        "tip_bite": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "pavilion_offset": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 3
+        },
+        "gallery": {
+          "type": "boolean",
+          "default": true
+        },
+        "gallery_wire_d": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3,
+          "default": 0.9
+        }
       }
     },
-    "notes": {"description": "free-form history for humans/agents; never read by builders or the gate"}
-  }
+    "head_engagement": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "centre-stone head of ring.engagement: claw prongs dropping vertically under the seat, knee, foot into a lower gallery ring that sits on the cathedral arch crests",
+      "properties": {
+        "prongs": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 8,
+          "default": 6
+        },
+        "prong_d": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3,
+          "default": 1.05,
+          "description": "prong wire diameter (mm); gate wall.prong_tip_ge_1ct needs >= 1.0 measured for >= 1 ct"
+        },
+        "prong_rotation_deg": {
+          "type": "number",
+          "default": 30,
+          "description": "angle of prong[0] from +X about +Z"
+        },
+        "seat_overlap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.5,
+          "default": 0.15,
+          "description": "radial bite of the girdle bearing into each prong"
+        },
+        "culet_clearance": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5,
+          "default": 0.65,
+          "description": "culet height above the bridge (top of the shank under the stone)"
+        },
+        "tip_over_crown": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.45,
+          "description": "claw tip height as fraction of the crown height"
+        },
+        "tip_d": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "maximum": 3,
+          "default": 1.2,
+          "description": "claw/bead diameter at the tip"
+        },
+        "tip_bite": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.1,
+          "description": "tip bead penetration into the crown along the crown normal"
+        },
+        "gallery_wire_d": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 3,
+          "default": 0.9,
+          "description": "lower gallery ring wire diameter"
+        },
+        "gallery_radius": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 8,
+          "default": 2.6,
+          "description": "lower gallery ring radius (centre of the wire)"
+        },
+        "gallery_drop": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 6,
+          "default": 2.25,
+          "description": "lower gallery ring centre below the girdle bottom"
+        }
+      }
+    },
+    "shank": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "lofted shank: superellipse sections, front-view outline bridge -> cathedral crest -> shoulder -> back; widths taper top/shoulder/back; comfort-fit dome inside",
+      "properties": {
+        "profile": {
+          "enum": [
+            "cathedral"
+          ],
+          "default": "cathedral",
+          "description": "cathedral: the shank rises in two arches whose crests carry the head's gallery ring"
+        },
+        "width_top": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 6,
+          "default": 2.3,
+          "description": "width under the head (mm)"
+        },
+        "width_shoulder": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 6,
+          "default": 2.5,
+          "description": "width at shoulder_deg"
+        },
+        "width_back": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 6,
+          "default": 1.9,
+          "description": "width at the back (180 deg)"
+        },
+        "thickness_back": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 5,
+          "default": 1.7,
+          "description": "radial thickness at the back"
+        },
+        "thickness_shoulder": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 5,
+          "default": 2.0,
+          "description": "radial thickness at shoulder_deg"
+        },
+        "bridge_thickness": {
+          "type": "number",
+          "minimum": 0.8,
+          "maximum": 5,
+          "default": 1.5,
+          "description": "radial thickness under the culet (top, 0 deg)"
+        },
+        "shoulder_deg": {
+          "type": "number",
+          "minimum": 20,
+          "maximum": 120,
+          "default": 48,
+          "description": "angle (from the top) where the cathedral sweep meets the shoulder"
+        },
+        "comfort_fit": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.22,
+          "description": "dome height of the inner (finger) surface: thickness lost at the edges"
+        },
+        "section_exponent": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 12,
+          "default": 4.0,
+          "description": "superellipse exponent of the cross-section: 2 oval, 4 soft rounded rectangle, 8+ squarer"
+        },
+        "cathedral": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "crest_overlap": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.25,
+              "description": "how far the arch crest sinks into the gallery ring wire"
+            },
+            "sweep": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 5,
+              "default": 2.2,
+              "description": "concavity of the arch descent towards the shoulder (1 straight, higher = steeper drop then flatter)"
+            }
+          }
+        }
+      }
+    },
+    "hidden_halo": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "melee ring set in a short rail just under the centre girdle, between the prongs (each prong is the shared claw of its neighbours; shared beads between stones in a sector)",
+      "properties": {
+        "stone_d": {
+          "type": "number",
+          "minimum": 0.7,
+          "maximum": 2.5,
+          "default": 1.35,
+          "description": "halo melee diameter (round brilliant)"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 96,
+          "default": 12,
+          "description": "multiple of head.prongs"
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1,
+          "default": 0.2,
+          "description": "girdle-to-girdle gap between neighbours in a sector"
+        },
+        "drop": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 4,
+          "default": 1.15,
+          "description": "halo girdle centre below the centre girdle bottom"
+        },
+        "girdle_depth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5,
+          "default": 0.05,
+          "description": "girdle below the rail face"
+        },
+        "rail_thickness": {
+          "type": "number",
+          "minimum": 0.3,
+          "maximum": 3,
+          "default": 0.9,
+          "description": "radial thickness of the rail"
+        },
+        "rail_face_overlap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.6,
+          "default": 0.15,
+          "description": "rail face radius beyond the prongs' inner surface (fuses rail to prongs)"
+        },
+        "bead_d": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 1.5,
+          "default": 0.5,
+          "description": "shared bead diameter"
+        },
+        "bead_offset": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1.5,
+          "description": "bead centre above/below the stone centre (null = 0.2 mm: the upper and lower bead fuse, no sub-0.5 mm gap)"
+        },
+        "bead_overlap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.6,
+          "default": 0.17,
+          "description": "builder check: minimum top-view bead overlap on each girdle as fraction of bead_d"
+        },
+        "tilt_deg": {
+          "type": "number",
+          "minimum": -45,
+          "maximum": 45,
+          "default": 0,
+          "description": "halo table tilt up from horizontal"
+        },
+        "min_gap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.15,
+          "description": "builder check: minimum stone clearance used for layout"
+        },
+        "rail_top_margin": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.08,
+          "description": "rail top above the halo stones' upper girdle edge (a higher rail gets thin where the centre pavilion flares)"
+        }
+      }
+    },
+    "pave": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "single row of bead-set melee along the top centreline of both shoulders (shared beads, drilled seats)",
+      "properties": {
+        "start_deg": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 170,
+          "default": 20,
+          "description": "first stone edge angle from the top"
+        },
+        "end_deg": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 175,
+          "default": 62,
+          "description": "row ends before this angle"
+        },
+        "d_start": {
+          "type": "number",
+          "minimum": 0.7,
+          "maximum": 3,
+          "default": 1.3,
+          "description": "first (headmost) stone diameter"
+        },
+        "d_end": {
+          "type": "number",
+          "minimum": 0.7,
+          "maximum": 3,
+          "default": 1.1,
+          "description": "last stone diameter (graduated linearly)"
+        },
+        "stones": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "number",
+            "minimum": 0.7,
+            "maximum": 3
+          },
+          "description": "explicit diameters from the head outwards (overrides d_start/d_end/end_deg)"
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 1,
+          "default": 0.2,
+          "description": "girdle-to-girdle gap along the row"
+        },
+        "girdle_depth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5,
+          "default": 0.1,
+          "description": "girdle top below the metal surface"
+        },
+        "bead_d": {
+          "type": "number",
+          "minimum": 0.2,
+          "maximum": 1.5,
+          "default": 0.55,
+          "description": "bead diameter"
+        },
+        "bead_overlap": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.6,
+          "default": 0.17,
+          "description": "builder check: top-view bead overlap fraction"
+        },
+        "bead_pair_gap": {
+          "type": "number",
+          "minimum": -0.5,
+          "maximum": 1,
+          "default": -0.1,
+          "description": "gap between the two beads of a pair across the row; negative = the pair is fused (no sub-0.5 mm investment gap, cf. gate openings.min_gap)"
+        },
+        "bead_sink": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.5,
+          "default": 0.08,
+          "description": "bead centre below the surface"
+        },
+        "drill_frac": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.9,
+          "default": 0.45,
+          "description": "drilled divot diameter as fraction of the stone"
+        },
+        "drill_depth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1.5,
+          "default": 0.3,
+          "description": "divot depth below the culet"
+        },
+        "sides": {
+          "enum": [
+            1,
+            2
+          ],
+          "default": 2
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "ring.solitaire"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "head": {
+            "$ref": "#/$defs/head_solitaire"
+          },
+          "shank": false,
+          "hidden_halo": false,
+          "pave": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "ring.engagement"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "head": {
+            "$ref": "#/$defs/head_engagement"
+          },
+          "band": false
+        }
+      }
+    }
+  ]
 }
