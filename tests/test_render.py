@@ -27,3 +27,16 @@ def test_brilliant_mesh_closed_and_oriented():
     ext = m.bounds[1] - m.bounds[0]
     assert abs(ext[0] - d) < 0.05 and abs(ext[2] - d) < 0.05   # girdle plane is x-z when axis = +Y
     assert 0.55 * d < ext[1] < 0.65 * d                         # total depth ~ 61 %
+
+
+def test_traced_brilliant_has_contrast_and_fire():
+    m = render.brilliant_mesh(6.5)
+    buf = render.rasterize([(m, "diamond")], (0, 0, -1), up=(0, 1, 0), size=120)
+    mask = buf["oid"] == 0
+    c = render._shade_gem(m, buf["fid"][mask], buf["bary"][mask], buf["f"])
+    assert c.shape == (mask.sum(), 3) and np.all((c >= 0) & (c <= 1))
+    lum = c.mean(1)
+    assert lum.std() > 0.1 and (lum > 0.8).mean() > 0.05 and (lum < 0.55).mean() > 0.05   # bright + dark facets
+    assert np.abs(c[:, 0] - c[:, 2]).max() > 0.05                                         # dispersion visible
+    c2 = render._shade_gem(m, buf["fid"][mask], buf["bary"][mask], buf["f"])
+    assert np.array_equal(c, c2)

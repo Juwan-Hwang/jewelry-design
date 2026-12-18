@@ -39,7 +39,7 @@ def _normalize_step(path, name):
 
 
 VIEWS = {"hero": (-0.4, 0.6, -0.7), "front": (0, 1, 0), "top": (0, 0, -1), "side": (-1, 0, -0.05)}
-VIEW_SIZE = {"hero": 1400, "front": 900, "top": 900, "side": 900}
+VIEW_SIZE = {"hero": 1200, "front": 900, "top": 900, "side": 900}
 
 
 def render_set(metal_mesh, metal_material, frames, out_dir, files=None, views=None, size=None, stone_meshes=None):

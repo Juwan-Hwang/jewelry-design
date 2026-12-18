@@ -279,6 +279,88 @@ def _refract(v, n, eta):
     return t / (np.linalg.norm(t, axis=-1, keepdims=True) + 1e-12)
 
 
+GEM_EXPOSURE = 1.5
+GEM_IOR = (2.40, 2.42, 2.46)   # R, G, B; real diamond 2.407/2.417/2.451 (dispersion 0.044), nudged for visible fire
+
+
+def _env_gem(d, view):
+    """What a stone 'sees' in a jewellery studio: a dark tent with bright softboxes, a top light and a white
+    floor card, plus the dark camera/lens obstruction around -view (the source of a brilliant's contrast pattern)."""
+    z = d[..., 2]
+    base = 0.14 + 0.35 * np.clip(z, 0, 1) + 0.18 * np.clip(-z, 0, 1)
+    sb = lambda c, w, s: s * np.exp(-np.sum((d - _unit(np.array(c, float))) ** 2, -1) / w)
+    lights = sb([0.7, -0.6, 0.45], 0.10, 3.2) + sb([-0.8, -0.35, 0.5], 0.12, 2.4) + sb([0.0, 0.2, 1.0], 0.10, 2.8) + \
+        sb([0.1, 0.95, 0.25], 0.05, 1.6) + sb([-0.3, 0.6, -0.7], 0.15, 0.9) + sb([0.55, 0.5, 0.6], 0.04, 2.0)
+    head = np.exp(-np.sum((d + view) ** 2, -1) / 0.12)
+    return np.clip((base + lights) * (1 - 0.92 * head), 0.0, None)
+
+
+def _planes(mesh):
+    """Unique face planes (n, d) of a convex mesh: n.x <= d inside."""
+    n = mesh.face_normals
+    dd = np.einsum("ij,ij->i", n, mesh.vertices[mesh.faces[:, 0]])
+    key = np.round(np.c_[n, dd], 5)
+    _, idx = np.unique(key, axis=0, return_index=True)
+    return n[idx], dd[idx]
+
+
+def _shade_gem(mesh, fids, bary, view, bounces=6, chunk=40000):
+    """Faceted stone, traced: refract in at the pixel's own entry point, follow the ray through the convex
+    brilliant (total internal reflection + Fresnel-split partial exits, up to `bounces`), and look up the studio
+    at every exit; one trace per colour channel with its own index, so fire comes out of the geometry."""
+    view = np.asarray(view, float)
+    N, Dp = _planes(mesh)
+    pts = np.einsum("nk,nkd->nd", bary, mesh.vertices[mesh.faces[fids]])
+    n0 = mesh.face_normals[fids]
+    out = np.zeros((len(fids), 3))
+    for s0 in range(0, len(fids), chunk):
+        P0, n = pts[s0:s0 + chunk], n0[s0:s0 + chunk]
+        vv = np.broadcast_to(view, n.shape)
+        cosi = np.clip(-np.sum(vv * n, -1), 0, 1)
+        refl = vv + 2 * cosi[:, None] * n
+        for ch, ior in enumerate(GEM_IOR):
+            r0 = ((ior - 1) / (ior + 1)) ** 2
+            Fin = r0 + (1 - r0) * (1 - cosi) ** 5
+            col = Fin * _env_gem(refl, view)
+            t = _refract(vv, n, 1 / ior)
+            P = P0.copy()
+            w = 1 - Fin
+            live = np.ones(len(P), bool)
+            for _ in range(bounces):
+                idx = np.nonzero(live & (w > 0.01))[0]
+                if not len(idx):
+                    break
+                tp, pp = t[idx], P[idx]
+                den = tp @ N.T
+                dist = (Dp[None, :] - pp @ N.T) / np.where(den > 1e-9, den, 1)
+                dist = np.where((den > 1e-9) & (dist > 1e-7), dist, np.inf)
+                j = np.argmin(dist, 1)
+                dmin = dist[np.arange(len(idx)), j]
+                ok = np.isfinite(dmin)
+                live[idx[~ok]] = False
+                idx, tp, pp, j, dmin = idx[ok], tp[ok], pp[ok], j[ok], dmin[ok]
+                nj = N[j]
+                pp = pp + dmin[:, None] * tp
+                c = np.clip(np.sum(tp * nj, -1), 0, 1)            # cos to the exit face's outward normal
+                k = 1 - ior ** 2 * (1 - c ** 2)
+                ex = k > 0
+                ct = np.sqrt(np.clip(k, 0, None))
+                F = np.where(ex, r0 + (1 - r0) * (1 - ct) ** 5, 1.0)   # Schlick on the outside angle
+                tout = ior * tp + (ct - ior * c)[:, None] * nj
+                tout /= np.linalg.norm(tout, axis=1, keepdims=True) + 1e-12
+                e = np.where(ex, _env_gem(tout, view), 0.0)
+                col[idx] += w[idx] * (1 - F) * e
+                w[idx] *= F
+                t[idx] = tp - 2 * c[:, None] * nj
+                P[idx] = pp
+            col += w * 0.15
+            out[s0:s0 + chunk, ch] = col
+    out = out * GEM_EXPOSURE
+    out = out / (1 + 0.3 * out)
+    return np.clip(out ** 1.1 * 1.15, 0, 1)
+
+
+
 def shade_hero(buf, objects, axes):
     """Presentation shading: polished metal (studio env, Fresnel, screen-space occlusion) and faceted diamonds
     (one internal bounce, per-channel refraction for fire). axes[k] = stone axis for gem objects (or None)."""
@@ -299,38 +381,7 @@ def shade_hero(buf, objects, axes):
             continue
         fids = buf["fid"][mask]
         if mat["kind"] == "gem":
-            n = mesh.face_normals[fids]
-            vv = np.broadcast_to(view, n.shape)
-            refl = vv - 2 * np.sum(vv * n, -1, keepdims=True) * n
-            fres = 0.17 + 0.83 * (1 - np.clip(-np.sum(vv * n, -1), 0, 1)) ** 5
-            ax = np.asarray(axes[k] if axes[k] is not None else (0, 0, 1), float)
-            col = np.zeros((len(n), 3))
-            # brilliant light path: refract in through the facet, two total-internal reflections off pavilion
-            # facets (40.8 deg) on the far side, exit through the crown; per-channel index -> fire.
-            ex = np.cross(ax, [1.0, 0, 0] if abs(ax[0]) < 0.9 else [0, 1.0, 0]); ex /= np.linalg.norm(ex)
-            ey = np.cross(ax, ex)
-            hj = np.sin(fids * 78.233 + k * 3.7) * 43758.5453
-            jit = (hj - np.floor(hj) - 0.5) * np.radians(30)
-            pav = np.radians(40.8)
-
-            def bounce(t, j):
-                lat = t - np.sum(t * ax, -1, keepdims=True) * ax
-                phi = np.arctan2(lat @ ey, lat @ ex) + j
-                radial = np.cos(phi)[:, None] * ex + np.sin(phi)[:, None] * ey
-                npv = np.sin(pav) * radial - np.cos(pav) * ax[None, :]
-                return t - 2 * np.sum(t * npv, -1, keepdims=True) * npv
-
-            for ch, eta in enumerate((1 / 2.407, 1 / 2.417, 1 / 2.451)):
-                t = _refract(vv, n, eta)
-                t2 = bounce(bounce(t, jit), -0.7 * jit)
-                e = _env_studio(t2)
-                obstr = np.exp(-np.sum((t2 + vv) ** 2, -1) / 0.08)
-                col[:, ch] = 0.62 * e * (1 - 0.6 * obstr)
-            h = np.sin(fids * 12.9898 + k * 7.13) * 43758.5453
-            spark = h - np.floor(h)
-            col = col ** 2.2 * (0.45 + 1.4 * (spark > 0.55))[:, None] + 0.22 * _env_studio(refl)[:, None] * fres[:, None]
-            col = col / (1 + 0.5 * col) * 1.15
-            c = np.clip(col * np.array([0.97, 0.99, 1.0]), 0, 1)
+            c = _shade_gem(mesh, fids, buf["bary"][mask], view)
         elif mat["kind"] == "metal":
             vn = mesh.vertex_normals[mesh.faces[fids]]
             n = np.einsum("nk,nkd->nd", buf["bary"][mask], vn)
@@ -350,7 +401,7 @@ def shade_hero(buf, objects, axes):
     return img, alpha
 
 
-def render_hero(objects, view_dir, path, size=1200, up=(0, 0, 1), axes=None, ss=2, shadow=True):
+def render_hero(objects, view_dir, path, size=1200, up=(0, 0, 1), axes=None, ss=2, shadow=True, glints=True):
     """Presentation render: studio background, soft contact shadow, polished platinum/gold, faceted diamonds."""
     from PIL import Image
     from scipy.ndimage import gaussian_filter, map_coordinates
@@ -378,6 +429,14 @@ def render_hero(objects, view_dir, path, size=1200, up=(0, 0, 1), axes=None, ss=
         sh = map_coordinates(foot, [gy.ravel(), gx.ravel()], order=1, mode="constant").reshape(S, S)
         bg = bg * (1 - 0.32 * sh)[..., None]
     out = img * alpha[..., None] + bg * (1 - alpha[..., None])
+    gem = np.isin(buf["oid"], [k for k, (_, m) in enumerate(objects) if MATERIALS[m]["kind"] == "gem"])
+    if glints and gem.any():  # a few soft four-point stars on the brightest facet exits (photographic glare)
+        lum = img.mean(-1) * gem
+        hot = np.clip(lum - 0.97, 0, None) / 0.03
+        hot = gaussian_filter(hot, 0.6 * ss) ** 3
+        L = S / 90
+        star = gaussian_filter(hot, (0.5 * ss, L)) + gaussian_filter(hot, (L, 0.5 * ss)) + gaussian_filter(hot, 1.2 * ss)
+        out = out + (0.55 * star / (star.max() + 1e-9))[..., None] * np.array([1.0, 1.0, 1.0])
     im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).resize((size, size), Image.LANCZOS)
     im.save(path)
     return path
