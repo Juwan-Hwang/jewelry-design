@@ -70,7 +70,14 @@ default; omit `hidden_halo` / `pave` to leave them off). A block of another type
     "drop": 1.15,                  // halo girdle below the centre girdle
     "girdle_depth": 0.05,          // halo girdle below the rail top
     "rail_thickness": 0.9, "rail_face_overlap": 0.15, "rail_top_margin": 0.08,
-    "bead_d": 0.5, "bead_offset": null, "bead_overlap": 0.17, "tilt_deg": 0
+    "bead_d": 0.5, "bead_offset": null, "bead_overlap": 0.17, "tilt_deg": 0,
+    "rail_top": "lip",             // lip (legacy: rail_top_margin above the upper girdle edge = a 0.07-0.12 mm skin
+                                   // over every seat, fails wall.halo_rail) | open (rail top at the halo girdle
+                                   // centreline: seats open upward, upper beads hold the stones, no skin)
+    "rail_bottom_margin": 0.12     // metal under the lowest seat edge before the skirt tapers onto the gallery ring;
+                                   // >= 0.85 for wall.halo_rail. Needs head.gallery_drop - drop >= stone_d/2 + margin
+                                   // + 0.1 (else HALO_RAIL_FOOT). Either key routes the build to the extended builder;
+                                   // without them a spec builds byte-identically to before.
   },
   "pave": {                        // bead-set stones along the shoulders, graduated d_start -> d_end
     "start_deg": 20, "end_deg": 62, "d_start": 1.3, "d_end": 1.1, "stones": null,   // null = as many as fit
@@ -82,9 +89,13 @@ default; omit `hidden_halo` / `pave` to leave them off). A block of another type
 }
 ```
 Impossible layouts fail the build with a code instead of an exception: `HALO_COUNT`, `HALO_GAP`, `HALO_DOES_NOT_FIT`,
-`HALO_PRONG_OVERLAP`, `HALO_UNDER_PRONG`, `HALO_HITS_PAVILION`, `HALO_RAIL_FOOT`, `HALO_BEAD_OVERLAP`, `PAVE_EMPTY`,
+`HALO_PRONG_OVERLAP`, `HALO_UNDER_PRONG`, `HALO_HITS_PAVILION`, `HALO_RAIL_FOOT`, `HALO_RAIL_TOP`, `HALO_BEAD_OVERLAP`, `PAVE_EMPTY`,
 `PAVE_TOO_WIDE`, `PAVE_BEAD_OVERLAP`, `GALLERY_HITS_PAVILION`, `ARCH_OUT_OF_RANGE`, `SHANK_LOFT_INVALID`,
 `METAL_NOT_ONE_SOLID` (each with `message` and `hint`).
+
+A rail that passes wall.halo_rail on the ring-02 layout (stone_d 1.3, drop 1.45): `rail_top: "open"`,
+`rail_bottom_margin: 0.85`, `head.gallery_drop: 3.1` (the lower gallery moves the arch crests down, so `pave.start_deg`
+23 keeps the first pavé beads 0.5 mm clear of the gallery ring) — gate 281/281, rail worst 1 mm region p10 1.199 mm.
 
 Named parts: `shank`, `cathedral[0..1]`, `prong[i]`, `gallery`, `halo_rail`, `bead[i]`, `stone[0]` (centre), `halo[i]`,
 `pave_stone[i]`. Outputs: `stone_0.stl` (centre) + `melee.stl` (all melee); `report.json.stone_frames` (d, centre,

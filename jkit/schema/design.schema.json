@@ -573,6 +573,22 @@
           "maximum": 1,
           "default": 0.08,
           "description": "rail top above the halo stones' upper girdle edge (a higher rail gets thin where the centre pavilion flares)"
+        },
+        "rail_top": {
+          "type": "string",
+          "enum": [
+            "lip",
+            "open"
+          ],
+          "default": "lip",
+          "description": "rail top over the halo seats: lip = rail_top_margin above the upper girdle edge (a thin skin over every bore; the delivered ring-02-v1 layout, fails wall.halo_rail); open = rail top at the halo girdle centreline, every seat opens upward and the upper beads hold the stones (no skin)"
+        },
+        "rail_bottom_margin": {
+          "type": "number",
+          "minimum": 0.05,
+          "maximum": 3,
+          "default": 0.12,
+          "description": "metal (mm) between the lowest seat edge and where the rail skirt starts to taper onto the gallery ring; >= ~0.85 for wall.halo_rail (needs head.gallery_drop - hidden_halo.drop >= stone_d/2 + margin + 0.1)"
         }
       }
     },

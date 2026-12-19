@@ -76,6 +76,7 @@ Size is stored as **inner circumference mm** (`size.inner_circumference_mm`) plu
 | `melee.girdle_below_surface` | `pave.girdle_depth`, `hidden_halo.girdle_depth` up |
 | `melee.seat_floor` | `pave.drill_depth` / `drill_frac` down, `shank.thickness_*` up, `hidden_halo.rail_thickness` up |
 | `melee.outside_wall` | `pave.d_start`/`d_end` down or `shank.width_*` up |
+| `wall.halo_rail` | `hidden_halo.rail_top: "open"` (no skin over the seats), `hidden_halo.rail_bottom_margin` ≥ 0.85 with `head.gallery_drop` up (then `pave.start_deg` up if `openings.min_gap` fails at the first pavé beads) |
 | `shank.*`, `wall.cathedral` | `shank.width_*`, `shank.thickness_*`, `shank.bridge_thickness`, `shank.cathedral.*` |
 | `openings.min_gap` | `pave.end_deg` / `start_deg` (fewer stones), `pave.gap`, `pave.bead_sink` |
 Rule details and measurement method: `docs/gate.md`.

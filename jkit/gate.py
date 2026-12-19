@@ -340,22 +340,23 @@ def run_gate(spec_path, build_first=False):
             else:
                 G.add("retention.tip_above_girdle", False, None, part=k)
         else:
-            # every sample of the part (not only the capped subset) is scanned for thin regions: a thin skin is a
-            # few % of a large part and vanishes from one part-wide p10 (ring-02-v1's hidden-halo rail: 0.07 mm
-            # skins over the halo seats passed as p10 1.04 mm)
-            full = np.where(lab == i)[0]
-            th_full = th if len(full) == len(idx) else wall_rays(mesh, pts[full], nrm[full], M["opposed_dot"])
-            excl, ex_full = 0, np.zeros(len(full), bool)
+            # the part is also resampled densely (LOCAL_DENSITY) and scanned for thin regions: a thin skin is a few %
+            # of a large part and vanishes from one part-wide p10 (ring-02-v1's hidden-halo rail: 0.07 mm skins over
+            # the halo seats passed as p10 1.04 mm)
+            Pd, Nd = _part_samples(mesh, i, M)
+            th_d = wall_rays(mesh, Pd, Nd, M["opposed_dot"])
+            excl, ex, ex_d = 0, np.zeros(len(idx), bool), np.zeros(len(Pd), bool)
             if fam in SEAT_HOSTS and melee:
                 # the seat itself (bore/cone wall) is judged by stones.min_spacing, a wall whose ray exits under a
                 # pavilion by melee.seat_floor; metal over or beside a bore (a lip, a skin) is this part's wall
-                ex_full = _seat_surface_or_floor(pts[full], nrm[full], th_full, melee)
-                excl = int(ex_full.sum())
-            sub = np.searchsorted(full, idx)
-            vals = np.where(ex_full[sub], np.nan, th)
+                ex = _seat_surface_or_floor(pts[idx], nrm[idx], th, melee)
+                ex_d = _seat_surface_or_floor(Pd, Nd, th_d, melee)
+                excl = int(ex.sum())
+            vals = np.where(ex, np.nan, th)
             n = int((~np.isnan(vals)).sum())
             stat = _pct(vals, q) if n >= M["region_min_samples"] else None
-            loc = _local_walls(pts[full], nrm[full], np.where(ex_full, np.nan, th_full), q, M["region_min_samples"])
+            loc = _local_walls(Pd, Nd, np.where(ex_d, np.nan, th_d), q, M["region_min_samples"])
+            loc["samples"] = len(Pd)
             walls[k] = {"all": {"n": n, "stat": _r(stat), "min": _r(np.nanmin(vals)) if n else None,
                                 "median": _r(_pct(vals, 50)) if n else None, **({"excluded_in_seats": excl} if excl else {}),
                                 "local": loc}}
@@ -483,6 +484,7 @@ def _label_melee(melee, scene, stone_names):
 
 SEG_SPACING = 0.05  # mm between reference samples on each part's surface (segmentation)
 LOCAL_CELL = 1.0    # mm: local wall regions are (1 mm cell) x (facing: dominant normal axis and sign)
+LOCAL_DENSITY = 150.0  # samples per mm2 for the local scan (the global 40 000 leave < 20 rays in most 1 mm cells)
 
 
 def _segment(mesh, scene, part_names, pts, M):
@@ -509,8 +511,21 @@ def _segment(mesh, scene, part_names, pts, M):
         refs.append(s[exp])
         rl.append(np.full(int(exp.sum()), i))
         kept[k] = round(float(exp.mean()), 3)
-    lab = np.concatenate(rl)[cKDTree(np.vstack(refs)).query(pts)[1]]
+    tree, rl = cKDTree(np.vstack(refs)), np.concatenate(rl)
+    lab = rl[tree.query(pts)[1]]
+    mesh._jkit_face_lab = rl[tree.query(mesh.triangles_center)[1]]  # for the dense local scan (_part_samples)
     return lab, {"method": "nearest exposed part surface", "spacing_mm": SEG_SPACING, "exposed_fraction": kept}
+
+
+def _part_samples(mesh, i, M):
+    """Dense samples (LOCAL_DENSITY per mm2, <= 20 000) on the fused-STL faces labelled as part i, for the local scan."""
+    f = np.where(mesh._jkit_face_lab == i)[0]
+    if not len(f):
+        return np.zeros((0, 3)), np.zeros((0, 3))
+    sub = mesh.submesh([f], append=True)
+    n = int(np.clip(sub.area * LOCAL_DENSITY, 50, 20000))
+    P, fi = trimesh.sample.sample_surface_even(sub, n, seed=M["seed"])
+    return P, sub.face_normals[fi]
 
 
 def _seat_surface_or_floor(P, N, th, melee):

@@ -79,6 +79,31 @@ def test_ring02_v1_builds_and_gate_finds_halo_rail_skins(repo):
 
 
 @pytest.mark.slow
+def test_ring02_open_rail_passes_gate(repo):
+    """The hidden-halo rail fix (hidden_halo.rail_top open + rail_bottom_margin, lower gallery) passes the full gate."""
+    s = _spec()
+    s["hidden_halo"].update({"rail_top": "open", "rail_bottom_margin": 0.85})
+    s["head"]["gallery_drop"] = 3.1
+    s["pave"]["start_deg"] = 23
+    d = repo / "designs" / "ring-02-cathedral-halo"
+    d.mkdir(parents=True, exist_ok=True)
+    assert tools.call("write_design", {"id": "ring-02-cathedral-halo", "spec": s})["ok"]
+    assert tools.call("build", {"id": "ring-02-cathedral-halo"})["ok"]
+    g = tools.call("gate", {"id": "ring-02-cathedral-halo"})
+    assert g["ok"], g["failed"]
+    rail = json.load(open(d / "out" / "gate_last.json"))["measured"]["walls"]["halo_rail"]["all"]
+    assert rail["local"]["worst"]["stat"] >= 0.8
+
+
+def test_rail_options_validate(repo):
+    s = _spec()
+    s["hidden_halo"]["rail_top"] = "open"
+    assert tools.call("validate_design", {"spec": s})["ok"]
+    s["hidden_halo"]["rail_top"] = "flush"
+    assert not tools.call("validate_design", {"spec": s})["ok"]
+
+
+@pytest.mark.slow
 def test_gate_catches_crowded_pave(repo):
     s = _spec()
     s.pop("hidden_halo")

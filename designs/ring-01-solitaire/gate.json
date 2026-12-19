@@ -179,7 +179,7 @@
   {
    "id": "wall.band",
    "status": "pass",
-   "measured": 1.6989,
+   "measured": 1.698,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -187,7 +187,8 @@
     "https://i.materialise.com/en/3d-printing-materials/gold/design-guide",
     "https://www.3dwerk.com.au/design-for-casting-guide"
    ],
-   "part": "band"
+   "part": "band",
+   "note": "thinnest local region (1.0 mm cell, facing +x, 35 rays, 10th percentile) at [8.22, -0.38, 5.31]; part-wide p10 1.699 mm"
   },
   {
    "id": "wall.prong_shaft",
@@ -205,7 +206,7 @@
   {
    "id": "wall.prong_tip",
    "status": "pass",
-   "measured": 1.198,
+   "measured": 1.201,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -218,7 +219,7 @@
   {
    "id": "wall.prong_seat",
    "status": "pass",
-   "measured": 0.866,
+   "measured": 0.867,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -231,7 +232,7 @@
   {
    "id": "wall.prong_tip_ge_1ct",
    "status": "pass",
-   "measured": 1.198,
+   "measured": 1.201,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -257,7 +258,7 @@
   {
    "id": "seat.depth_fraction",
    "status": "pass",
-   "measured": 0.2125,
+   "measured": 0.2117,
    "limit": 0.25,
    "cmp": "<=",
    "unit": "fraction of prong",
@@ -271,7 +272,7 @@
    "id": "retention.tip_above_girdle",
    "status": "pass",
    "measured": {
-    "z_max": 14.499,
+    "z_max": 14.498,
     "girdle_top": 13.397
    },
    "limit": "each retaining prong has metal above the measured girdle top",
@@ -311,7 +312,7 @@
   {
    "id": "wall.prong_tip",
    "status": "pass",
-   "measured": 1.202,
+   "measured": 1.207,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -324,7 +325,7 @@
   {
    "id": "wall.prong_seat",
    "status": "pass",
-   "measured": 0.854,
+   "measured": 0.852,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -337,7 +338,7 @@
   {
    "id": "wall.prong_tip_ge_1ct",
    "status": "pass",
-   "measured": 1.202,
+   "measured": 1.207,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -363,7 +364,7 @@
   {
    "id": "seat.depth_fraction",
    "status": "pass",
-   "measured": 0.2234,
+   "measured": 0.2253,
    "limit": 0.25,
    "cmp": "<=",
    "unit": "fraction of prong",
@@ -417,7 +418,7 @@
   {
    "id": "wall.prong_tip",
    "status": "pass",
-   "measured": 1.205,
+   "measured": 1.207,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -430,7 +431,7 @@
   {
    "id": "wall.prong_seat",
    "status": "pass",
-   "measured": 0.861,
+   "measured": 0.859,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -443,7 +444,7 @@
   {
    "id": "wall.prong_tip_ge_1ct",
    "status": "pass",
-   "measured": 1.205,
+   "measured": 1.207,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -469,7 +470,7 @@
   {
    "id": "seat.depth_fraction",
    "status": "pass",
-   "measured": 0.2171,
+   "measured": 0.2189,
    "limit": 0.25,
    "cmp": "<=",
    "unit": "fraction of prong",
@@ -523,7 +524,7 @@
   {
    "id": "wall.prong_tip",
    "status": "pass",
-   "measured": 1.197,
+   "measured": 1.199,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -536,7 +537,7 @@
   {
    "id": "wall.prong_seat",
    "status": "pass",
-   "measured": 0.865,
+   "measured": 0.86,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -549,7 +550,7 @@
   {
    "id": "wall.prong_tip_ge_1ct",
    "status": "pass",
-   "measured": 1.197,
+   "measured": 1.199,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -575,7 +576,7 @@
   {
    "id": "seat.depth_fraction",
    "status": "pass",
-   "measured": 0.2134,
+   "measured": 0.218,
    "limit": 0.25,
    "cmp": "<=",
    "unit": "fraction of prong",
@@ -616,7 +617,7 @@
   {
    "id": "wall.gallery",
    "status": "pass",
-   "measured": 0.8994,
+   "measured": 0.899,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -625,7 +626,8 @@
     "https://www.shapeways.com/materials/gold",
     "https://www.cooksongold.com/precious-metal-casting/design-guidelines"
    ],
-   "part": "gallery"
+   "part": "gallery",
+   "note": "thinnest local region (1.0 mm cell, facing -x, 61 rays, 10th percentile) at [-2.5, -1.3, 11.62]; part-wide p10 0.899 mm"
   },
   {
    "id": "retention.min_prongs",
@@ -642,7 +644,7 @@
   {
    "id": "openings.min_gap",
    "status": "pass",
-   "measured": 1.6561,
+   "measured": 1.6558,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -690,55 +692,82 @@
     "carat_measured": 1.027
    }
   ],
+  "segmentation": {
+   "method": "nearest exposed part surface",
+   "spacing_mm": 0.05,
+   "exposed_fraction": {
+    "band": 0.987,
+    "prong[0]": 0.796,
+    "prong[1]": 0.79,
+    "prong[2]": 0.792,
+    "prong[3]": 0.791,
+    "gallery": 0.775
+   }
+  },
   "gaps": {
-   "n": 74,
-   "min": 1.654,
+   "n": 195,
+   "min": 1.653,
    "p01": 1.656
   },
   "walls": {
    "band": {
     "all": {
-     "n": 1486,
+     "n": 1496,
      "stat": 1.699,
-     "min": 1.1,
-     "median": 1.916
+     "min": 1.676,
+     "median": 1.998,
+     "local": {
+      "regions": 451,
+      "worst": {
+       "stat": 1.698,
+       "at": [
+        8.22,
+        -0.38,
+        5.31
+       ],
+       "n": 35,
+       "facing": "+x",
+       "min": 1.697
+      },
+      "samples": 20000
+     }
     }
    },
    "prong[0]": {
     "tip": {
-     "n": 317,
-     "stat": 1.198,
+     "n": 277,
+     "stat": 1.201,
      "min": 0.893,
      "median": 1.299
     },
     "seat": {
-     "n": 117,
-     "stat": 0.866,
+     "n": 103,
+     "stat": 0.867,
      "min": 0.703,
      "median": 1.1
     },
     "shaft": {
-     "n": 478,
+     "n": 895,
      "stat": 1.1,
-     "min": 0.9,
+     "min": 0.899,
      "median": 1.1
     }
    },
    "prong[1]": {
     "tip": {
-     "n": 321,
-     "stat": 1.202,
-     "min": 0.945,
+     "n": 284,
+     "stat": 1.207,
+     "min": 0.965,
      "median": 1.299
     },
     "seat": {
-     "n": 115,
-     "stat": 0.854,
+     "n": 101,
+     "stat": 0.852,
      "min": 0.675,
      "median": 1.1
     },
     "shaft": {
-     "n": 467,
+     "n": 906,
      "stat": 1.1,
      "min": 0.9,
      "median": 1.1
@@ -746,39 +775,39 @@
    },
    "prong[2]": {
     "tip": {
-     "n": 322,
-     "stat": 1.205,
+     "n": 264,
+     "stat": 1.207,
      "min": 0.874,
      "median": 1.299
     },
     "seat": {
-     "n": 114,
-     "stat": 0.861,
+     "n": 100,
+     "stat": 0.859,
      "min": 0.709,
      "median": 1.1
     },
     "shaft": {
-     "n": 455,
+     "n": 914,
      "stat": 1.1,
-     "min": 0.899,
+     "min": 0.9,
      "median": 1.1
     }
    },
    "prong[3]": {
     "tip": {
-     "n": 338,
-     "stat": 1.197,
+     "n": 283,
+     "stat": 1.199,
      "min": 0.869,
      "median": 1.299
     },
     "seat": {
-     "n": 117,
-     "stat": 0.865,
+     "n": 97,
+     "stat": 0.86,
      "min": 0.773,
      "median": 1.1
     },
     "shaft": {
-     "n": 487,
+     "n": 897,
      "stat": 1.1,
      "min": 0.9,
      "median": 1.1
@@ -786,17 +815,32 @@
    },
    "gallery": {
     "all": {
-     "n": 1428,
+     "n": 1450,
      "stat": 0.899,
-     "min": 0.899,
-     "median": 0.9
+     "min": 0.898,
+     "median": 0.9,
+     "local": {
+      "regions": 58,
+      "worst": {
+       "stat": 0.899,
+       "at": [
+        -2.5,
+        -1.3,
+        11.62
+       ],
+       "n": 61,
+       "facing": "-x",
+       "min": 0.898
+      },
+      "samples": 4917
+     }
     }
    }
   },
   "region_statistic": "p10"
  },
- "seconds": 9.2,
+ "seconds": 14.0,
  "spec_sha1": "a315ff16cd2e546787fe44e0411ae5258cf512a9",
- "fingerprint": "883f4b516ee58d528843e7da2b047040a9642bc15f914f7f598c1e6b93f03509",
- "ts": 1797682292.7676814
+ "fingerprint": "25ecc19e56a9e12db36b6ef6196929c7aeaf91e47338eabbd85ba3d10d48da91",
+ "ts": 1797684161.7209356
 }

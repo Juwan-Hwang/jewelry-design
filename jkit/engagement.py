@@ -338,10 +338,18 @@ def prong_profile_parts(spec, gd, hd, prong_ang, root, z_v, root_max, halo_on, h
     return named, rail, solids
 
 
+HALO_RAIL_OPTIONS = {"rail_top": "lip", "rail_bottom_margin": 0.12}
+
+
+def _halo_ext(spec):
+    ha = spec.get("hidden_halo") or {}
+    return any(k in ha for k in HALO_RAIL_OPTIONS)
+
+
 # ------------------------------------------------------------------ builder
 def ring_engagement(spec):
-    if (spec.get("prongs") or {}).get("profile") is not None:
-        return _ring_engagement_profiled(spec)
+    if (spec.get("prongs") or {}).get("profile") is not None or _halo_ext(spec):
+        return _ring_engagement_ext(spec)
     from . import sizes
     circ_in = sizes.inner_circumference(spec["size"])
     r_in = circ_in / (2 * math.pi)
@@ -695,8 +703,9 @@ def ring_engagement(spec):
     return {"metal": metal, "stones": stones, "meta": meta, "parts": named, "stone_frames": frames}
 
 
-def _ring_engagement_profiled(spec):
-    """ring.engagement with prongs.profile (shaped claws, jkit/prongs.py). Kept apart from ring_engagement so the
+def _ring_engagement_ext(spec):
+    """ring.engagement with prongs.profile (shaped claws, jkit/prongs.py) and/or the hidden-halo rail options
+    (hidden_halo.rail_top / rail_bottom_margin). Kept apart from ring_engagement so the
     legacy round-wire path stays the exact code that built the delivered rings: OCCT booleans here depend on process
     heap state, so even an equivalent refactor of that function changed ring-02's metal.step bytes."""
     from . import sizes
@@ -757,18 +766,39 @@ def _ring_engagement_profiled(spec):
     prong_paths = ["head.prong_d", "head.tip_d", "head.tip_bite", "head.seat_overlap", "head.tip_over_crown",
                    "head.prong_rotation_deg", "head.prongs"]
     rail_part = None
-    halo_top = halo_skirt = None
     if halo_on:
-        hd_ = gem_dims(ha["stone_d"])
-        z_h_ = gb - ha["drop"]
-        tl_ = math.radians(ha["tilt_deg"])
-        halo_skirt = z_h_ - (ha["stone_d"] / 2) * math.cos(tl_) - 0.12
-        halo_top = z_h_ + (ha["stone_d"] / 2) * math.cos(tl_) + ha["rail_top_margin"]
-    z_v = z_seat_low if halo_skirt is None else min(z_seat_low, halo_skirt)
-    named_prongs, rail_part, prong_solids = prong_profile_parts(
-        spec, gd, hd, prong_ang, (r_l + 0.15, z_l), z_v, 0.8 * gw, halo_on, halo_top, prong_paths, rot0,
-        halo_zone=(halo_skirt, halo_top) if halo_on else None)
-    named += named_prongs
+        ha.update({k: spec["hidden_halo"].get(k, v) for k, v in HALO_RAIL_OPTIONS.items()})
+        if ha["rail_top"] not in ("lip", "open"):
+            raise BuildError("HALO_RAIL_TOP", f"hidden_halo.rail_top {ha['rail_top']!r}", "lip or open")
+    if prof is None:  # round wire prongs (as ring_engagement)
+        prong_solids = []
+        for i, a in enumerate(prong_ang):
+            ca, sa = math.cos(a), math.sin(a)
+            pts = [((r_l + 0.15) * ca, (r_l + 0.15) * sa, z_l), (r_seat * ca, r_seat * sa, z_l),
+                   (r_seat * ca, r_seat * sa, z_seat_low), (r_seat * ca, r_seat * sa, gb),
+                   (r_seat * ca, r_seat * sa, gt), (r_tip * ca, r_tip * sa, z_tip)]
+            names = ["root", "knee", "seat_low", "seat_bottom", "seat_top", "tip"]
+            ps = parts.wire_path(pts, pd, tip_d=tip_d)
+            prong_solids.append(ps)
+            named.append({"id": f"prong[{i}]", "kind": "metal", "solid": ps,
+                          "spec_paths": list(prong_paths),
+                          "params": {k: hd[k.split(".")[1]] for k in prong_paths},
+                          "derived": {"angle_deg": round(math.degrees(a) % 360, 2), "residual_after_seat": round(pd - ov, 3)},
+                          "shared_with": [f"prong[{j}]" for j in range(n) if j != i],
+                          "anchors": {k: [round(c, 4) for c in p] for k, p in zip(names, pts)}})
+    else:
+        halo_top = halo_skirt = None
+        if halo_on:
+            z_h_ = gb - ha["drop"]
+            tl_ = math.radians(ha["tilt_deg"])
+            halo_skirt = z_h_ - (ha["stone_d"] / 2) * math.cos(tl_) - ha["rail_bottom_margin"]
+            halo_top = (z_h_ if ha["rail_top"] == "open"
+                        else z_h_ + (ha["stone_d"] / 2) * math.cos(tl_) + ha["rail_top_margin"])
+        z_v = z_seat_low if halo_skirt is None else min(z_seat_low, halo_skirt)
+        named_prongs, rail_part, prong_solids = prong_profile_parts(
+            spec, gd, hd, prong_ang, (r_l + 0.15, z_l), z_v, 0.8 * gw, halo_on, halo_top, prong_paths, rot0,
+            halo_zone=(halo_skirt, halo_top) if halo_on else None)
+        named += named_prongs
     gallery = parts.torus(r_l, gw / 2, z_l)
     named.append({"id": "gallery", "kind": "metal", "solid": gallery,
                   "spec_paths": ["head.gallery_wire_d", "head.gallery_radius", "head.gallery_drop"],
@@ -822,11 +852,16 @@ def _ring_engagement_profiled(spec):
         if perp < ha["min_gap"]:
             raise BuildError("HALO_HITS_PAVILION", f"halo stones reach {perp:.3f} mm from the centre pavilion "
                              f"(need >= {ha['min_gap']})", "increase hidden_halo.drop (sit the halo lower)")
-        z_top = z_h + (dh / 2) * math.cos(tilt) + ha["rail_top_margin"]  # just above the upper girdle edge
+        if ha["rail_top"] == "open":
+            # rail top at the halo girdle centreline: every seat opens upward (no skin over the bore); the stones
+            # rest in the lower half of their seats and the upper beads hold them
+            z_top = z_h
+        else:
+            z_top = z_h + (dh / 2) * math.cos(tilt) + ha["rail_top_margin"]  # just above the upper girdle edge
         # rail foot tapers onto the gallery ring and ends INSIDE the ring wire (|r - r_l| < 0.75 x wire radius at
         # the ring equator), so no flat face hovers over the ring or the arch crests (no razor investment gaps)
         r_rin = r_face - ha["rail_thickness"]
-        z_skirt = z_h - (dh / 2) * math.cos(tilt) - 0.12
+        z_skirt = z_h - (dh / 2) * math.cos(tilt) - ha["rail_bottom_margin"]  # metal under the lowest seat edge
         fr = 0.75 * gw / 2
         if z_skirt <= z_l + 0.1:
             raise BuildError("HALO_RAIL_FOOT", "the halo stones reach down to the gallery ring",
@@ -860,7 +895,9 @@ def _ring_engagement_profiled(spec):
                 gph = (angles[i0] + angles[i0 + 1]) / 2
                 for sgn in (1, -1):
                     p = np.array([r_face * math.cos(gph), r_face * math.sin(gph), z_h + sgn * vb])
-                    beads.append(bead(p, bd))
+                    # sphere seam turned into the radial plane: left in the global XZ plane it is TANGENT to the rail
+                    # face for a bead at 90/270 deg, and OCCT's fuse then dropped most of the bead (open rail top)
+                    beads.append(bead(p, bd).rotate(V(*p), V(p[0], p[1], p[2] + 1), math.degrees(gph)))
                     bead_meta.append({"center": p.tolist(), "d": bd, "host": "halo_rail",
                                       "between": [f"halo[{i0}]", f"halo[{i0 + 1}]"]})
         hc = melee_carat(dh, sg)
@@ -964,18 +1001,22 @@ def _ring_engagement_profiled(spec):
             cs.append(melee(m["d"], m["center"], m["axis"], scale=1.01))
         return cs
     cutters = _cutters()
+    if prof is None:  # round wire: the legacy order (fuse everything, then subtract every stone)
+        metal = shank_cut.fuse(*(list(prong_solids) + [gallery] + ([rail_cut] if rail_cut is not None else []) + beads)).clean()
+        metal = metal.cut(*cutters).clean()
     # shaped claws: each lofted claw is seated on the centre stone on its own (checked valid, see prongs.ATTEMPTS)
     # and fused to the body already cut by the centre stone; the melee are cut last. A single global cut through
     # fused B-spline claws was fragile in OCCT, and pre-cutting claws by the melee too left coincident seat faces
     # (internal faces in the STL)
-    others = [gallery] + ([rail_cut] if rail_cut is not None else []) + beads
-    body = _clean(shank_cut.fuse(*others), True)
-    body = _clean(body.cut(cutters[0]), True)
-    seated = [_seat(ps, cutters[:1]) for ps in prong_solids]
-    _dbg("claws seated")
-    metal = _clean(body.fuse(*seated), True)
-    if len(cutters) > 1:
-        metal = _clean(metal.cut(*cutters[1:]), True)
+    else:
+        others = [gallery] + ([rail_cut] if rail_cut is not None else []) + beads
+        body = _clean(shank_cut.fuse(*others), True)
+        body = _clean(body.cut(cutters[0]), True)
+        seated = [_seat(ps, cutters[:1]) for ps in prong_solids]
+        _dbg("claws seated")
+        metal = _clean(body.fuse(*seated), True)
+        if len(cutters) > 1:
+            metal = _clean(metal.cut(*cutters[1:]), True)
     _dbg("stone cut")
     sol = metal.Solids()
     if len(sol) != 1 or not metal.isValid():
