@@ -75,6 +75,15 @@ def ring_solitaire(spec):
                     "head.prong_rotation_deg": math.degrees(rot0), "head.prongs": n,
                     "head.tip_d": tip_d, "head.tip_bite": tip_bite, "head.pavilion_offset": pav_off}
     metal = band_s
+    prof = (spec.get("prongs") or {}).get("profile")
+    if prof is not None:
+        return _solitaire_profiled(spec, h, metal, named, gem, gd, D, z_g, n, pd, overlap, tip_over, tip_d, tip_bite,
+                                   rot0, r_in, bt, bw, z_gal, r_gal, gallery, gw, clearance, meta_base={
+                                       "inner_diameter": 2 * r_in, "inner_circumference": 2 * math.pi * r_in,
+                                       "band_width": bw, "band_thickness": bt, "stone_diameter": D,
+                                       "stone_carat": st.get("carat"), "prongs": n, "prong_d": pd, "tip_d": tip_d,
+                                       "setting_height_above_finger": gd["z_table"] - r_in,
+                                       "z_girdle": z_g, "seat_overlap": overlap, "metal": metal_key})
     for i in range(n):
         a = rot0 + 2 * math.pi * i / n
         ca, sa = math.cos(a), math.sin(a)
@@ -133,6 +142,60 @@ def ring_solitaire(spec):
         "z_girdle": z_g, "seat_overlap": overlap, "metal": metal_key,
     }
     return {"metal": metal, "stones": [gem], "meta": meta, "parts": named,
+            "stone_frames": [{"d": D, "center": [0.0, 0.0, z_g], "axis": [0.0, 0.0, 1.0]}]}
+
+
+def _solitaire_profiled(spec, h, band_s, named, gem, gd, D, z_g, n, pd, overlap, tip_over, tip_d, tip_bite, rot0, r_in,
+                        bt, bw, z_gal, r_gal, gallery, gw, clearance, meta_base):
+    """ring.solitaire with prongs.profile: shaped claws rising from the band through the gallery ring (jkit/prongs.py)."""
+    import cadquery as cq
+    from .engagement import prong_profile_parts, _seat, _clean
+    hd = {"prong_d": pd, "seat_overlap": overlap, "tip_d": tip_d, "tip_bite": tip_bite, "tip_over_crown": tip_over}
+    prong_paths = ["head.prong_d", "head.seat_overlap", "head.tip_over_crown", "head.prong_rotation_deg", "head.prongs",
+                   "head.tip_d", "head.tip_bite"]
+    angs = [rot0 + 2 * math.pi * i / n for i in range(n)]
+    # root inside the band under the head (in the claw's radial plane, close to the finger-axis centreline)
+    rho_root = min(0.55, (bw / 2 - 0.3) / max(abs(math.sin(rot0)), 0.5))
+    root = (rho_root, r_in + bt * 0.5)
+    z_v = gd["z_girdle_bot"] - (pd + overlap)
+    named_prongs, rail_part, solids = prong_profile_parts(
+        spec, gd, hd, angs, root, z_v, 0.8 * bt, False, None, prong_paths, rot0,
+        via_fn=(lambda a: [(r_gal, z_gal)]) if gallery else None, rise_default=60.0)
+    named += named_prongs
+    body = band_s
+    if gallery:
+        gs = parts.torus(r_gal, gw / 2, z_gal)
+        body = body.fuse(gs)
+        named.append({"id": "gallery", "kind": "metal", "solid": gs,
+                      "spec_paths": ["head.gallery_wire_d", "head.gallery"],
+                      "params": {"head.gallery_wire_d": gw, "head.gallery": True},
+                      "derived": {"ring_radius": round(r_gal, 3), "z": round(z_gal, 3)},
+                      "shared_with": [], "anchors": {"center": [0, 0, round(z_gal, 4)]}})
+    if rail_part is not None:
+        named.append(rail_part)
+        solids.append(rail_part["solid"])
+    cutter, _ = parts.gem_round_brilliant(D, z_g, scale=1.01)
+    body = _clean(body.clean().cut(cutter), True)
+    metal = _clean(body.fuse(*[_seat(x, [cutter]) for x in solids]), True)
+    for p in named:
+        if p["id"] != "band":
+            p["solid"] = p["solid"].cut(cutter).clean()
+    named.append({"id": "stone[0]", "kind": "stone", "solid": gem,
+                  "spec_paths": ["stone.carat", "stone.diameter", "stone.cut", "head.culet_clearance"],
+                  "params": {"stone.carat": spec["stone"].get("carat"), "stone.diameter": spec["stone"].get("diameter"),
+                             "stone.cut": spec["stone"].get("cut", "round_brilliant"), "head.culet_clearance": clearance},
+                  "derived": {"diameter_mm": round(D, 3), "total_depth": round(gd["total_depth"], 3),
+                              "z_girdle": round(z_g, 3)},
+                  "shared_with": [],
+                  "anchors": {"table": [0, 0, round(gd["z_table"], 4)], "girdle": [0, 0, round(z_g, 4)],
+                              "culet": [0, 0, round(gd["z_culet"], 4)]}})
+    sol = metal.Solids()
+    if len(sol) != 1 or not metal.isValid():
+        from .engagement import BuildError
+        raise BuildError("METAL_NOT_ONE_SOLID", f"metal has {len(sol)} solids / valid={metal.isValid()}",
+                         "a claw does not reach the band or gallery; check prongs.profile.path")
+    meta = dict(meta_base, prong_profile=True, prong_parts=len([p for p in named if p["id"].startswith("prong")]))
+    return {"metal": sol[0], "stones": [gem], "meta": meta, "parts": named,
             "stone_frames": [{"d": D, "center": [0.0, 0.0, z_g], "axis": [0.0, 0.0, 1.0]}]}
 
 

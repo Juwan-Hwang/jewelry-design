@@ -20,6 +20,14 @@ def _mesh(shape, path, tol=0.01, ang=0.1):
     m.remove_unreferenced_vertices()
     trimesh.repair.fill_holes(m)
     trimesh.repair.fix_normals(m)
+    # a lofted claw point (an apex, prongs.profile) tessellates into a fan of sliver triangles that survive as separate
+    # zero-area components: drop components under 1e-4 mm2 (none exist for the legacy shapes, which stay unchanged)
+    comps = m.split(only_watertight=False)
+    if len(comps) > 1 and any(c.area < 1e-4 for c in comps):
+        m = trimesh.util.concatenate([c for c in comps if c.area >= 1e-4])
+        m.merge_vertices(digits_vertex=5)
+        trimesh.repair.fill_holes(m)
+        trimesh.repair.fix_normals(m)
     m.export(path)
     return m
 

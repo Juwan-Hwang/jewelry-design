@@ -22,12 +22,13 @@
 | wall.band / wall.gallery / wall.prong_* | STL, segmented by preview.glb parts | 40 000 even surface samples (seed 0), each labelled with the nearest part; ray along −normal, kept only if the exit face is opposed (dot < −0.7); statistic = p10 per part/region (≥20 samples, else not_evaluated) |
 | prong regions | measured stone | tip: z > girdle top; seat: girdle bottom − 0.3 .. girdle top; shaft: below. Girdle band = stone vertices within 0.01 mm of max radius |
 | wall.prong_tip_ge_1ct | as above | applies to tip and shaft when measured carat (stone volume × SG × 5) ≥ 1.0 |
-| seat.depth_fraction | prong | 1 − seat p10 / shaft median |
+| seat.depth_fraction | prong | 1 − seat p10 / nominal. nominal = median chord of the seat-band samples on the prong's flanks (normal within ~37° of the tangential direction about the stone axis): those rays cross the wire beside the bearing notch, so they read the uncut width AT the seat (equal to the shaft median for a uniform wire — ring-01/ring-02 unchanged; correct for a claw that tapers or flares along its stem). Fallback: shaft median when < 10 flank rays |
 | retention.* | prong samples above girdle | top-view overlap = girdle radius − min radial distance (about +Z); retaining prongs counted |
 | stone.interference | B-rep | volume(metal ∩ stone) |
 | culet.finger_clearance / culet.metal_clearance | stone + STL | culet radial distance − bore radius; culet → closest point on metal |
 | openings.min_gap | STL | outward rays hitting an opposed metal face within 3 mm; p01 |
 | stone.carat_vs_declared (warn) | stone | relative error (centre stone only) |
+| (info) `measured.prong_sections` | STL + prong centreline | every ~0.15 mm along each prong (parts.json `derived.centreline`, else its anchors) the metal is cut by the plane ⟂ the centreline; the cut loop around the centreline point gives the minimum caliper width (the section's thinnest dimension) and its maximum. Summary per prong: `tip_min_width` (above the girdle, excluding the last 0.5 mm = the point), `point_width` (0.5 mm from the end), `seat_min_width`, `shaft_min_width`, `base_width`. Reported, not a rule: the wall.* rules stay the p10 ray statistic |
 
 ### Multi-stone and shaped-shank rules (ring.engagement) — `pending` block, awaiting owner ratification
 Stones are the `stone`/`halo`/`pave_stone` nodes of `parts.json`; the **centre stone is the largest measured stone**.
@@ -66,4 +67,6 @@ Any agent-side mismatch yields `rules.locked: fail`.
 - Stone axes are measured per stone (tilted pavé works); only round brilliants exercised so far.
 - The 12 multi-stone rules are enforced but not yet ratified by the owner (see `rules/gate.json` → `pending`).
 - Ray wall measures chord along the normal, i.e. local diameter for wires, local thickness for sheets; it is not a medial-axis thickness.
+  For a shaped claw (prongs.profile) the p10 sees the point of a claw/v_tip as thin chords; the true thinnest section is in
+  `measured.prong_sections` (a candidate rule for the owner: minimum section width over the claw minus its last 0.5 mm).
 - Runtime on 2 vCPU (no embree): ≈ 10 s for ring-01, ≈ 50 s for ring-02 (25 stones, 40 beads, 305 checks).

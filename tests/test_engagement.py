@@ -17,7 +17,7 @@ def test_list_types_has_engagement(repo):
     r = tools.call("list_types", {})
     t = {x["type"]: x for x in r["types"]}
     assert r["ok"] and "ring.engagement" in t and "ring.solitaire" in t
-    assert set(t["ring.engagement"]["defaults"]) == {"shank", "head", "hidden_halo", "pave"}
+    assert set(t["ring.engagement"]["defaults"]) == {"shank", "head", "hidden_halo", "pave", "prongs"}
     assert "pave_stone[i]" in t["ring.engagement"]["parts"]
 
 

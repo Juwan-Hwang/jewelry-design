@@ -401,13 +401,19 @@ def shade_hero(buf, objects, axes):
     return img, alpha
 
 
-def render_hero(objects, view_dir, path, size=1200, up=(0, 0, 1), axes=None, ss=2, shadow=True, glints=True):
-    """Presentation render: studio background, soft contact shadow, polished platinum/gold, faceted diamonds."""
+def render_hero(objects, view_dir, path, size=1200, up=(0, 0, 1), axes=None, ss=2, shadow=True, glints=True, frame=None):
+    """Presentation render: studio background, soft contact shadow, polished platinum/gold, faceted diamonds.
+    frame=(centre_xyz, width_mm): close-up framing (that point in the image centre, width_mm across); default fits all."""
     from PIL import Image
     from scipy.ndimage import gaussian_filter, map_coordinates
     axes = axes or [None] * len(objects)
     S = size * ss
-    buf = rasterize(objects, view_dir, up=up, size=S, margin=0.12)
+    if frame is None:
+        buf = rasterize(objects, view_dir, up=up, size=S, margin=0.12)
+    else:
+        r_, u_, _ = _look(view_dir, up)
+        c3 = np.asarray(frame[0], float)
+        buf = rasterize(objects, view_dir, up=up, size=S, center=np.array([c3 @ r_, c3 @ u_]), scale=S / float(frame[1]))
     img, alpha = shade_hero(buf, objects, axes)
     yy, xx = np.mgrid[0:S, 0:S] / S
     bg = (0.985 - 0.06 * yy)[..., None] * np.array([1.0, 0.995, 0.985]) - 0.05 * ((xx - 0.5) ** 2 + (yy - 0.5) ** 2)[..., None]

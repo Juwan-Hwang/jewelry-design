@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Juwan-Hwang/jewelry-design/jkit/schema/design.schema.json",
   "title": "jkit design.json",
-  "description": "One jewelry piece. Units mm / degrees. jkit frame: finger axis +Y, ring top +Z, origin ring centre. Unknown keys are rejected (typos must not silently fall back to builder defaults). Free text goes in `intent` / `notes`. Blocks per type: ring.solitaire = band, stone, head; ring.engagement = shank, stone, head, hidden_halo?, pave? (tool list_types).",
+  "description": "One jewelry piece. Units mm / degrees. jkit frame: finger axis +Y, ring top +Z, origin ring centre. Unknown keys are rejected (typos must not silently fall back to builder defaults). Free text goes in `intent` / `notes`. Blocks per type: ring.solitaire = band, stone, head; ring.engagement = shank, stone, head, hidden_halo?, pave?; both types take an optional `prongs` block (shaped claws) (tool list_types).",
   "type": "object",
   "required": [
     "id",
@@ -212,6 +212,9 @@
     },
     "pave": {
       "$ref": "#/$defs/pave"
+    },
+    "prongs": {
+      "$ref": "#/$defs/prongs"
     }
   },
   "$defs": {
@@ -680,6 +683,245 @@
             2
           ],
           "default": 2
+        }
+      }
+    },
+    "prongs": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "claw prong shaping (ring.solitaire and ring.engagement). Leave the block out for the legacy round wire (cylinders + sphere joints, ball tips); with `profile` each claw is one smooth loft along a spline path (jkit/prongs.py, docs/spec.md#prongs).",
+      "properties": {
+        "profile": {
+          "$ref": "#/$defs/prong_profile"
+        }
+      }
+    },
+    "prong_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Every claw: root (in the gallery ring / band) -> rise curve -> straight stem through the seat -> bend -> tip lying on the crown. head.prong_d stays the width through the seat, head.seat_overlap the bearing bite, head.prongs/prong_rotation_deg the layout.",
+      "properties": {
+        "taper": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "width along the claw (tangential, as seen from the front of the prong)",
+          "properties": {
+            "base_d": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "maximum": 3,
+              "default": null,
+              "description": "width at the root (null = head.prong_d). > prong_d flares the base; with a hidden halo the stem keeps prong_d beside the halo and base_d becomes a collar just above the halo rail"
+            },
+            "tip_d": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "maximum": 3,
+              "default": null,
+              "description": "width where the claw has bent over the crown (null = head.prong_d); for tip.style ball: width just under the ball"
+            },
+            "ease": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 5,
+              "default": 1.6,
+              "description": "shape of the root -> seat transition (higher = the width holds longer near the root)"
+            }
+          }
+        },
+        "path": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rise_deg": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 90,
+              "default": 45,
+              "description": "angle above horizontal at which the claw leaves its root; lowered automatically towards the chord if the rise would be too tight to sweep (no room at all, e.g. a hidden halo: a straight round foot is used)"
+            },
+            "splay_deg": {
+              "type": "number",
+              "minimum": -10,
+              "maximum": 20,
+              "default": 0,
+              "description": "outward lean of the stem (top further out); must be 0 with a hidden halo"
+            },
+            "bend_radius": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 3,
+              "default": 0.45,
+              "description": "radius of the bend from the seat over the crown (raised to >= 0.55 x claw thickness so the loft cannot fold)"
+            },
+            "pavilion_clearance": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2,
+              "default": 0.2,
+              "description": "minimum gap between the rising claw and the pavilion (build error PRONG_HITS_PAVILION below it)"
+            }
+          }
+        },
+        "cross_section": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "shape": {
+              "enum": [
+                "round",
+                "oval",
+                "knife_edge",
+                "tapered_square"
+              ],
+              "default": "round",
+              "description": "round; oval (depth = aspect x width); knife_edge (elliptical inside, flanks meeting in a ridge on the outer face, continued over a v_tip); tapered_square (rounded square, outer face 12 % narrower)"
+            },
+            "aspect": {
+              "type": "number",
+              "minimum": 0.5,
+              "maximum": 2.5,
+              "default": 1.0,
+              "description": "radial depth / tangential width (ignored for round). The inner face always bites head.seat_overlap into the girdle"
+            },
+            "ridge": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.5,
+              "description": "knife_edge sharpness (0 = soft, 1 = sharp)"
+            }
+          }
+        },
+        "tip": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "style": {
+              "enum": [
+                "ball",
+                "claw",
+                "v_tip",
+                "flat_tab"
+              ],
+              "default": "ball",
+              "description": "ball (sphere head.tip_d, as the legacy wire); claw (eagle: tongue lying on the crown, rounded point); v_tip (ridged tongue, pointed nose); flat_tab (flat tongue, blunt end)"
+            },
+            "length": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 3,
+              "default": 1.0,
+              "description": "tongue length along the crown from the girdle edge (mm)"
+            },
+            "thickness": {
+              "type": "number",
+              "minimum": 0.3,
+              "maximum": 3,
+              "default": 1.1,
+              "description": "tongue thickness normal to the crown before the stone notch (gate: >= 1.0 mm measured for >= 1 ct)"
+            },
+            "point_d": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 3,
+              "default": 0.7,
+              "description": "tongue width where the nose starts"
+            },
+            "bite": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.5,
+              "default": 0.05,
+              "description": "how far the tongue underside sits into the crown at its end (the stone cutter seats it)"
+            }
+          }
+        },
+        "split": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "description": "double claw: the stem widens just under the girdle into two parallel twins with a sawn slot between them (2 x head.prongs tips; parts prong[2i], prong[2i+1]). Needs a claw-type tip.",
+          "properties": {
+            "gap": {
+              "type": "number",
+              "minimum": 0.3,
+              "maximum": 2,
+              "default": 0.6,
+              "description": "slot between the twins (gate openings.min_gap >= 0.5)"
+            },
+            "twin_d": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "maximum": 3,
+              "default": null,
+              "description": "width of each twin (null = head.prong_d)"
+            },
+            "below_girdle": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3,
+              "default": 0.35,
+              "description": "height of the split under the girdle bottom"
+            },
+            "widen": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 2,
+              "default": 0.35,
+              "description": "length over which the stem widens into the pair"
+            }
+          }
+        },
+        "rail": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "description": "upper gallery wire through every claw (part gallery[1]); not with a hidden halo",
+          "properties": {
+            "style": {
+              "enum": [
+                "ring",
+                "tulip"
+              ],
+              "default": "ring",
+              "description": "ring: level wire; tulip: sags between the claws"
+            },
+            "drop": {
+              "type": "number",
+              "minimum": 0.2,
+              "maximum": 4,
+              "default": 0.9,
+              "description": "rail centre below the girdle bottom (at the claws)"
+            },
+            "wire_d": {
+              "type": "number",
+              "minimum": 0.3,
+              "maximum": 2,
+              "default": 0.8,
+              "description": "rail wire diameter (gate wall.gallery)"
+            },
+            "sag": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3,
+              "default": 0.45,
+              "description": "tulip: extra drop midway between claws"
+            }
+          }
         }
       }
     }

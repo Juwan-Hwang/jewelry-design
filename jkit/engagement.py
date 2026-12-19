@@ -216,14 +216,132 @@ def _merged(defaults, given):
     return out
 
 
+def _clean(shape, check):
+    """shape.clean(); with shaped (lofted) claws the face-merging pass can leave an invalid shape on B-spline/plane
+    junctions, so it is kept only when the result is still valid (legacy round wire: always cleaned, unchanged)."""
+    c = shape.clean()
+    if not check or c.isValid():
+        return c
+    return shape
+
+
+def _seat(solid, cutters):
+    """Cut a claw by the stones whose bounding boxes it touches."""
+    bb = solid.BoundingBox()
+    hit = [c for c in cutters if not (c.BoundingBox().xmin > bb.xmax or c.BoundingBox().xmax < bb.xmin or
+                                       c.BoundingBox().ymin > bb.ymax or c.BoundingBox().ymax < bb.ymin or
+                                       c.BoundingBox().zmin > bb.zmax or c.BoundingBox().zmax < bb.zmin)]
+    if not hit:
+        return solid
+    out = solid.cut(*hit)
+    if not out.isValid():
+        raise BuildError("PRONG_SEAT_FAILED", "seating a shaped claw on its stone gave an invalid solid",
+                         "change prongs.profile slightly (tip.bite, tip.length, bend_radius)")
+    return out
+
+
 def melee_carat(d, sg):
     """Model carat of one round brilliant from the same solid the gate measures (volume x SG x 5)."""
     s, _ = parts.gem_round_brilliant(d, 0.0)
     return s.Volume() / 1000 * sg * 5
 
 
+# ------------------------------------------------------------------ prongs.profile (shaped claws)
+PROFILE_PATHS = ["prongs.profile.taper.base_d", "prongs.profile.taper.tip_d", "prongs.profile.path.rise_deg",
+                 "prongs.profile.path.splay_deg", "prongs.profile.path.bend_radius",
+                 "prongs.profile.cross_section.shape", "prongs.profile.cross_section.aspect",
+                 "prongs.profile.tip.style", "prongs.profile.tip.length", "prongs.profile.tip.thickness",
+                 "prongs.profile.tip.point_d", "prongs.profile.tip.bite"]
+
+
+def _flat(d, pre):
+    out = {}
+    for k, v in (d or {}).items():
+        if isinstance(v, dict):
+            out.update(_flat(v, f"{pre}.{k}"))
+        else:
+            out[f"{pre}.{k}"] = v
+    return out
+
+
+def prong_profile_parts(spec, gd, hd, prong_ang, root, z_v, root_max, halo_on, halo_top, prong_paths, rot0,
+                        via_fn=None, rise_default=None, halo_zone=None):
+    """Shaped claws (jkit/prongs.py) for every prong angle -> (named parts, rail part or None, solids to fuse).
+    A split (double) claw gives two parts per prong: prong[2i] (+tangential twin) and prong[2i+1]; each carries half of
+    the shared stem so the gate can segment the fused metal."""
+    from . import prongs as PR
+    P = PR.merged((spec.get("prongs") or {}).get("profile"))
+    if rise_default is not None and "rise_deg" not in (((spec.get("prongs") or {}).get("profile") or {}).get("path") or {}):
+        P["path"]["rise_deg"] = rise_default
+    P["_halo_top"] = halo_top
+    P["_halo_zone"] = halo_zone
+    stone_cutter = parts.gem_round_brilliant(gd["diameter"], (gd["z_girdle_bot"] + gd["z_girdle_top"]) / 2, scale=1.01)[0]
+    H = PR.Head(gd, hd["prong_d"], hd["seat_overlap"], hd.get("tip_d"), hd.get("tip_bite"), hd["tip_over_crown"],
+                parts.pavilion_radius_at, parts.crown_radius_at)
+    ra = math.radians(P["path"]["rise_deg"])
+    rise = (math.cos(ra), math.sin(ra))
+    params = {k: hd[k.split(".")[1]] for k in prong_paths if k.split(".")[1] in hd}
+    params.update({k: v for k, v in _flat(P, "prongs.profile").items() if not k.split(".")[2].startswith("_")})
+    n = len(prong_ang)
+    split = P["split"] is not None
+    n_parts = 2 * n if split else n
+    named, solids, first_C = [], [], None
+    try:
+        for i, a in enumerate(prong_ang):
+            res = PR.build_prong(H, P, a, root, rise, z_v, root_max, halo=halo_on, via=via_fn(a) if via_fn else (),
+                                 seat_ok=lambda sol: sol.cut(stone_cutter).isValid())
+            claws = [r for r in res if not r[1].get("stem")]
+            stem = next((r[0] for r in res if r[1].get("stem")), None)
+            solids += [r[0] for r in res]
+            for j, (cs, info) in enumerate(claws):
+                k = 2 * i + j if split else i
+                solid = cs
+                if stem is not None:  # this twin's half of the shared stem (tangential half-space)
+                    box = cq.Solid.makeBox(40, 20, 60, V(-20, 0 if info["lateral"] > 0 else -20, -30)).rotate(
+                        V(0, 0, 0), V(0, 0, 1), math.degrees(a))
+                    solid = cs.fuse(stem.intersect(box)).clean()
+                C = info["C"]
+                first_C = first_C or C
+                line = info["centreline"]
+                anchors = {}
+                for nm in ("root", "stem_start", "seat_bottom", "seat_top", "bend_end"):
+                    if nm in C.marks:
+                        anchors[nm] = [round(float(c), 4) for c in PR._to3d(C.P[C.marks[nm]], a, info["lateral"])]
+                anchors["tip"] = [round(float(c), 4) for c in info["tip"]]
+                named.append({"id": f"prong[{k}]", "kind": "metal", "solid": solid,
+                              "spec_paths": list(prong_paths) + PROFILE_PATHS
+                              + (["prongs.profile.split.gap", "prongs.profile.split.twin_d"] if split else []),
+                              "params": dict(params),
+                              "derived": {"angle_deg": round(math.degrees(a) % 360, 2),
+                                          "residual_after_seat": round(hd["prong_d"] - hd["seat_overlap"], 3),
+                                          "profile": {"tip_style": P["tip"]["style"], "section": P["cross_section"]["shape"],
+                                                      "split": split, "twin": (["+", "-"][j] if split else None)},
+                                          "centreline": [[round(float(c), 4) for c in p] for p in line]},
+                              "shared_with": [f"prong[{q}]" for q in range(n_parts) if q != k],
+                              "anchors": anchors})
+        rail = None
+        if P["rail"] is not None:
+            if halo_on:
+                raise PR.ProfileError("PRONG_RAIL_WITH_HALO", "prongs.profile.rail and hidden_halo both want the space "
+                                      "under the girdle", "drop prongs.profile.rail (the halo rail is the basket)")
+            Cr = first_C
+            rho_at_z = lambda z: float(np.interp(z, Cr.P[Cr.marks["stem_start"]:, 1], Cr.P[Cr.marks["stem_start"]:, 0]))
+            rs, rinfo = PR.rail_solid(H, P, n, rot0, rho_at_z)
+            rail = {"id": "gallery[1]", "kind": "metal", "solid": rs,
+                    "spec_paths": ["prongs.profile.rail.style", "prongs.profile.rail.drop", "prongs.profile.rail.wire_d",
+                                   "prongs.profile.rail.sag"],
+                    "params": {f"prongs.profile.rail.{k}": v for k, v in P["rail"].items()},
+                    "derived": {k: round(v, 3) for k, v in rinfo.items()}, "shared_with": [],
+                    "anchors": {"center": [0, 0, round(rinfo["z"], 4)]}}
+    except PR.ProfileError as e:
+        raise BuildError(e.code, e.message, e.hint)
+    return named, rail, solids
+
+
 # ------------------------------------------------------------------ builder
 def ring_engagement(spec):
+    if (spec.get("prongs") or {}).get("profile") is not None:
+        return _ring_engagement_profiled(spec)
     from . import sizes
     circ_in = sizes.inner_circumference(spec["size"])
     r_in = circ_in / (2 * math.pi)
@@ -488,6 +606,376 @@ def ring_engagement(spec):
         cutters.append(melee(m["d"], m["center"], m["axis"], scale=1.01))
     _dbg("fuse")
     metal = metal.cut(*cutters).clean()
+    _dbg("stone cut")
+    sol = metal.Solids()
+    if len(sol) != 1 or not metal.isValid():
+        raise BuildError("METAL_NOT_ONE_SOLID", f"metal has {len(sol)} solids / valid={metal.isValid()}",
+                         "a bead or rail is floating; check hidden_halo / pave offsets")
+    metal = sol[0] if len(sol) == 1 else metal
+
+    # --- named parts (segmentation for gate / annotations)
+    cath_box = []
+    z_cath = shank.r_out(sh["shoulder_deg"]) * math.cos(math.radians(sh["shoulder_deg"]))
+    for sgn, nm in ((1, "cathedral[0]"), (-1, "cathedral[1]")):
+        box = cq.Solid.makeBox(20, 10, 20, V(0 if sgn > 0 else -20, -5, z_cath))
+        cath_box.append((nm, box))
+    centre_cut = cutters[0]
+    band_part = shank_cut.cut(*[b for _, b in cath_box]).clean()
+    named.insert(0, {"id": "shank", "kind": "metal", "solid": band_part,
+                     "spec_paths": ["shank.width_back", "shank.width_shoulder", "shank.thickness_back",
+                                    "shank.thickness_shoulder", "shank.comfort_fit", "shank.section_exponent",
+                                    "size.inner_circumference_mm"],
+                     "params": {f"shank.{k}": sh[k] for k in ("width_back", "width_shoulder", "thickness_back",
+                                                               "thickness_shoulder", "comfort_fit", "section_exponent")}
+                     | {"size.inner_circumference_mm": round(circ_in, 3)},
+                     "derived": {"inner_diameter": round(2 * r_in, 3), "profile_knots_deg_r": shank.knots},
+                     "shared_with": [], "anchors": {"top": [0, 0, round(z_bridge, 4)], "bottom": [0, 0, round(-shank.r_out(180), 4)]}})
+    for i, (nm, box) in enumerate(cath_box):
+        named.insert(1 + i, {"id": nm, "kind": "metal", "solid": shank_cut.intersect(box).clean(),
+                             "spec_paths": ["shank.bridge_thickness", "shank.width_top", "shank.shoulder_deg",
+                                            "shank.cathedral.sweep", "shank.cathedral.crest_overlap"],
+                             "params": {"shank.bridge_thickness": sh["bridge_thickness"], "shank.width_top": sh["width_top"],
+                                        "shank.shoulder_deg": sh["shoulder_deg"], "shank.cathedral.sweep": sh["cathedral"]["sweep"],
+                                        "shank.cathedral.crest_overlap": sh["cathedral"]["crest_overlap"]},
+                             "derived": {"crest_deg": round(th_a, 3), "crest_r": round(math.hypot(r_l, z_crest), 3)},
+                             "shared_with": ["cathedral[1]" if i == 0 else "cathedral[0]"],
+                             "anchors": {"crest": [round((1 if i == 0 else -1) * r_l, 4), 0, round(z_crest, 4)]}})
+    _dbg("cathedral parts")
+    for p in named:
+        if p["id"].startswith("prong"):
+            p["solid"] = p["solid"].cut(*cutters).clean()
+    if rail_cut is not None:
+        named.append({"id": "halo_rail", "kind": "metal", "solid": rail_cut.cut(centre_cut).clean(),
+                      "spec_paths": ["hidden_halo.rail_thickness", "hidden_halo.drop", "hidden_halo.rail_face_overlap"],
+                      "params": {"hidden_halo.rail_thickness": ha["rail_thickness"], "hidden_halo.drop": ha["drop"],
+                                 "hidden_halo.rail_face_overlap": ha["rail_face_overlap"]},
+                      "derived": {"face_radius": round(r_seat - pd / 2 + ha["rail_face_overlap"], 3)},
+                      "shared_with": [], "anchors": {"center": [0, 0, round(gb - ha["drop"], 4)]}})
+    for k, (b, bm) in enumerate(zip(beads, bead_meta)):
+        blk = "hidden_halo" if bm["host"] == "halo_rail" else "pave"
+        named.append({"id": f"bead[{k}]", "kind": "metal", "solid": b,
+                      "spec_paths": [f"{blk}.bead_d"] + ([f"{blk}.bead_offset"] if blk == "hidden_halo" else ["pave.bead_overlap", "pave.bead_sink"]),
+                      "params": {f"{blk}.bead_d": bm["d"]}, "derived": {"between": bm["between"], "host": bm["host"]},
+                      "shared_with": [], "anchors": {"center": [round(c, 4) for c in bm["center"]]}})
+    named.append({"id": "stone[0]", "kind": "stone", "solid": centre,
+                  "spec_paths": ["stone.carat", "stone.diameter", "head.culet_clearance"],
+                  "params": {"stone.carat": st.get("carat"), "stone.diameter": st.get("diameter"),
+                             "head.culet_clearance": hd["culet_clearance"]},
+                  "derived": {"diameter_mm": round(D, 3), "z_girdle": round(z_g, 3)}, "shared_with": [],
+                  "anchors": {"table": [0, 0, round(gd["z_table"], 4)], "girdle": [0, 0, round(z_g, 4)],
+                              "culet": [0, 0, round(gd["z_culet"], 4)]}})
+    for m, s in zip(halo_meta + pave_meta, stones[1:]):
+        blk = "hidden_halo" if m["id"].startswith("halo") else "pave"
+        named.append({"id": m["id"], "kind": "stone", "solid": s,
+                      "spec_paths": [f"{blk}.stone_d" if blk == "hidden_halo" else "pave.d_start", f"{blk}.girdle_depth"],
+                      "params": {"d_mm": m["d"]}, "derived": {k: v for k, v in m.items() if k not in ("id",)},
+                      "shared_with": [], "anchors": {"girdle": [round(c, 4) for c in m["center"]]}})
+
+    _dbg("part cuts")
+    sg_c = sg or 3.52
+    ct_centre = centre.Volume() / 1000 * sg_c * 5
+    schedule[0]["carat_each"] = round(ct_centre, 3)
+    total_ct = sum((r["carat_each"] or 0) * r["count"] for r in schedule)
+    melee_n = sum(r["count"] for r in schedule[1:])
+    meta = {
+        "inner_diameter": 2 * r_in, "inner_circumference": circ_in,
+        "band_width": sh["width_back"], "band_thickness": sh["thickness_back"],
+        "shank": {k: sh[k] for k in ("width_top", "width_shoulder", "width_back", "thickness_back",
+                                      "thickness_shoulder", "bridge_thickness", "comfort_fit")},
+        "stone_diameter": D, "stone_carat": st.get("carat"), "prongs": n, "prong_d": pd, "tip_d": tip_d,
+        "setting_height_above_finger": gd["z_table"] - r_in, "z_girdle": z_g, "seat_overlap": ov,
+        "culet_above_bridge": hd["culet_clearance"], "metal": spec["metal"],
+        "stone_schedule": schedule, "melee_count": melee_n, "total_carat_model": round(total_ct, 3),
+        "halo": {"count": len(halo_meta), "d": ha["stone_d"]} if halo_on else None,
+        "pave": {"count": len(pave_meta), "diameters_per_side": diams if pave_on else None} if pave_on else None,
+        "beads": len(beads),
+    }
+    frames = [{"d": D, "center": [0.0, 0.0, z_g], "axis": [0.0, 0.0, 1.0]}] + \
+        [{"d": m["d"], "center": m["center"], "axis": m["axis"]} for m in halo_meta + pave_meta]
+    return {"metal": metal, "stones": stones, "meta": meta, "parts": named, "stone_frames": frames}
+
+
+def _ring_engagement_profiled(spec):
+    """ring.engagement with prongs.profile (shaped claws, jkit/prongs.py). Kept apart from ring_engagement so the
+    legacy round-wire path stays the exact code that built the delivered rings: OCCT booleans here depend on process
+    heap state, so even an equivalent refactor of that function changed ring-02's metal.step bytes."""
+    from . import sizes
+    circ_in = sizes.inner_circumference(spec["size"])
+    r_in = circ_in / (2 * math.pi)
+    sh = _merged(SHANK_DEFAULTS, spec.get("shank"))
+    hd = _merged(HEAD_DEFAULTS, spec.get("head"))
+    halo_on = spec.get("hidden_halo") is not None
+    pave_on = spec.get("pave") is not None
+    ha = _merged(HALO_DEFAULTS, spec.get("hidden_halo")) if halo_on else None
+    pv = _merged(PAVE_DEFAULTS, spec.get("pave")) if pave_on else None
+    st = spec["stone"]
+    material = st.get("material", "diamond")
+    sg = data.gem_sg(material)
+    D = st.get("diameter") or data.round_diameter_for_carat(st["carat"])
+    cg = gem_dims(D)
+    R = D / 2
+
+    # --- vertical stack: bridge -> culet -> girdle
+    z_bridge = r_in + sh["bridge_thickness"]
+    z_culet = z_bridge + hd["culet_clearance"]
+    z_g = z_culet + cg["pav"] + cg["girdle"] / 2
+    centre, gd = parts.gem_round_brilliant(D, z_g)
+    gb, gt = gd["z_girdle_bot"], gd["z_girdle_top"]
+
+    # --- head geometry
+    n = int(hd["prongs"])
+    pd, tip_d = hd["prong_d"], hd["tip_d"]
+    ov = hd["seat_overlap"]
+    r_seat = R + pd / 2 - ov
+    z_tip = gt + hd["tip_over_crown"] * gd["crown_height"]
+    crown_ang = math.atan2(gd["crown_height"], R - gd["table_radius"])
+    r_tip = parts.crown_radius_at(gd, z_tip) + (tip_d / 2 - hd["tip_bite"]) / math.sin(crown_ang)
+    r_l, gw = hd["gallery_radius"], hd["gallery_wire_d"]
+    z_l = gb - hd["gallery_drop"]
+    if parts.pavilion_radius_at(gd, z_l + gw / 2) + 0.3 > r_l - gw / 2:
+        raise BuildError("GALLERY_HITS_PAVILION", "lower gallery ring is too close to the pavilion",
+                         "increase head.gallery_radius or head.gallery_drop")
+    rot0 = math.radians(hd["prong_rotation_deg"])
+    prong_ang = [rot0 + 2 * math.pi * i / n for i in range(n)]
+
+    # --- shank with the arch crest under the gallery ring (crest sinks crest_overlap into the ring)
+    z_crest = z_l - gw / 2 + sh["cathedral"]["crest_overlap"]
+    th_a = math.degrees(math.atan2(r_l, z_crest))
+    shank = Shank(r_in, sh, arch_peak=(th_a, math.hypot(r_l, z_crest)))
+    _T0[0] = time.time()
+    shank_solid = shank.solid()
+    _dbg("shank loft")
+
+    named, stones, cutters_final = [], [centre], []
+    schedule = [{"position": "centre", "part": "stone[0]", "shape": "round brilliant", "d_mm": round(D, 2),
+                 "count": 1, "carat_each": None}]
+
+    # --- prongs: foot on the gallery ring -> knee -> vertical under the seat -> bearing -> claw tip
+    prong_solids = []
+    z_seat_low = gb - (pd + ov)
+    prof = (spec.get("prongs") or {}).get("profile")
+    prong_paths = ["head.prong_d", "head.tip_d", "head.tip_bite", "head.seat_overlap", "head.tip_over_crown",
+                   "head.prong_rotation_deg", "head.prongs"]
+    rail_part = None
+    halo_top = halo_skirt = None
+    if halo_on:
+        hd_ = gem_dims(ha["stone_d"])
+        z_h_ = gb - ha["drop"]
+        tl_ = math.radians(ha["tilt_deg"])
+        halo_skirt = z_h_ - (ha["stone_d"] / 2) * math.cos(tl_) - 0.12
+        halo_top = z_h_ + (ha["stone_d"] / 2) * math.cos(tl_) + ha["rail_top_margin"]
+    z_v = z_seat_low if halo_skirt is None else min(z_seat_low, halo_skirt)
+    named_prongs, rail_part, prong_solids = prong_profile_parts(
+        spec, gd, hd, prong_ang, (r_l + 0.15, z_l), z_v, 0.8 * gw, halo_on, halo_top, prong_paths, rot0,
+        halo_zone=(halo_skirt, halo_top) if halo_on else None)
+    named += named_prongs
+    gallery = parts.torus(r_l, gw / 2, z_l)
+    named.append({"id": "gallery", "kind": "metal", "solid": gallery,
+                  "spec_paths": ["head.gallery_wire_d", "head.gallery_radius", "head.gallery_drop"],
+                  "params": {"head.gallery_wire_d": gw, "head.gallery_radius": r_l, "head.gallery_drop": hd["gallery_drop"]},
+                  "derived": {"z": round(z_l, 3)}, "shared_with": [], "anchors": {"center": [0, 0, round(z_l, 4)]}})
+    if rail_part is not None:
+        named.append(rail_part)
+        prong_solids.append(rail_part["solid"])
+
+    beads, bead_meta = [], []
+    host_cuts = {"shank": [], "rail": []}
+
+    # --- hidden halo
+    rail = None
+    halo_meta = []
+    if halo_on:
+        dh = ha["stone_d"]
+        hg = gem_dims(dh)
+        N = int(ha["count"])
+        r_face = r_seat - pd / 2 + ha["rail_face_overlap"]
+        z_h = gb - ha["drop"]
+        tilt = math.radians(ha["tilt_deg"])
+        if N % n:
+            raise BuildError("HALO_COUNT", f"hidden_halo.count {N} must be a multiple of head.prongs {n}: the "
+                             "stones sit in groups between the prongs", f"try {n * max(1, round(N / n))}")
+        m = N // n                      # stones per prong sector
+        rho = r_face - ha["girdle_depth"] - hg["girdle"] / 2
+        gap = ha["gap"]
+        if gap < ha["min_gap"]:
+            raise BuildError("HALO_GAP", f"hidden_halo.gap {gap} < min_gap {ha['min_gap']}")
+        alpha = 2 * math.asin(min(1.0, (dh + gap) / (2 * rho)))
+        sector = 2 * math.pi / n
+        if (m - 1) * alpha + alpha > sector + 1e-9 and m > 1:
+            raise BuildError("HALO_DOES_NOT_FIT", f"{m} x {dh} mm per prong sector do not fit at rail radius {rho:.2f} mm",
+                             f"fewer stones (count {n * (m - 1)}) or smaller hidden_halo.stone_d")
+        # stone next to a prong: the prong is its shared claw. Top-view overlap of the prong on that girdle.
+        delta = sector / 2 - (m - 1) * alpha / 2
+        prong_edge = r_seat * math.sin(delta) - pd / 2
+        prong_ov = hg["R"] - prong_edge
+        if prong_ov < 0.15 * pd:
+            raise BuildError("HALO_PRONG_OVERLAP", f"the centre prong overlaps the neighbouring halo girdle by "
+                             f"{prong_ov:.3f} mm (< 15% of prong {pd} mm)", "larger hidden_halo.stone_d or smaller gap")
+        if prong_edge < 0.0:
+            raise BuildError("HALO_UNDER_PRONG", "a halo stone would sit behind a prong", "fewer/smaller halo stones")
+        tilt = math.radians(ha["tilt_deg"])
+        # stone must stay clear of the centre pavilion (>= min_gap measured perpendicular to the pavilion)
+        top_pt_r = rho - (dh / 2) * math.sin(tilt)
+        top_pt_z = z_h + (dh / 2) * math.cos(tilt)
+        rp = parts.pavilion_radius_at(gd, top_pt_z)
+        perp = (top_pt_r - rp) * math.sin(math.atan2(gd["pavilion_depth"], R))
+        if perp < ha["min_gap"]:
+            raise BuildError("HALO_HITS_PAVILION", f"halo stones reach {perp:.3f} mm from the centre pavilion "
+                             f"(need >= {ha['min_gap']})", "increase hidden_halo.drop (sit the halo lower)")
+        z_top = z_h + (dh / 2) * math.cos(tilt) + ha["rail_top_margin"]  # just above the upper girdle edge
+        # rail foot tapers onto the gallery ring and ends INSIDE the ring wire (|r - r_l| < 0.75 x wire radius at
+        # the ring equator), so no flat face hovers over the ring or the arch crests (no razor investment gaps)
+        r_rin = r_face - ha["rail_thickness"]
+        z_skirt = z_h - (dh / 2) * math.cos(tilt) - 0.12
+        fr = 0.75 * gw / 2
+        if z_skirt <= z_l + 0.1:
+            raise BuildError("HALO_RAIL_FOOT", "the halo stones reach down to the gallery ring",
+                             "increase head.gallery_drop or reduce hidden_halo.drop")
+        prof = cq.Workplane("XZ").polyline([(r_l - fr, z_l), (r_l + fr, z_l), (r_face, z_skirt), (r_face, z_top),
+                                            (r_rin, z_top), (r_rin, z_skirt)]).close()
+        rail = prof.revolve(360, (0, 0, 0), (0, 1, 0)).val()
+        bd = ha["bead_d"]
+        angles = []
+        for j in range(n):
+            mid = rot0 + sector * (j + 0.5)
+            angles += [mid + (k - (m - 1) / 2) * alpha for k in range(m)]
+        for k, ph in enumerate(angles):
+            ax = np.array([math.cos(ph) * math.cos(tilt), math.sin(ph) * math.cos(tilt), math.sin(tilt)])
+            c = np.array([rho * math.cos(ph), rho * math.sin(ph), z_h])
+            stones.append(melee(dh, c, ax))
+            host_cuts["rail"].append(seat_cutter(dh, c, ax, clear_h=1.4))
+            halo_meta.append({"id": f"halo[{k}]", "d": dh, "center": c.tolist(), "axis": ax.tolist(),
+                              "angle_deg": round(math.degrees(ph) % 360, 2)})
+        half = rho * math.sin(alpha / 2)
+        vb = ha["bead_offset"]
+        if vb is None:  # as close to the stone mid-height as the upper/lower pair allows
+            vb = 0.2
+        o = hg["R"] + bd / 2 - math.hypot(half, vb)
+        if m > 1 and o < ha["bead_overlap"] * bd:
+            raise BuildError("HALO_BEAD_OVERLAP", f"halo beads overlap the girdles by {o:.3f} mm < "
+                             f"{ha['bead_overlap']} x bead_d", "larger hidden_halo.bead_d, smaller gap or bead_offset")
+        for j in range(n):
+            for k in range(m - 1):
+                i0 = j * m + k
+                gph = (angles[i0] + angles[i0 + 1]) / 2
+                for sgn in (1, -1):
+                    p = np.array([r_face * math.cos(gph), r_face * math.sin(gph), z_h + sgn * vb])
+                    beads.append(bead(p, bd))
+                    bead_meta.append({"center": p.tolist(), "d": bd, "host": "halo_rail",
+                                      "between": [f"halo[{i0}]", f"halo[{i0 + 1}]"]})
+        hc = melee_carat(dh, sg)
+        schedule.append({"position": "hidden halo", "part": "halo[*]", "shape": "round brilliant", "d_mm": dh,
+                         "count": N, "carat_each": round(hc, 4)})
+
+    # --- pavé shoulders
+    pave_meta = []
+    if pave_on:
+        a_tab, s_tab = shank.arc_table(pv["start_deg"], pv["end_deg"] + 15)
+        s_of = lambda a: float(np.interp(a, a_tab, s_tab))
+        a_of = lambda s: float(np.interp(s, s_tab, a_tab))
+        s_end = s_of(pv["end_deg"])
+        diams = pv["stones"]
+        if diams is None:  # graduate d_start -> d_end until the row reaches end_deg
+            k = 0
+            while True:
+                cnt = k + 1
+                ds = [pv["d_start"] + (pv["d_end"] - pv["d_start"]) * (i / max(cnt - 1, 1)) for i in range(cnt)]
+                L = sum(ds) + pv["gap"] * (cnt - 1)
+                if L > s_end:
+                    cnt -= 1
+                    break
+                k += 1
+                if k > 60:
+                    break
+            diams = [round(pv["d_start"] + (pv["d_end"] - pv["d_start"]) * (i / max(cnt - 1, 1)), 3) for i in range(cnt)]
+        if not diams:
+            raise BuildError("PAVE_EMPTY", "no pavé stone fits between start_deg and end_deg",
+                             "widen pave.start_deg..end_deg or use smaller d_start")
+        pos, s = [], 0.0
+        for i, d in enumerate(diams):
+            s += d / 2 if i == 0 else (diams[i - 1] / 2 + pv["gap"] + d / 2)
+            pos.append(s)
+            s += 0
+        bd, bo = pv["bead_d"], pv["bead_overlap"]
+        sides = [1, -1] if pv["sides"] == 2 else [1]
+        idx = 0
+        for sgn in sides:
+            for i, (d, sc) in enumerate(zip(diams, pos)):
+                th = sgn * a_of(sc)
+                p, nrm = shank.surface(th)
+                g = gem_dims(d)
+                if shank.width(th) / 2 < g["R"] + 0.4:
+                    raise BuildError("PAVE_TOO_WIDE", f"{d} mm stone at {abs(th):.1f} deg leaves < 0.40 mm border "
+                                     f"(shank width {shank.width(th):.2f})", "smaller pave stones or a wider shank")
+                c = p - nrm * (pv["girdle_depth"] + g["girdle"] / 2)
+                stones.append(melee(d, c, nrm))
+                host_cuts["shank"].append(seat_cutter(d, c, nrm, clear_h=1.6, drill_frac=pv["drill_frac"],
+                                                      drill_depth=pv["drill_depth"]))
+                pave_meta.append({"id": f"pave_stone[{idx}]", "d": d, "center": c.tolist(), "axis": nrm.tolist(),
+                                  "theta_deg": round(th, 3), "side": "right" if sgn > 0 else "left"})
+                idx += 1
+            # beads: before the first stone, between neighbours, after the last stone
+            gaps = [(None, 0)] + [(i, i + 1) for i in range(len(diams) - 1)] + [(len(diams) - 1, None)]
+            for a_i, b_i in gaps:
+                da = diams[a_i] if a_i is not None else None
+                db = diams[b_i] if b_i is not None else None
+                if a_i is None:
+                    s_mid = pos[0] - db / 2 - pv["gap"] / 2
+                    halfs = [db / 2 + pv["gap"] / 2]
+                    radii = [db / 2]
+                elif b_i is None:
+                    s_mid = pos[-1] + da / 2 + pv["gap"] / 2
+                    halfs = [da / 2 + pv["gap"] / 2]
+                    radii = [da / 2]
+                else:
+                    s_mid = pos[a_i] + da / 2 + pv["gap"] / 2
+                    halfs = [da / 2 + pv["gap"] / 2, db / 2 + pv["gap"] / 2]
+                    radii = [da / 2, db / 2]
+                # lateral offset: as close to the centreline as the pair allows without merging (gap
+                # pave.bead_pair_gap); then every neighbour's girdle must be overlapped by >= bead_overlap x bead_d
+                y_b = bd / 2 + pv["bead_pair_gap"] / 2
+                for r, h in zip(radii, halfs):
+                    o = r + bd / 2 - math.hypot(h, y_b)
+                    if o < bo * bd:
+                        raise BuildError("PAVE_BEAD_OVERLAP", f"bead next to the {2 * r:.2f} mm stone overlaps its girdle "
+                                         f"by {o:.3f} mm < {bo} x bead_d", "smaller pave.gap or larger pave.bead_d")
+                th = sgn * a_of(s_mid)
+                p, nrm = shank.surface(th)
+                for lat in (1, -1):
+                    q = p + np.array([0, lat * y_b, 0]) - nrm * pv["bead_sink"]
+                    beads.append(bead(q, bd))
+                    bead_meta.append({"center": q.tolist(), "d": bd, "host": "shank",
+                                      "between": [f"pave_stone[{idx - len(diams) + j}]" for j in (a_i, b_i) if j is not None]})
+        by_d = {}
+        for d in diams:
+            by_d[d] = by_d.get(d, 0) + len(sides)
+        for d in sorted(by_d, reverse=True):
+            schedule.append({"position": "pavé shoulders", "part": "pave_stone[*]", "shape": "round brilliant",
+                             "d_mm": d, "count": by_d[d], "carat_each": round(melee_carat(d, sg), 4)})
+
+    # --- boolean assembly
+    _dbg("layout + primitives")
+    shank_cut = shank_solid.cut(*host_cuts["shank"]).clean() if host_cuts["shank"] else shank_solid
+    rail_cut = rail.cut(*host_cuts["rail"]).clean() if rail is not None and host_cuts["rail"] else rail
+    _dbg("seat cuts")
+    def _cutters():
+        cs = [parts.gem_round_brilliant(D, z_g, scale=1.01)[0]]
+        for m in halo_meta + pave_meta:
+            cs.append(melee(m["d"], m["center"], m["axis"], scale=1.01))
+        return cs
+    cutters = _cutters()
+    # shaped claws: each lofted claw is seated on the centre stone on its own (checked valid, see prongs.ATTEMPTS)
+    # and fused to the body already cut by the centre stone; the melee are cut last. A single global cut through
+    # fused B-spline claws was fragile in OCCT, and pre-cutting claws by the melee too left coincident seat faces
+    # (internal faces in the STL)
+    others = [gallery] + ([rail_cut] if rail_cut is not None else []) + beads
+    body = _clean(shank_cut.fuse(*others), True)
+    body = _clean(body.cut(cutters[0]), True)
+    seated = [_seat(ps, cutters[:1]) for ps in prong_solids]
+    _dbg("claws seated")
+    metal = _clean(body.fuse(*seated), True)
+    if len(cutters) > 1:
+        metal = _clean(metal.cut(*cutters[1:]), True)
     _dbg("stone cut")
     sol = metal.Solids()
     if len(sol) != 1 or not metal.isValid():

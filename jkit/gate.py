@@ -172,6 +172,7 @@ def run_gate(spec_path, build_first=False):
     base = os.path.dirname(spec_path)
     out = os.path.join(base, "out")
     spec = json.load(open(spec_path))
+    profiled = (spec.get("prongs") or {}).get("profile") is not None  # shaped claws: extra prong measurements
     did = spec.get("id")
     rules, sha, locked = load_rules(find_rules_dir(base))
     G = Gate(rules)
@@ -312,9 +313,22 @@ def run_gate(spec_path, build_first=False):
             if big:
                 for rn in ("tip", "shaft"):
                     G.cmp("wall.prong_tip_ge_1ct", w[rn]["stat"], part=f"{k}.{rn}")
-            nominal = _pct(th[regions["shaft"]], 50)  # uncut wire width (shaft median)
+            # shaped claws (prongs.profile): uncut prong width AT the seat: chords from the prong's flanks (normal ~tangential about the stone axis)
+            # cross the prong beside the bearing notch, so their median is the local wire width there. Equals the
+            # shaft median for a uniform round wire; stays right for a claw that tapers or flares along its stem.
+            P_ = pts[idx]
+            et = np.stack([-P_[:, 1], P_[:, 0], np.zeros(len(P_))], 1)
+            et /= np.maximum(np.linalg.norm(et, axis=1), 1e-9)[:, None]
+            flank = regions["seat"] & (np.abs((nrm[idx] * et).sum(1)) > 0.8)
+            nb = int((~np.isnan(th[flank])).sum())
+            if profiled and nb >= 10:
+                nominal, nom_src = _pct(th[flank], 50), f"seat flank median, {nb} rays"
+            else:
+                nominal, nom_src = _pct(th[regions["shaft"]], 50), "shaft median"
+            if profiled:
+                w["seat"]["nominal"], w["seat"]["nominal_from"] = _r(nominal), nom_src
             depth = 1 - w["seat"]["stat"] / nominal if (w["seat"]["stat"] and nominal == nominal) else None
-            G.cmp("seat.depth_fraction", depth, part=k, note=f"nominal prong width (shaft median) {nominal:.3f} mm")
+            G.cmp("seat.depth_fraction", depth, part=k, note=f"nominal prong width ({nom_src}) {nominal:.3f} mm")
             # retention, top view
             above = pts[idx][regions["tip"]]
             if len(above):
@@ -343,6 +357,8 @@ def run_gate(spec_path, build_first=False):
     _dbg('if st0 is not None:')
     if st0 is not None:
         G.cmp("retention.min_prongs", len(retaining), note=f"retaining: {retaining}")
+        if profiled:
+            meas["prong_sections"] = _prong_sections(mesh, pj, part_names, st0)
     if melee or spec.get("type") == "ring.engagement":
         _dbg("# --- multi-stone / shank checks")
         _multi_stone_checks(G, spec, mesh, scene, part_names, pts, nrm, lab, walls, stone_info, r_in, meas, M)
@@ -356,6 +372,85 @@ def run_gate(spec_path, build_first=False):
     meas["walls"] = walls
     meas["region_statistic"] = M["region_statistic"]
     return _finish(G, res, meas, t0)
+
+
+def _prong_sections(mesh, pj, part_names, st0):
+    """Thinnest point of every prong, measured on the fused metal: the mesh is cut by planes perpendicular to the prong
+    centreline (parts.json derived.centreline, else its anchors in path order) every ~0.15 mm; the cut loop around
+    the centreline point gives the section's minimum caliper width (its thinnest dimension) and its extent.
+    Informational (reported, not a rule): the wall.* rules stay the owner's p10 ray statistics."""
+    from scipy.spatial import ConvexHull
+    rows = {r["id"]: r for r in pj.get("parts", [])}
+    out = {}
+    angs = np.linspace(0, np.pi, 90, endpoint=False)
+    dirs = np.stack([np.cos(angs), np.sin(angs)], 1)
+    for k in part_names:
+        if not k.startswith("prong") or k not in rows:
+            continue
+        r = rows[k]
+        line = (r.get("derived") or {}).get("centreline") or list((r.get("anchors") or {}).values())
+        L = np.asarray(line, float)
+        if len(L) < 2:
+            continue
+        seg = np.linalg.norm(np.diff(L, axis=0), axis=1)
+        L = L[np.r_[True, seg > 1e-6]]
+        s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L, axis=0), axis=1))]
+        lo, hi = L.min(0) - 1.6, L.max(0) + 1.6
+        tc = mesh.triangles_center
+        near = np.where(np.all((tc > lo) & (tc < hi), axis=1))[0]
+        if not len(near):
+            continue
+        sub = mesh.submesh([near], append=True)
+        st = []
+        for sv in np.arange(0.1, s[-1] - 0.05, 0.15):
+            p = np.array([np.interp(sv, s, L[:, j]) for j in range(3)])
+            t = np.array([np.interp(sv + 0.02, s, L[:, j]) - np.interp(sv - 0.02, s, L[:, j]) for j in range(3)])
+            if np.linalg.norm(t) < 1e-9:
+                continue
+            t /= np.linalg.norm(t)
+            sec = sub.section(plane_origin=p, plane_normal=t)
+            if sec is None:
+                continue
+            e1 = np.cross(t, [0, 0, 1.0] if abs(t[2]) < 0.9 else [1.0, 0, 0])
+            e1 /= np.linalg.norm(e1)
+            e2 = np.cross(t, e1)
+            best = None
+            for loop in sec.discrete:
+                q = np.stack([(loop - p) @ e1, (loop - p) @ e2], 1)
+                if len(q) < 4:
+                    continue
+                # point-in-polygon (even-odd) for the origin
+                x0, y0, x1, y1 = q[:-1, 0], q[:-1, 1], q[1:, 0], q[1:, 1]
+                cr = ((y0 > 0) != (y1 > 0)) & (0 < (x1 - x0) * (0 - y0) / np.where(y1 - y0 == 0, 1e-12, y1 - y0) + x0)
+                if cr.sum() % 2 == 1:
+                    area = 0.5 * abs(np.sum(x0 * y1 - x1 * y0))
+                    if best is None or area < best[1]:
+                        best = (q, area)
+            if best is None:
+                continue
+            q = best[0]
+            try:
+                hq = q[ConvexHull(q).vertices]
+            except Exception:
+                continue
+            proj = hq @ dirs.T
+            wid = proj.max(0) - proj.min(0)
+            st.append((round(float(sv), 3), round(float(p[2]), 3), round(float(wid.min()), 3), round(float(wid.max()), 3)))
+        if not st:
+            continue
+        A = np.array(st)
+        s_end = s[-1]
+        above = (A[:, 1] > st0["z_girdle_hi"]) & (A[:, 0] < s_end - 0.5)  # the last 0.5 mm is the rounded point
+        seat = (A[:, 1] >= st0["z_girdle_lo"]) & (A[:, 1] <= st0["z_girdle_hi"])
+        sh = A[:, 1] < st0["z_girdle_lo"] - 0.3
+        out[k] = {"tip_min_width": _r(A[above, 2].min()) if above.any() else None,
+                  "seat_min_width": _r(A[seat, 2].min()) if seat.any() else None,
+                  "shaft_min_width": _r(A[sh, 2].min()) if sh.any() else None,
+                  # lowest stretch of the shaft whose cut is the prong alone (not merged with a rail/ring: < 2.2 mm)
+                  "base_width": _r(np.median(A[sh & (A[:, 3] < 2.2), 2][:3])) if (sh & (A[:, 3] < 2.2)).any() else None,
+                  "point_width": _r(A[A[:, 0] >= s_end - 0.5, 2][0]) if (A[:, 0] >= s_end - 0.5).any() else None,
+                  "length_mm": _r(s_end), "stations": [list(x) for x in st]}
+    return out
 
 
 WALL_RULE = {"band": "wall.band", "shank": "wall.band", "gallery": "wall.gallery", "cathedral": "wall.cathedral",

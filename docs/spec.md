@@ -90,6 +90,52 @@ Named parts: `shank`, `cathedral[0..1]`, `prong[i]`, `gallery`, `halo_rail`, `be
 `pave_stone[i]`. Outputs: `stone_0.stl` (centre) + `melee.stl` (all melee); `report.json.stone_frames` (d, centre,
 axis per stone) and `meta.stone_schedule` (the drawing's stone table).
 
+## prongs (shaped claws; ring.solitaire and ring.engagement)
+Leave the block out and claws are the legacy round wire (cylinders + sphere joints, ball tips): every existing spec
+builds byte-identically. With `prongs.profile` each claw is ONE smooth loft (`jkit/prongs.py`, OCCT ThruSections) through
+cross-sections set perpendicular to a C1 centreline: root (in the gallery ring / band) → rise curve → straight stem
+through the seat → bend over the crown → tip. `head.prong_d` stays the width through the seat, `head.seat_overlap` the
+bearing bite (measured on the inner face whatever the section depth), `head.prongs` / `prong_rotation_deg` the layout.
+
+```jsonc
+"prongs": {"profile": {
+  "taper":         {"base_d": null, "tip_d": null, "ease": 1.6},   // width at the root / where the claw lies on the crown
+  "path":          {"rise_deg": 45, "splay_deg": 0, "bend_radius": 0.45, "pavilion_clearance": 0.2},
+  "cross_section": {"shape": "round", "aspect": 1.0, "ridge": 0.5},  // round | oval | knife_edge | tapered_square
+  "tip":           {"style": "claw", "length": 0.8, "thickness": 1.12, "point_d": 1.0, "bite": 0.05},
+                   //  ball (sphere head.tip_d) | claw (eagle, rounded point) | v_tip (ridged, pointed) | flat_tab
+  "split":         {"gap": 0.6, "twin_d": null, "below_girdle": 0.35, "widen": 0.35},   // optional double claw
+  "rail":          {"style": "tulip", "drop": 0.9, "wire_d": 0.8, "sag": 0.45}            // optional upper gallery
+}}
+```
+- **taper**: `base_d` > `prong_d` flares the claw at its root, < thins it; `ease` shapes the transition. Beside a hidden
+  halo the stem keeps `prong_d` (the halo layout and rail are built on it), so `base_d` has no effect there.
+- **path**: the claw leaves its root at `rise_deg`, lowered automatically towards the chord when the rise would be too
+  tight to sweep (radius of curvature < 0.6 × section depth); with no room at all (a hidden halo keeps the stem vertical
+  almost down to the gallery ring) a straight round foot + knee joins root and stem. `bend_radius` is raised to ≥ 0.55 ×
+  the claw thickness so the loft cannot fold; the bend may start in the upper half of the girdle band.
+- **cross_section**: width = tangential (seen from the front of a prong), depth = width × `aspect` radial. `knife_edge`
+  = elliptical inside, flanks meeting in a ridge on the outer face, continued over a `v_tip`.
+- **tip**: claw-type tips lie on the crown: the tongue runs `length` mm along the crown from the girdle edge, dipping
+  5° towards its point (it bites `bite` mm at its end; the stone cutter seats it), then a nose (round for `claw`, pointed
+  ogive for `v_tip`, blunt for `flat_tab`) lifts 0.15 mm off the crown to an apex. `thickness` is normal to the crown
+  before the notch; for ≥ 1 ct the gate wants ≥ 1.0 mm measured in tip and shaft (`wall.prong_tip_ge_1ct`), so keep
+  `thickness` ≥ 1.1 and `point_d` ≥ 1.0 there — that, not the CAD, is what limits how fine a 1 ct claw can be.
+- **split** (double claw): the stem widens over `widen` mm into a stadium and two parallel twins (`twin_d` wide, `gap`
+  apart — a sawn slot) rise from `below_girdle` under the girdle, each with its own claw: parts `prong[2i]`, `prong[2i+1]`
+  (each carries half of the shared stem). With a hidden halo the widening must stay above the halo rail
+  (`PRONG_SPLIT_IN_HALO`).
+- **rail**: an upper gallery wire through every claw, part `gallery[1]` (gate `wall.gallery`); `tulip` sags between the
+  claws. Not with a hidden halo (`PRONG_RAIL_WITH_HALO`: the halo rail is the basket).
+
+Build errors (with `hint`): `PRONG_HITS_PAVILION`, `PRONG_PATH_TOO_TIGHT`, `PRONG_TIP_TOO_LOW`, `PRONG_TIP_TOO_SHORT`,
+`PRONG_SPLAY_WITH_HALO`, `PRONG_SPLIT_BALL`, `PRONG_SPLIT_TOO_LOW`, `PRONG_SPLIT_IN_HALO`, `PRONG_RAIL_WITH_HALO`,
+`PRONG_RAIL_HITS_PAVILION`, `PRONG_RAIL_INVALID`, `PRONG_LOFT_FAILED`, `PRONG_LOFT_INVALID`, `PRONG_SEAT_FAILED`,
+`PRONG_SECTION_UNKNOWN`. Each claw is seated (cut by the stones it touches) on its own before it is fused; an OCCT
+boolean that comes back invalid is retried with the same claw lofted through a different number of section points
+(identical to ~0.01 mm) before `PRONG_SEAT_FAILED`. `parts.json` → `prong[i].derived.centreline` records each claw's
+centreline (the gate's section profile uses it).
+
 ## Outputs and reproducibility
 Two builds of the same spec give byte-identical STEP, STL, GLB, parts.json, drawing and renders (`report.json` keeps
 timings). STEP headers carry the design name and `SOURCE_DATE_EPOCH` (default 2000-01-01); the assembly colour block is

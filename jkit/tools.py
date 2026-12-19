@@ -18,7 +18,7 @@ PKG = os.path.dirname(os.path.abspath(__file__))
 SCHEMA_PATH = os.path.join(PKG, "schema", "design.schema.json")
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,63}$")
 OUT_FILES = ("metal.step", "assembly.step", "preview.glb", "parts.json")  # + <id>.stl
-GATE_SOURCES = ("designs.py", "engagement.py", "parts.py", "drawing.py", "build.py", "gate.py", "raycast.py", "web.py", "sizes.py", "data.py", "check.py")
+GATE_SOURCES = ("designs.py", "engagement.py", "prongs.py", "parts.py", "drawing.py", "build.py", "gate.py", "raycast.py", "web.py", "sizes.py", "data.py", "check.py")
 KEEP_SNAPSHOTS = 12
 
 
@@ -105,17 +105,18 @@ def validate_spec(spec, did=None):
     return errs
 
 
-ALL_BLOCKS = ("band", "head", "shank", "hidden_halo", "pave")
+ALL_BLOCKS = ("band", "head", "shank", "hidden_halo", "pave", "prongs")
 TYPE_BLOCKS = {
-    "ring.solitaire": {"required": ["stone"], "optional": ["band", "head"],
+    "ring.solitaire": {"required": ["stone"], "optional": ["band", "head", "prongs"],
                        "instead": {"shank": "ring.solitaire uses `band`; for a shaped shank use type ring.engagement"},
-                       "description": "plain band + n-prong basket head for one round centre stone",
+                       "description": "plain band + n-prong basket head for one round centre stone; optional `prongs.profile` shapes the claws",
                        "parts": ["band", "prong[i]", "gallery", "stone[0]"], "example": "designs/ring-01-solitaire/design.json"},
-    "ring.engagement": {"required": ["stone"], "optional": ["shank", "head", "hidden_halo", "pave"],
+    "ring.engagement": {"required": ["stone"], "optional": ["shank", "head", "hidden_halo", "pave", "prongs"],
                         "instead": {"band": "ring.engagement uses `shank` (width_back/thickness_back etc.)"},
                         "description": "lofted shank (taper, cathedral arches, comfort fit) + n-prong head on a lower gallery ring"
-                                       " + optional hidden halo + optional pavé shoulders (shared beads, drilled seats)",
-                        "parts": ["shank", "cathedral[0..1]", "prong[i]", "gallery", "halo_rail", "bead[i]", "stone[0]",
+                                       " + optional hidden halo + optional pavé shoulders (shared beads, drilled seats)"
+                                       " + optional `prongs.profile` (tapered/knife-edge/split claws, claw/v/tab tips, tulip rail)",
+                        "parts": ["shank", "cathedral[0..1]", "prong[i]", "gallery", "gallery[1]", "halo_rail", "bead[i]", "stone[0]",
                                   "halo[i]", "pave_stone[i]"], "example": "designs/ring-02-cathedral-halo/design.json"},
 }
 
@@ -628,8 +629,13 @@ def t_ring_size(a):
 def t_list_types(a):
     from .designs import BUILDERS
     from . import engagement
+    from . import prongs
+    prong_defaults = {"profile": {**{k: v for k, v in prongs.PROFILE_DEFAULTS.items() if v is not None},
+                                  "split": {"default": None, "when_given": prongs.SPLIT_DEFAULTS},
+                                  "rail": {"default": None, "when_given": prongs.RAIL_DEFAULTS}}}
     defaults = {"ring.engagement": {"shank": engagement.SHANK_DEFAULTS, "head": engagement.HEAD_DEFAULTS,
-                                    "hidden_halo": engagement.HALO_DEFAULTS, "pave": engagement.PAVE_DEFAULTS}}
+                                    "hidden_halo": engagement.HALO_DEFAULTS, "pave": engagement.PAVE_DEFAULTS,
+                                    "prongs": prong_defaults}}
     S = schema()
     out = []
     for t in sorted(BUILDERS):
@@ -637,14 +643,15 @@ def t_list_types(a):
         info.pop("instead", None)
         ex = info.get("example")
         info["example_exists"] = bool(ex and os.path.isfile(os.path.join(root(), ex)))
-        info["defaults"] = defaults.get(t) or {k: {p: v.get("default") for p, v in
-                                                   (S["$defs"]["head_solitaire"]["properties"] if k == "head"
-                                                    else S["properties"][k]["properties"]).items()}
-                                               for k in ("band", "head")}
+        info["defaults"] = defaults.get(t) or {**{k: {p: v.get("default") for p, v in
+                                                      (S["$defs"]["head_solitaire"]["properties"] if k == "head"
+                                                       else S["properties"][k]["properties"]).items()}
+                                                  for k in ("band", "head")}, "prongs": prong_defaults}
         out.append({"type": t, **info})
     return {"ok": True, "types": out,
             "hint": "start from the example spec (read_design) or the defaults; every block is optional except stone; "
-                    "builder errors come back as {error: CODE, message, hint}"}
+                    "builder errors come back as {error: CODE, message, hint}; without a `prongs` block claws are the "
+                    "legacy round wire with ball tips (docs/spec.md#prongs for shaped claws)"}
 
 
 def t_get_schema(a):
