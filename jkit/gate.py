@@ -280,8 +280,7 @@ def run_gate(spec_path, build_first=False):
     _label_melee(melee, scene, stone_names)
     pts, fi = trimesh.sample.sample_surface_even(mesh, M["surface_samples"], seed=M["seed"])
     nrm = mesh.face_normals[fi]
-    D = np.stack([cKDTree(scene.geometry[k].vertices).query(pts)[0] for k in part_names])
-    lab = D.argmin(0)
+    lab, meas["segmentation"] = _segment(mesh, scene, part_names, pts, M)
     rng = np.random.default_rng(M["seed"])
     st0 = stone_info[0] if stone_info else None
     big = bool(st0 and st0["carat"] and st0["carat"] >= 1.0)
@@ -341,19 +340,34 @@ def run_gate(spec_path, build_first=False):
             else:
                 G.add("retention.tip_above_girdle", False, None, part=k)
         else:
-            vals = th
-            excl = 0
-            if fam in SEAT_HOSTS and melee:  # seat bores are judged by melee.seat_floor / stones.min_spacing
-                inb = _in_seat_bore(pts[idx], melee)
-                excl = int(inb.sum())
-                vals = np.where(inb, np.nan, th)
+            # every sample of the part (not only the capped subset) is scanned for thin regions: a thin skin is a
+            # few % of a large part and vanishes from one part-wide p10 (ring-02-v1's hidden-halo rail: 0.07 mm
+            # skins over the halo seats passed as p10 1.04 mm)
+            full = np.where(lab == i)[0]
+            th_full = th if len(full) == len(idx) else wall_rays(mesh, pts[full], nrm[full], M["opposed_dot"])
+            excl, ex_full = 0, np.zeros(len(full), bool)
+            if fam in SEAT_HOSTS and melee:
+                # the seat itself (bore/cone wall) is judged by stones.min_spacing, a wall whose ray exits under a
+                # pavilion by melee.seat_floor; metal over or beside a bore (a lip, a skin) is this part's wall
+                ex_full = _seat_surface_or_floor(pts[full], nrm[full], th_full, melee)
+                excl = int(ex_full.sum())
+            sub = np.searchsorted(full, idx)
+            vals = np.where(ex_full[sub], np.nan, th)
             n = int((~np.isnan(vals)).sum())
             stat = _pct(vals, q) if n >= M["region_min_samples"] else None
+            loc = _local_walls(pts[full], nrm[full], np.where(ex_full, np.nan, th_full), q, M["region_min_samples"])
             walls[k] = {"all": {"n": n, "stat": _r(stat), "min": _r(np.nanmin(vals)) if n else None,
-                                "median": _r(_pct(vals, 50)) if n else None, **({"excluded_in_seats": excl} if excl else {})}}
+                                "median": _r(_pct(vals, 50)) if n else None, **({"excluded_in_seats": excl} if excl else {}),
+                                "local": loc}}
             rid = WALL_RULE.get(fam)
             if rid and rid in G.rules:
-                G.cmp(rid, stat, part=k)
+                worst = loc["worst"]
+                if stat is not None and worst is not None and worst["stat"] < stat:
+                    G.cmp(rid, worst["stat"], part=k, note=f"thinnest local region ({LOCAL_CELL} mm cell, facing "
+                          f"{worst['facing']}, {worst['n']} rays, {q}th percentile) at {worst['at']}; part-wide "
+                          f"p{q:02d} {stat:.3f} mm")
+                else:
+                    G.cmp(rid, stat, part=k)
     _dbg('if st0 is not None:')
     if st0 is not None:
         G.cmp("retention.min_prongs", len(retaining), note=f"retaining: {retaining}")
@@ -467,15 +481,85 @@ def _label_melee(melee, scene, stone_names):
         si["name"] = min(names, key=lambda k: np.linalg.norm(cents[k] - si["center"])) if names else "melee"
 
 
-def _in_seat_bore(P, melee, pad=0.12):
+SEG_SPACING = 0.05  # mm between reference samples on each part's surface (segmentation)
+LOCAL_CELL = 1.0    # mm: local wall regions are (1 mm cell) x (facing: dominant normal axis and sign)
+
+
+def _segment(mesh, scene, part_names, pts, M):
+    """Label every fused-STL sample with the part whose EXPOSED surface is nearest.
+    Each part (out/preview.glb node, the un-fused solid) is sampled evenly every ~SEG_SPACING mm, and a reference
+    sample is kept only if it lies on the fused surface (a short ray along its own normal leaves the metal within
+    0.045 mm through a face facing the same way). Parts buried in others (a claw stem inside a rail, a rail foot
+    inside the gallery ring) therefore no longer pull the surface of their host into their label, and the label no
+    longer depends on how finely each part happened to be tessellated (the nearest-VERTEX rule did: a finely meshed
+    claw took over samples of a coarsely meshed rail, and moved the rail's p10)."""
+    refs, rl, kept = [], [], {}
+    for i, k in enumerate(part_names):
+        g = scene.geometry[k]
+        n = int(np.clip(g.area / SEG_SPACING ** 2, 200, 30000))
+        s, f = trimesh.sample.sample_surface_even(g, n, seed=M["seed"])
+        sn = g.face_normals[f]
+        t, fh = _first_hits(mesh, s - sn * 0.02, sn, (0.06,))
+        ok = fh >= 0
+        dot = np.zeros(len(s))
+        dot[ok] = (mesh.face_normals[fh[ok]] * sn[ok]).sum(1)
+        exp = ok & (t < 0.045) & (dot > 0.5)
+        if exp.sum() < 10:  # wholly buried (or a degenerate node): keep its samples rather than drop the part
+            exp = np.ones(len(s), bool)
+        refs.append(s[exp])
+        rl.append(np.full(int(exp.sum()), i))
+        kept[k] = round(float(exp.mean()), 3)
+    lab = np.concatenate(rl)[cKDTree(np.vstack(refs)).query(pts)[1]]
+    return lab, {"method": "nearest exposed part surface", "spacing_mm": SEG_SPACING, "exposed_fraction": kept}
+
+
+def _seat_surface_or_floor(P, N, th, melee):
+    """Samples ON a melee seat (bore wall / pavilion cone, within 0.03 mm of the girdle cylinder) or whose wall ray
+    runs along the stone axis towards the culet and exits through the pavilion cone (the seat floor, judged by
+    melee.seat_floor). Metal over, under or beside a bore (a lip, a skin) stays in the host's wall."""
     m = np.zeros(len(P), bool)
+    E = P - N * np.nan_to_num(th)[:, None]
     for si in melee:
-        X = P - si["girdle_center"]
-        t = X @ si["axis"]
-        lat = np.linalg.norm(X - np.outer(t, si["axis"]), axis=1)
-        culet_t = float((si["culet"] - si["girdle_center"]) @ si["axis"])
-        m |= (lat <= si["R"] + pad) & (t >= culet_t - 1.0) & (t <= si["girdle_top_t"] + 2.0)
+        ax, gc, R = si["axis"], si["girdle_center"], si["R"]
+        culet_t = float((si["culet"] - gc) @ ax)
+        top_t = si["girdle_top_t"] + 2.0
+        X = P - gc
+        t = X @ ax
+        lat = np.linalg.norm(X - np.outer(t, ax), axis=1)
+        m |= (lat <= R * 1.02 + 0.03) & (t >= culet_t - 1.0) & (t <= top_t)
+        Xe = E - gc
+        te = Xe @ ax
+        late = np.linalg.norm(Xe - np.outer(te, ax), axis=1)
+        along = (-N) @ ax > 0.5  # the ray runs towards the culet along the stone axis: metal behind the seat
+        m |= ~np.isnan(th) & along & (late <= R * 1.02 + 0.05) & (te < -0.02 * 2 * R) & (te >= culet_t - 1.0)
     return m
+
+
+def _local_walls(P, N, th, q, min_n):
+    """Thinnest local region: samples grouped by LOCAL_CELL cube x facing (dominant normal axis and sign); the
+    region statistic (p10) of every region with >= region_min_samples rays. -> {regions, worst{stat, at, facing, n}}"""
+    ok = ~np.isnan(th)
+    if not ok.any():
+        return {"regions": 0, "worst": None}
+    ax = np.abs(N).argmax(1)
+    sg = N[np.arange(len(N)), ax] > 0
+    face = ax * 2 + sg
+    key = np.c_[np.floor(P / LOCAL_CELL).astype(np.int64), face]
+    _, inv = np.unique(key, axis=0, return_inverse=True)
+    inv = inv.ravel()
+    worst, nreg = None, 0
+    for g in np.unique(inv[ok]):
+        sel = (inv == g) & ok
+        n = int(sel.sum())
+        if n < min_n:
+            continue
+        nreg += 1
+        v = float(np.percentile(th[sel], q))
+        if worst is None or v < worst["stat"]:
+            f = int(face[sel][0])
+            worst = {"stat": _r(v), "at": [_r(c, 2) for c in P[sel].mean(0)], "n": n,
+                     "facing": ("-+"[f % 2]) + "xyz"[f // 2], "min": _r(th[sel].min())}
+    return {"regions": nreg, "worst": worst}
 
 
 def _sphere_fit(P, N, x_init=None):

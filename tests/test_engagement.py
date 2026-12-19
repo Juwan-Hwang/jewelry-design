@@ -57,15 +57,19 @@ def test_sphere_fit_on_half_buried_bead():
 
 
 @pytest.mark.slow
-def test_ring02_builds_and_passes_gate(repo):
+def test_ring02_v1_builds_and_gate_finds_halo_rail_skins(repo):
+    """ring-02-v1 (frozen spec) builds; the gate passes every rule except wall.halo_rail: the rail top over each halo
+    seat and the lip under it are 0.07-0.2 mm skins, which the part-wide p10 on nearest-vertex labels used to hide."""
     d = repo / "designs" / "ring-02-cathedral-halo"
     d.mkdir(parents=True, exist_ok=True)
     shutil.copy(SPEC02, d / "design.json")
     b = tools.call("build", {"id": "ring-02-cathedral-halo"})
     assert b["ok"], b
     g = tools.call("gate", {"id": "ring-02-cathedral-halo"})
-    assert g["ok"], g["failed"]
+    assert g["ok"] is False and g["failed"] == ["wall.halo_rail@halo_rail"], g["failed"]
     rep = json.load(open(d / "out" / "gate_last.json"))
+    rail = rep["measured"]["walls"]["halo_rail"]["all"]
+    assert rail["min"] < 0.2 and rail["stat"] < 0.8
     ids = {c["id"] for c in rep["checks"]}
     for rid in ("stones.min_spacing", "melee.girdle_below_surface", "melee.girdle_overlap", "bead.min_diameter",
                 "melee.seat_floor", "melee.outside_wall", "shank.min_width", "shank.min_thickness",
