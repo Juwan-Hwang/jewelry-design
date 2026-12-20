@@ -1,19 +1,21 @@
 {
  "design": "ring-01-solitaire",
- "rules_sha256": "02a73c73f05f400d91597e25029995caa18896307a7169e8e84cb0fa31111db2",
- "rules_lock": "02a73c73f05f400d91597e25029995caa18896307a7169e8e84cb0fa31111db2",
+ "rules_sha256": "d6bc58a7ab0130301452b3a71e01a4937aa99e90ab4307d2dc4423fac768e640",
+ "rules_lock": "d6bc58a7ab0130301452b3a71e01a4937aa99e90ab4307d2dc4423fac768e640",
  "rules_locked": true,
  "ok": true,
  "failed": [],
- "warnings": [],
- "n_checks": 49,
+ "warnings": [
+  "production.shrinkage_declared"
+ ],
+ "n_checks": 51,
  "checks": [
   {
    "id": "rules.locked",
    "status": "pass",
    "measured": {
-    "sha256": "02a73c73f05f400d91597e25029995caa18896307a7169e8e84cb0fa31111db2",
-    "lock": "02a73c73f05f400d91597e25029995caa18896307a7169e8e84cb0fa31111db2"
+    "sha256": "d6bc58a7ab0130301452b3a71e01a4937aa99e90ab4307d2dc4423fac768e640",
+    "lock": "d6bc58a7ab0130301452b3a71e01a4937aa99e90ab4307d2dc4423fac768e640"
    },
    "limit": "sha256(rules/gate.json) == rules/gate.lock",
    "cmp": null,
@@ -650,7 +652,37 @@
    "unit": "mm",
    "source": [
     "https://assets.stullercloud.com/das/118331137.pdf"
-   ]
+   ],
+   "note": "narrowest: 1.653 mm from prong[3] at [1.97, -0.31, 9.6]; 1.653 mm from prong[2] at [-1.99, -0.32, 9.6]; 1.656 mm from gallery at [2.28, 0.32, 11.23]"
+  },
+  {
+   "id": "production.post_polish_wall",
+   "status": "pass",
+   "measured": 0.652,
+   "limit": 0.5,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://stuller.scene7.com/is/content/Stuller/DAS/09b4e2e2-e12e-45f8-a2ed-a4f80104aa9f.pdf",
+    "https://www.morrisandwatson.com/casting/cad-design-guidelines",
+    "https://www.materialise.com/en/academy/industrial/design-am/gold"
+   ],
+   "part": "prong[1].seat",
+   "note": "thinnest measured wall 0.852 mm (wall.prong_seat) minus 0.1 mm polished off each face",
+   "pending_ratification": true
+  },
+  {
+   "id": "production.shrinkage_declared",
+   "status": "warn",
+   "measured": 1.3,
+   "limit": "design production.shrinkage_pct given or production.cast_scaled_stl true",
+   "cmp": null,
+   "unit": null,
+   "source": [
+    "https://www.morrisandwatson.com/casting/cad-design-guidelines"
+   ],
+   "note": "1.3 % (metal table (jkit/tables/metals.json)); the caster must scale the model",
+   "pending_ratification": true
   }
  ],
  "measured": {
@@ -707,7 +739,54 @@
   "gaps": {
    "n": 195,
    "min": 1.653,
-   "p01": 1.656
+   "p01": 1.656,
+   "narrowest": [
+    {
+     "part": "prong[3]",
+     "at": [
+      1.97,
+      -0.31,
+      9.6
+     ],
+     "gap": 1.653
+    },
+    {
+     "part": "prong[2]",
+     "at": [
+      -1.99,
+      -0.32,
+      9.6
+     ],
+     "gap": 1.653
+    },
+    {
+     "part": "gallery",
+     "at": [
+      2.28,
+      0.32,
+      11.23
+     ],
+     "gap": 1.656
+    },
+    {
+     "part": "gallery",
+     "at": [
+      -2.33,
+      -0.02,
+      11.22
+     ],
+     "gap": 1.657
+    },
+    {
+     "part": "gallery",
+     "at": [
+      2.28,
+      -0.25,
+      11.23
+     ],
+     "gap": 1.658
+    }
+   ]
   },
   "walls": {
    "band": {
@@ -837,10 +916,22 @@
     }
    }
   },
-  "region_statistic": "p10"
+  "region_statistic": "p10",
+  "production": {
+   "shrinkage_pct": 1.3,
+   "shrinkage_source": "metal table (jkit/tables/metals.json)",
+   "cast_scaled_stl": false,
+   "polish_allowance_mm": 0.1,
+   "post_polish_min_wall": {
+    "part": "prong[1].seat",
+    "rule": "wall.prong_seat",
+    "as_built": 0.852,
+    "after_polish": 0.652
+   }
+  }
  },
- "seconds": 14.0,
+ "seconds": 15.2,
  "spec_sha1": "a315ff16cd2e546787fe44e0411ae5258cf512a9",
- "fingerprint": "25ecc19e56a9e12db36b6ef6196929c7aeaf91e47338eabbd85ba3d10d48da91",
- "ts": 1797684161.7209356
+ "fingerprint": "822131c9639fc54e7af46f7d6e78e41b9129721341e4a4bdc36b320bb0aa0bae",
+ "ts": 1797766516.848575
 }

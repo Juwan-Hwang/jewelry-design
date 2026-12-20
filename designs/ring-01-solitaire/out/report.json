@@ -54,6 +54,7 @@
     "render_front": "out/renders/front.png",
     "render_top": "out/renders/top.png",
     "render_side": "out/renders/side.png",
+    "render_head": "out/renders/head.png",
     "drawing_pdf": "out/drawing.pdf",
     "drawing_png": "out/renders/drawing.png"
   },
@@ -86,13 +87,33 @@
       ]
     }
   ],
-  "seconds": 48.2,
+  "production": {
+    "shrinkage_pct": 1.3,
+    "shrinkage_source": "metal table (jkit/tables/metals.json)",
+    "cast_scale": 1.01317,
+    "cast_stl": null,
+    "polish_allowance_mm": 0.1,
+    "sprue": {
+      "main": "bottom of the shank (0 deg, finger axis down): the thickest, plainest section, hidden after clean-up (band 1.70 mm thick there)",
+      "longest_flow_path_mm": 31.6,
+      "farthest_point": [
+        -2.27,
+        2.52,
+        14.45
+      ],
+      "notes": [
+        "platinum freezes fast: keep sprues short and thick (Rio Grande, How to Cast Platinum)",
+        "claw heads far from the main sprue: add a feeder or a supporting sprue >= 0.8 mm to the gallery (Morris & Watson CAD guidelines)"
+      ]
+    }
+  },
+  "seconds": 87.3,
   "timings_s": {
-    "model": 1.5,
-    "step_stl": 1.07,
-    "glb": 0.56,
-    "check": 1.15,
-    "render": 33.07,
-    "drawing": 10.86
+    "model": 1.97,
+    "step_stl": 1.78,
+    "glb": 0.63,
+    "check": 1.29,
+    "render": 70.73,
+    "drawing": 10.95
   }
 }
