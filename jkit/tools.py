@@ -432,7 +432,9 @@ def t_render_views(a):
     for k in want:
         if k not in VIEWS:
             raise ToolError(f"unknown view {k}", f"choose from {list(VIEWS)}")
-    metal = trimesh.load(os.path.join(out, f"{did}.stl"), force="mesh")
+    from .build import render_metal_mesh
+    step = os.path.join(out, "metal.step")
+    metal = render_metal_mesh(step) if os.path.isfile(step) else trimesh.load(os.path.join(out, f"{did}.stl"), force="mesh")
     frames = rep.get("stone_frames") or []
     legacy = [] if frames else [trimesh.load(p, force="mesh") for p in
                                 sorted(glob.glob(os.path.join(out, "stone_*.stl"))) + glob.glob(os.path.join(out, "melee.stl"))]
@@ -698,8 +700,8 @@ TOOLS = [
      "input_schema": S({"id": ID, "annotations": {"type": ["object", "string"], "description": "annotations JSON object, or repo-relative path to one"}},
                        ["id", "annotations"])},
     {"name": "render_views", "fn": t_render_views, "write": True,
-     "description": "Render presentation PNG views (hero/front/top/side: faceted diamonds, studio light) of the current build; returns image paths (repo-relative). Without size: the deliverable renders in out/renders (hero 1200 px, others 900 px; identical to build mode=full). With a size: a scratch preview under .jkit/renders/<id>/<size>/ (never overwrites deliverables).",
-     "input_schema": S({"id": ID, "views": {"type": "array", "items": {"enum": ["hero", "front", "top", "side"]}},
+     "description": "Render presentation PNG views (hero/front/top/side + head close-up: faceted diamonds, studio light) of the current build; returns image paths (repo-relative). Without size: the deliverable renders in out/renders (hero 1200 px, head 1000 px, others 900 px; identical to build mode=full). With a size: a scratch preview under .jkit/renders/<id>/<size>/ (never overwrites deliverables).",
+     "input_schema": S({"id": ID, "views": {"type": "array", "items": {"enum": ["hero", "front", "top", "side", "head"]}},
                         "size": {"type": "integer", "minimum": 200, "maximum": 1600,
                                  "description": "custom pixel size for a scratch preview; omit for the deliverable renders"}}, ["id"])},
     {"name": "diff_builds", "fn": t_diff_builds, "write": False,

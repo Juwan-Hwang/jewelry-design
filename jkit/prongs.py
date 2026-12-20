@@ -26,7 +26,7 @@ from .parts import V
 
 PROFILE_DEFAULTS = {
     "taper": {"base_d": None, "tip_d": None, "ease": 1.6},
-    "path": {"rise_deg": 45.0, "splay_deg": 0.0, "bend_radius": 0.45, "pavilion_clearance": 0.2},
+    "path": {"rise_deg": 45.0, "splay_deg": 0.0, "bend_radius": 0.45, "pavilion_clearance": 0.2, "stem_drop": None},
     "cross_section": {"shape": "round", "aspect": 1.0, "ridge": 0.5},
     "tip": {"style": "ball", "length": 1.0, "thickness": 1.1, "point_d": 0.7, "bite": 0.05},
     "split": None,
@@ -38,6 +38,7 @@ DIP_DEG = 5.0  # tongue dip relative to the crown (see centreline)
 SPLIT_INSET, SPLIT_PROUD = 0.04, 0.06  # split stem vs twins: no coincident surfaces at the fork (mm)
 FOOT_BLEND = 0.8  # mm over which a non-round stem grows out of its round knee
 POINT_CAP = 0.07  # the nose's last section, as a fraction of the claw end (~0.08 mm across: below casting resolution)
+END_IN_CLAW = 0.03  # rad: tulip rail spans end this far short of each claw centre (buried in the claw)
 NSEC = 32  # points per section (one periodic spline each: every section has the same topology)
 
 
@@ -562,6 +563,11 @@ def _build_prong(H, P, phi, root, rise_dir, z_v, root_max, halo=False, via=()):
     if halo and abs(P["path"]["splay_deg"]) > 1e-9:
         raise ProfileError("PRONG_SPLAY_WITH_HALO", "path.splay_deg must be 0 with a hidden halo (the prongs carry the "
                            "halo rail on their vertical stems)", "set prongs.profile.path.splay_deg to 0")
+    if P["path"].get("stem_drop") is not None:
+        if halo:
+            raise ProfileError("PRONG_STEM_DROP_WITH_HALO", "path.stem_drop needs the space under the girdle that the "
+                               "hidden halo occupies", "remove prongs.profile.path.stem_drop or the hidden_halo block")
+        z_v = H.gb - P["path"]["stem_drop"]
     asp = 1.0 if P["cross_section"]["shape"] == "round" else P["cross_section"]["aspect"]
     stem_r = H.R + seat_w * asp / 2 - H.ov  # inner face bites head.seat_overlap into the girdle whatever the depth
     sp = P["split"]
@@ -635,15 +641,21 @@ def rail_solid(H, P, n, rot0, rho_at_z):
                                "raise prongs.profile.rail.drop less (higher rail sits further out) or reduce rail.sag")
     if sag <= 1e-9:
         return cq.Solid.makeTorus(rho, rl["wire_d"] / 2, V(0, 0, z0), V(0, 0, 1)), {"z": z0, "rho": rho}
-    K = 24 * n
-    ph = rot0 + 2 * math.pi * np.arange(K) / K
-    z = z0 - sag * np.sin(n * (ph - rot0) / 2) ** 2
-    pts = [V(rho * math.cos(a), rho * math.sin(a), zz) for a, zz in zip(ph, z)]
-    path = cq.Wire.assembleEdges([cq.Edge.makeSpline(pts, periodic=True)])
-    t0 = path.tangentAt(0)
-    circ = cq.Wire.makeCircle(rl["wire_d"] / 2, pts[0], t0)
-    s = cq.Solid.sweep(circ, [], path, makeSolid=True, isFrenet=True)
-    sol = s.Solids() if hasattr(s, "Solids") else [s]
-    if len(sol) != 1 or not sol[0].isValid():
-        raise ProfileError("PRONG_RAIL_INVALID", "the tulip rail sweep is not one valid solid", "reduce rail.sag")
-    return sol[0], {"z": z0, "rho": rho, "sag": sag}
+    # one sweep per span between neighbouring claws (a closed periodic sweep with a Frenet frame is invalid in OCCT,
+    # a fixed-binormal one degenerates). Each span's ends stop END_IN_CLAW rad short of the claw centre: the end discs
+    # stay buried inside the claw and neighbouring spans never touch each other (no coincident end faces to fuse)
+    spans = []
+    ext = min(END_IN_CLAW, 0.25 * math.pi / n)
+    for i in range(n):
+        a0 = rot0 + 2 * math.pi * i / n
+        ph = np.linspace(a0 + ext, a0 + 2 * math.pi / n - ext, 32)
+        z = z0 - sag * np.sin(n * (ph - rot0) / 2) ** 2
+        pts = [V(rho * math.cos(a), rho * math.sin(a), zz) for a, zz in zip(ph, z)]
+        path = cq.Wire.assembleEdges([cq.Edge.makeSpline(pts)])
+        circ = cq.Wire.makeCircle(rl["wire_d"] / 2, pts[0], path.tangentAt(0))
+        sw = cq.Solid.sweep(circ, [], path, makeSolid=True, isFrenet=True)
+        sol = sw.Solids() if hasattr(sw, "Solids") else [sw]
+        if len(sol) != 1 or not sol[0].isValid():
+            raise ProfileError("PRONG_RAIL_INVALID", "a tulip rail span is not one valid solid", "reduce rail.sag")
+        spans.append(sol[0])
+    return cq.Compound.makeCompound(spans), {"z": z0, "rho": rho, "sag": sag}

@@ -286,13 +286,14 @@ def run_gate(spec_path, build_first=False):
     big = bool(st0 and st0["carat"] and st0["carat"] >= 1.0)
     q = {"p10": 10, "p05": 5, "p01": 1}[M["region_statistic"]]
     walls, retaining = {}, []
-    gaps_all = []
+    gaps_all, gap_at = [], []
     for i, k in enumerate(part_names):
         idx = np.where(lab == i)[0]
         if len(idx) > M["max_samples_per_part"]:
             idx = np.sort(rng.choice(idx, M["max_samples_per_part"], replace=False))
         th = wall_rays(mesh, pts[idx], nrm[idx], M["opposed_dot"])
         gaps_all.append(gap_rays(mesh, pts[idx], nrm[idx], M["opposed_dot"]))
+        gap_at += [(k, p) for p in pts[idx]]
         fam = k.split("[")[0]
         _dbg(f"part {k} n={len(idx)}")
         if fam == "prong" and st0 is not None:
@@ -381,11 +382,17 @@ def run_gate(spec_path, build_first=False):
     ng = int((~np.isnan(g)).sum())
     meas["gaps"] = {"n": ng, "min": _r(np.nanmin(g)) if ng else None, "p01": _r(_pct(g, 1)) if ng else None}
     if ng:
-        G.cmp("openings.min_gap", _pct(g, 1))
+        # where the narrowest openings are (the statistic is unchanged; the note only tells the designer where to look)
+        order = [j for j in np.argsort(np.where(np.isnan(g), np.inf, g)) if np.isfinite(g[j])][:5]
+        where = [{"part": gap_at[j][0], "at": [round(float(c), 2) for c in gap_at[j][1]], "gap": _r(g[j])} for j in order]
+        meas["gaps"]["narrowest"] = where
+        G.cmp("openings.min_gap", _pct(g, 1), note="narrowest: " + "; ".join(f"{w['gap']} mm from {w['part']} at {w['at']}"
+                                                                            for w in where[:3]))
     else:
         G.add("openings.min_gap", True, None, note="no metal-metal gaps under 3 mm found")
     meas["walls"] = walls
     meas["region_statistic"] = M["region_statistic"]
+    _production_checks(G, spec, meas)
     return _finish(G, res, meas, t0)
 
 
@@ -833,6 +840,53 @@ def _check_size(G, spec, circ, meas):
     meas["size"] = {"declared": decl, "nearest": sizes.nearest_all(circ)}
     G.cmp("size.matches_declared", abs(circ - target) / step,
           note=f"measured {circ:.2f} mm vs {decl['system']} {decl['value']} = {target} mm (step {step} mm)")
+
+
+PRODUCTION_DEFAULTS = {"shrinkage_pct": None, "cast_scaled_stl": False, "polish_allowance_mm": 0.1}
+
+
+def production_intent(spec):
+    """spec.production with defaults; shrinkage from the metal table when not given."""
+    pr = {**PRODUCTION_DEFAULTS, **(spec.get("production") or {})}
+    mt = json.load(open(os.path.join(PKG_DIR, "tables", "metals.json")))["metals"]
+    table = (mt.get(spec["metal"]) or {}).get("casting_shrinkage_pct")
+    pr["shrinkage_source"] = "spec" if pr["shrinkage_pct"] is not None else "metal table (jkit/tables/metals.json)"
+    if pr["shrinkage_pct"] is None:
+        pr["shrinkage_pct"] = table
+    return pr
+
+
+def _production_checks(G, spec, meas):
+    """Production-grade checks (rules/gate.json -> pending, severity warn: explicit in every verdict, not blocking
+    until the owner ratifies them). Uses only what the gate already measured: no extra ray casting."""
+    rid = "production.post_polish_wall"
+    pr = production_intent(spec)
+    meas["production"] = {k: pr[k] for k in ("shrinkage_pct", "shrinkage_source", "cast_scaled_stl", "polish_allowance_mm")}
+    if rid in G.rules:
+        a = pr["polish_allowance_mm"]
+        rows = [c for c in G.checks if c["id"].startswith("wall.") and c["status"] in ("pass", "fail", "warn")
+                and isinstance(c.get("measured"), (int, float))]
+        worst = min(rows, key=lambda c: c["measured"]) if rows else None
+        if worst is None:
+            G.add(rid, None, note="no wall measured")
+        else:
+            after = worst["measured"] - 2 * a
+            meas["production"]["post_polish_min_wall"] = {"part": worst.get("part"), "rule": worst["id"],
+                                                          "as_built": worst["measured"], "after_polish": round(after, 3)}
+            G.cmp(rid, after, part=worst.get("part"), note=f"thinnest measured wall {worst['measured']:.3f} mm "
+                  f"({worst['id']}) minus {a} mm polished off each face")
+    rid = "production.bead_min_milgrain"
+    if rid in G.rules:
+        beads = [c for c in G.checks if c["id"] == "bead.min_diameter" and isinstance(c.get("measured"), (int, float))]
+        if beads:
+            w = min(beads, key=lambda c: c["measured"])
+            G.cmp(rid, w["measured"], part=w.get("part"), note=f"smallest fitted bead of {len(beads)}")
+    rid = "production.shrinkage_declared"
+    if rid in G.rules:
+        declared = bool((spec.get("production") or {}).get("cast_scaled_stl")) or \
+            (spec.get("production") or {}).get("shrinkage_pct") is not None
+        G.add(rid, declared, pr["shrinkage_pct"], note=(f"{pr['shrinkage_pct']} % ({pr['shrinkage_source']})"
+              + ("; out/<id>.cast.stl written" if pr["cast_scaled_stl"] else "; the caster must scale the model")))
 
 
 def _finish(G, res, meas, t0):

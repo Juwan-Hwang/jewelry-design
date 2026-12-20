@@ -55,6 +55,17 @@ list_types → write_design (start from the example; leave out blocks you do not
 - Pavé geometry is coupled: moving `pave.end_deg` / `gap` / `d_end` changes stone count, bead positions and the openings
   between beads. Re-gate after every change; `openings.min_gap` and `stones.min_spacing` are the usual casualties.
 - The multi-stone rules are in `rules/gate.json` → `pending` (enforced, awaiting owner ratification). Never edit them.
+- **Fine six-claw head (Tiffany-style, no hidden halo):** `prongs.profile` with `path.stem_drop` ≈ 0.45 (claw sweeps up
+  from the gallery along the pavilion, only the last 0.45 mm under the girdle is straight), `path.rise_deg` ≈ 80 (leaves
+  the gallery almost vertical: tulip profile, no acute crevice at the gallery), small `head.gallery_radius` (≈ 1.7 for
+  6.5 mm), `head.gallery_drop` ≈ 2.55, `head.prong_rotation_deg` 30 (no claw straddles the shank crest),
+  `cross_section.shape: knife_edge`, `tip.style: v_tip` (V tips; a rounded `claw` nose left 0.02 mm crevices).
+  ring-03-six-claw is the worked example. Optional `prongs.profile.rail` (`ring` | `tulip`) adds an under-gallery rail.
+- **Production intent:** optional `production` block (`shrinkage_pct`, `cast_scaled_stl`, `polish_allowance_mm`);
+  build reports `report.json → production` (shrinkage, cast scale, sprue site, longest flow path) and writes
+  `out/<id>.cast.stl` when asked; the gate adds `production.*` checks (pending, severity warn). See
+  `docs/production-standard.md` for what "commercial-grade" means and what still needs a bench jeweller.
+- Renders: hero / front / side / top + `head` close-up, tessellated from `metal.step` with exact normals.
 
 ## 4. design.json essentials
 Units mm/degrees; frame: finger axis +Y, ring top +Z, origin ring centre. Unknown keys are rejected (strict schema).
@@ -78,7 +89,12 @@ Size is stored as **inner circumference mm** (`size.inner_circumference_mm`) plu
 | `melee.outside_wall` | `pave.d_start`/`d_end` down or `shank.width_*` up |
 | `wall.halo_rail` | `hidden_halo.rail_top: "open"` (no skin over the seats), `hidden_halo.rail_bottom_margin` ≥ 0.85 with `head.gallery_drop` up (then `pave.start_deg` up if `openings.min_gap` fails at the first pavé beads) |
 | `shank.*`, `wall.cathedral` | `shank.width_*`, `shank.thickness_*`, `shank.bridge_thickness`, `shank.cathedral.*` |
-| `openings.min_gap` | `pave.end_deg` / `start_deg` (fewer stones), `pave.gap`, `pave.bead_sink` |
+| `openings.min_gap` | read the note (`narrowest: … from <part> at [x,y,z]`): pavé → `pave.end_deg` / `start_deg`, `pave.gap`, `pave.bead_sink`; claw/gallery crevice → `prongs.profile.path.rise_deg` up, `head.prong_rotation_deg` 30; claw nose → `tip.style: v_tip` |
+| `wall.band` at a pavé shoulder (note: facing ±y) | `shank.width_shoulder` up or `pave.d_start`/`d_end` down: keep (width − stone) / 2 ≳ 0.75 mm |
+| `wall.prong_tip_ge_1ct` with a shaped claw | `prongs.profile.tip.length` up (more full-section claw over the crown), `tip.point_d`, `tip.thickness`, `taper.tip_d` ≥ 1.15 |
+| build `METAL_NOT_ONE_SOLID` with loose pieces | the message lists each loose piece's volume and centre: a claw-sized piece at the head = claw not fused to the gallery (move `head.gallery_radius`/`gallery_drop` or `shank.cathedral.crest_overlap` a little); bead-sized = floating bead |
+| build `BODY_BOOLEAN_FAILED` | OCCT failed shank + gallery: change `shank.cathedral.crest_overlap` or `shank.section_exponent` slightly |
+| `production.*` (warn) | `production.polish_allowance_mm`, thicker walls; `production.shrinkage_pct` / `cast_scaled_stl` to declare compensation |
 Rule details and measurement method: `docs/gate.md`.
 
 ## 6. Handling annotations (human notes from the workbench / any glTF viewer)

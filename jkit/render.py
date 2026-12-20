@@ -268,6 +268,85 @@ def _env_studio(d):
     return np.clip(base + lights - flags, 0.02, None)
 
 
+def brep_mesh(shape, tol=0.006, ang=0.1):
+    """Render tessellation of a B-rep (much finer than the STL's 0.01 mm / 0.1 rad on curved faces) with the EXACT
+    surface normal at every node (BRepLib_ToolTriangulatedShape::ComputeNormals). Nodes are not shared between B-rep
+    faces, so creases (seat edges, bead feet, claw/rail junctions) stay crisp while each face shades smoothly: no
+    averaged normals across an edge (dark smears) and no faceting/banding along lofts. Deterministic for a given
+    shape (OCCT's mesher is). Returns a trimesh (process=False) with `.jk_normals` (N x 3)."""
+    import trimesh
+    from OCP.BRepMesh import BRepMesh_IncrementalMesh
+    from OCP.TopExp import TopExp_Explorer
+    from OCP.TopAbs import TopAbs_FACE, TopAbs_REVERSED
+    from OCP.TopoDS import TopoDS
+    from OCP.BRep import BRep_Tool
+    from OCP.TopLoc import TopLoc_Location
+    from OCP.BRepLib import BRepLib_ToolTriangulatedShape
+    from OCP.BRepTools import BRepTools
+    shape = shape.val() if hasattr(shape, "val") else shape
+    s = shape.wrapped if hasattr(shape, "wrapped") else shape
+    BRepTools.Clean_s(s)  # never reuse a coarser triangulation already attached to the shape
+    BRepMesh_IncrementalMesh(s, tol, False, ang, False)
+    V, N, F, off = [], [], [], 0
+    ex = TopExp_Explorer(s, TopAbs_FACE)
+    while ex.More():
+        f = TopoDS.Face_s(ex.Current())
+        ex.Next()
+        loc = TopLoc_Location()
+        tri = BRep_Tool.Triangulation_s(f, loc)
+        if tri is None:
+            continue
+        if not tri.HasNormals():
+            BRepLib_ToolTriangulatedShape.ComputeNormals_s(f, tri)
+        nb, nt = tri.NbNodes(), tri.NbTriangles()
+        v, n, t = np.empty((nb, 3)), np.empty((nb, 3)), np.empty((nt, 3), np.int64)
+        Node, Nrm, Tri = tri.Node, tri.Normal, tri.Triangle
+        for i in range(1, nb + 1):
+            p = Node(i)
+            v[i - 1] = (p.X(), p.Y(), p.Z())
+            d = Nrm(i)
+            n[i - 1] = (d.X(), d.Y(), d.Z())
+        for i in range(1, nt + 1):
+            t[i - 1] = Tri(i).Get()
+        if not loc.IsIdentity():
+            tr = loc.Transformation()
+            M = np.array([[tr.Value(r, c) for c in range(1, 5)] for r in range(1, 4)])
+            v, n = v @ M[:, :3].T + M[:, 3], n @ M[:, :3].T
+        if f.Orientation() == TopAbs_REVERSED:
+            t, n = t[:, [0, 2, 1]], -n
+        V.append(v); N.append(n); F.append(t - 1 + off)
+        off += nb
+    V, N, F = np.vstack(V), np.vstack(N), np.vstack(F)
+    N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-12
+    m = trimesh.Trimesh(V, F, process=False)
+    m.jk_normals = N
+    return m
+
+
+def _vertex_normals(mesh):
+    n = getattr(mesh, "jk_normals", None)
+    return n if n is not None else mesh.vertex_normals
+
+
+def _env_platinum(d, cam):
+    """Product-shot studio for polished white metal, lit RELATIVE TO THE CAMERA as a photographer lights a catalogue
+    shot (benchmark: a house's white-background product photo): metal reads bright white-grey, its form drawn by soft
+    gradients and a few crisp dark lines. Only large soft sources (small hot lights make polished metal look chromed
+    and crude). d: (..., 3) reflection directions; cam = (r, u, f) camera right/up/forward.
+      white sweep behind and around the piece, a big soft box above and in front of the camera, two tall strip
+      boxes left and right, a darker floor/table, two narrow black cards just outside the frame left and right (they
+      draw the dark edge lines along claws and shank) and the lens/camera reflection straight back."""
+    r, u, f = (np.asarray(x, float) for x in cam)
+    a, b, c = d @ (-f), d @ r, d @ u           # towards camera, screen right, screen up
+    env = 0.88 + 0.30 * np.clip(c, 0, 1)
+    env = env - 0.55 * np.clip(-c - 0.10, 0, 1) ** 0.7                       # table / floor
+    env = env + 0.90 * np.exp(-((c - 0.62) ** 2 + (b + 0.15) ** 2 + (a - 0.55) ** 2) / 0.30)  # front-top soft box
+    env = env + 0.70 * np.exp(-((np.abs(b) - 0.82) ** 2) / 0.03) * (c > -0.35)   # strip boxes
+    env = env - 0.85 * np.exp(-((np.abs(b) - 0.50) ** 2) / 0.010) * np.clip(a + 0.45, 0, 1)  # black cards
+    env = env - 0.45 * np.exp(-((a - 1.0) ** 2 + b ** 2 + c ** 2) / 0.03)    # lens
+    return np.clip(env, 0.06, None)
+
+
 def _unit(v):
     return v / np.linalg.norm(v)
 
@@ -383,13 +462,16 @@ def shade_hero(buf, objects, axes):
         if mat["kind"] == "gem":
             c = _shade_gem(mesh, fids, buf["bary"][mask], view)
         elif mat["kind"] == "metal":
-            vn = mesh.vertex_normals[mesh.faces[fids]]
+            vn = _vertex_normals(mesh)[mesh.faces[fids]]
             n = np.einsum("nk,nkd->nd", buf["bary"][mask], vn)
             n /= np.linalg.norm(n, axis=1, keepdims=True) + 1e-12
             ndv = np.clip(-(n @ view), 0, 1)
             refl = view - 2 * (n @ view)[:, None] * n
             fres = 0.86 + 0.14 * (1 - ndv) ** 5
-            e = _env_studio(refl)
+            if getattr(mesh, "jk_normals", None) is not None:  # exact normals: product-shot environment
+                e = _env_platinum(refl, (buf["r"], buf["u"], buf["f"]))
+            else:  # STL vertex normals (older builds): the original studio, unchanged output
+                e = _env_studio(refl)
             c = (0.9 * e * fres)[:, None] * mat["tint"]
             c = c * (1 - 0.55 * occ[mask])[:, None]
             c = 1 - np.exp(-1.35 * c)

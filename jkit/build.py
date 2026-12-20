@@ -1,6 +1,7 @@
 """spec JSON -> out/ {metal.step, assembly.step, <id>.stl, stone_<i>.stl, preview.glb, parts.json,
                      renders/*.png, drawing.pdf, report.json}"""
 import glob, json, os, time, hashlib
+import numpy as np
 import cadquery as cq
 import trimesh
 import trimesh.repair
@@ -114,8 +115,17 @@ def _canonical_styles(body):
     return body[:m.start()] + "\n".join(out) + "\n" + body[end:]
 
 
-VIEWS = {"hero": (-0.4, 0.6, -0.7), "front": (0, 1, 0), "top": (0, 0, -1), "side": (-1, 0, -0.05)}
-VIEW_SIZE = {"hero": 1200, "front": 900, "top": 900, "side": 900}
+VIEWS = {"hero": (-0.4, 0.6, -0.7), "front": (0, 1, 0), "top": (0, 0, -1), "side": (-1, 0, -0.05),
+         "head": (-0.55, 0.75, -0.35)}
+VIEW_SIZE = {"hero": 1200, "front": 900, "top": 900, "side": 900, "head": 1000}
+HEAD_FRAME_MM = 11.0  # head close-up: this many mm across, centred 1.6 mm under the centre stone's girdle centre
+
+
+def render_metal_mesh(metal_step):
+    """The metal as the renderer sees it: the written metal.step (exact B-rep) tessellated finely with exact surface
+    normals (render.brep_mesh). Reading the file, not the in-memory shape, keeps build and render_views identical."""
+    import cadquery as cq
+    return render.brep_mesh(cq.importers.importStep(metal_step))
 
 
 def render_set(metal_mesh, metal_material, frames, out_dir, files=None, views=None, size=None, stone_meshes=None):
@@ -134,10 +144,55 @@ def render_set(metal_mesh, metal_material, frames, out_dir, files=None, views=No
     files = {} if files is None else files
     for k in (views or VIEWS):
         p = os.path.join(out_dir, f"{k}.png")
+        frame = None
+        if k == "head":
+            if not frames:
+                continue
+            c0 = np.asarray(frames[0]["center"], float)
+            frame = (c0 - np.array([0, 0, 1.6]), HEAD_FRAME_MM)
         render.render_hero(objs, VIEWS[k], p, size=size or VIEW_SIZE[k], up=(0, 1, 0) if k == "top" else (0, 0, 1),
-                           axes=axes, ss=2, shadow=k in ("hero", "side", "front"))
+                           axes=axes, ss=2, shadow=k in ("hero", "side", "front"), frame=frame)
         files[f"render_{k}"] = p
     return files
+
+
+def production_report(spec, mm, meta, out, files):
+    """Casting / finishing facts for the bench (docs/production-standard.md): the shrinkage in force and, when the
+    spec asks, the shrinkage-scaled casting STL; the polish allowance; where a main sprue goes and how far metal must
+    flow from it to the farthest thin feature (claw tips). Informational: the gate measures the nominal model."""
+    from .gate import production_intent
+    pr = production_intent(spec)
+    s = float(pr["shrinkage_pct"] or 0.0)
+    k = 1.0 / (1.0 - s / 100.0)
+    cast = os.path.join(out, f"{spec['id']}.cast.stl")
+    if os.path.exists(cast):
+        os.remove(cast)
+    if pr["cast_scaled_stl"] and s > 0:
+        mc = mm.copy()
+        mc.apply_scale(k)  # about the ring centre (the jkit origin): bore and seats grow by the same factor
+        mc.export(cast)
+        files["cast_stl"] = cast
+    V = mm.vertices
+    r_in = float(meta.get("inner_diameter", 0.0)) / 2 or float(np.min(np.hypot(V[:, 0], V[:, 2])))
+    rr = np.hypot(V[:, 0], V[:, 2])
+    th = np.degrees(np.arctan2(V[:, 0], -V[:, 2]))  # 0 deg = bottom of the ring (finger axis +Y)
+    bottom = np.abs(th) < 5
+    t_bot = float(rr[bottom].max() - r_in) if bottom.any() else None
+    r_mid = r_in + (t_bot or 1.5) / 2
+    # flow path ~ along the band from the sprue at the bottom, then out to the feature (upper bound on the real path)
+    path = np.radians(np.abs(th)) * r_mid + np.clip(rr - (r_in + (t_bot or 1.5)), 0, None)
+    j = int(np.argmax(path))
+    rep = {"shrinkage_pct": s, "shrinkage_source": pr["shrinkage_source"], "cast_scale": round(k, 5),
+           "cast_stl": os.path.basename(cast) if files.get("cast_stl") else None,
+           "polish_allowance_mm": pr["polish_allowance_mm"],
+           "sprue": {"main": "bottom of the shank (0 deg, finger axis down): the thickest, plainest section, hidden "
+                             "after clean-up" + (f" (band {t_bot:.2f} mm thick there)" if t_bot else ""),
+                     "longest_flow_path_mm": round(float(path[j]), 1),
+                     "farthest_point": [round(float(c), 2) for c in V[j]],
+                     "notes": ["platinum freezes fast: keep sprues short and thick (Rio Grande, How to Cast Platinum)",
+                               "claw heads far from the main sprue: add a feeder or a supporting sprue >= 0.8 mm to "
+                               "the gallery (Morris & Watson CAD guidelines)"]}}
+    return rep
 
 
 def build(spec_path, out_dir=None, renders=True, draw=True):
@@ -176,6 +231,7 @@ def build(spec_path, out_dir=None, renders=True, draw=True):
         p = os.path.join(out, "melee.stl")
         stone_meshes.append(_mesh(cq.Compound.makeCompound(stones[1:]), p, tol=0.02, ang=0.4)); files["melee_stl"] = p
 
+    prod = production_report(spec, mm, meta, out, files)
     lap("step_stl")
     files_web = {}
     if res.get("parts"):
@@ -192,7 +248,7 @@ def build(spec_path, out_dir=None, renders=True, draw=True):
     frames = [{"d": round(f["d"], 4), "center": [round(c, 5) for c in f["center"]],
                "axis": [round(c, 6) for c in f["axis"]]} for f in (res.get("stone_frames") or [])]
     if renders:
-        render_set(trimesh.load(files["metal_stl"], force="mesh"), METAL_MATERIAL[spec["metal"]], frames,
+        render_set(render_metal_mesh(files["metal_step"]), METAL_MATERIAL[spec["metal"]], frames,
                    os.path.join(out, "renders"), files)
         lap("render")
     if draw:
@@ -209,6 +265,7 @@ def build(spec_path, out_dir=None, renders=True, draw=True):
         "web": files_web,
         "skipped": [k for k, on in (("render", renders), ("drawing", draw)) if not on],  # old files there are stale
         "stone_frames": frames,
+        "production": prod,
         "seconds": round(time.time() - t0, 1), "timings_s": T,
     }
     json.dump(report, open(os.path.join(out, "report.json"), "w"), indent=2, ensure_ascii=False)

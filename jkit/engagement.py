@@ -248,7 +248,7 @@ def melee_carat(d, sg):
 
 # ------------------------------------------------------------------ prongs.profile (shaped claws)
 PROFILE_PATHS = ["prongs.profile.taper.base_d", "prongs.profile.taper.tip_d", "prongs.profile.path.rise_deg",
-                 "prongs.profile.path.splay_deg", "prongs.profile.path.bend_radius",
+                 "prongs.profile.path.splay_deg", "prongs.profile.path.bend_radius", "prongs.profile.path.stem_drop",
                  "prongs.profile.cross_section.shape", "prongs.profile.cross_section.aspect",
                  "prongs.profile.tip.style", "prongs.profile.tip.length", "prongs.profile.tip.thickness",
                  "prongs.profile.tip.point_d", "prongs.profile.tip.bite"]
@@ -795,8 +795,13 @@ def _ring_engagement_ext(spec):
             halo_top = (z_h_ if ha["rail_top"] == "open"
                         else z_h_ + (ha["stone_d"] / 2) * math.cos(tl_) + ha["rail_top_margin"])
         z_v = z_seat_low if halo_skirt is None else min(z_seat_low, halo_skirt)
+        # without a hidden halo the claw starts at the gallery wire's centre: a steep (fanned) claw started 0.15 mm
+        # outboard left its outer face leaving the torus almost tangentially -> invalid fuse
+        # and 1/8 of the wire above it: at the centre the claw's start face lay in the plane of the cathedral crest
+        # top (crest_overlap = wire radius) and the fuse dropped claws
+        root = (r_l + 0.15, z_l) if halo_on else (r_l, z_l + gw / 8)
         named_prongs, rail_part, prong_solids = prong_profile_parts(
-            spec, gd, hd, prong_ang, (r_l + 0.15, z_l), z_v, 0.8 * gw, halo_on, halo_top, prong_paths, rot0,
+            spec, gd, hd, prong_ang, root, z_v, 0.8 * gw, halo_on, halo_top, prong_paths, rot0,
             halo_zone=(halo_skirt, halo_top) if halo_on else None)
         named += named_prongs
     gallery = parts.torus(r_l, gw / 2, z_l)
@@ -1010,8 +1015,23 @@ def _ring_engagement_ext(spec):
     # (internal faces in the STL)
     else:
         others = [gallery] + ([rail_cut] if rail_cut is not None else []) + beads
-        body = _clean(shank_cut.fuse(*others), True)
-        body = _clean(body.cut(cutters[0]), True)
+        body, v_min = None, 0.97 * (shank_cut.Volume() - cutters[0].Volume())
+        for tol in (None, 1e-5, 1e-4):  # same fuzzy retry as the claw fuse below (first attempt = the exact booleans)
+            try:
+                body = _clean(shank_cut.fuse(*others, tol=tol), True)
+                body = _clean(body.cut(cutters[0], tol=tol), True)
+            except ValueError:  # OCCT returned a null shape
+                body = None
+                continue
+            # OCCT can also return a VALID single solid that is garbage (seen: 0.05 mm3 for a 206 mm3 shank when a
+            # gallery torus met a box-like shank section almost tangentially): the volume must survive
+            if body.isValid() and len(body.Solids()) == 1 and body.Volume() >= v_min:
+                break
+            body = None
+        if body is None:
+            raise BuildError("BODY_BOOLEAN_FAILED", "fusing the shank, gallery and beads or cutting the centre seat "
+                             "failed in OCCT", "move the gallery slightly (head.gallery_radius/gallery_drop) or "
+                             "change shank.cathedral.crest_overlap")
         seated = [_seat(ps, cutters[:1]) for ps in prong_solids]
         _dbg("claws seated")
         # OCCT's fuse of many lofted claws (a split head: 12 twins + 6 stems) is occasionally invalid for no
@@ -1026,8 +1046,12 @@ def _ring_engagement_ext(spec):
     _dbg("stone cut")
     sol = metal.Solids()
     if len(sol) != 1 or not metal.isValid():
-        raise BuildError("METAL_NOT_ONE_SOLID", f"metal has {len(sol)} solids / valid={metal.isValid()}",
-                         "a bead or rail is floating; check hidden_halo / pave offsets")
+        loose = sorted(sol, key=lambda q: -q.Volume())[1:6]
+        where = "; ".join(f"{q.Volume():.3f} mm3 at {[round(c, 2) for c in q.Center().toTuple()]}" for q in loose)
+        raise BuildError("METAL_NOT_ONE_SOLID", f"metal has {len(sol)} solids / valid={metal.isValid()}"
+                         + (f"; loose pieces (largest first): {where}" if where else ""),
+                         "a bead, claw or rail is floating or cut off: the location says which; check pave / "
+                         "hidden_halo offsets, the gallery position or prongs.profile.rail")
     metal = sol[0] if len(sol) == 1 else metal
 
     # --- named parts (segmentation for gate / annotations)

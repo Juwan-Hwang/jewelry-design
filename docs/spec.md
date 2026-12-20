@@ -111,7 +111,7 @@ bearing bite (measured on the inner face whatever the section depth), `head.pron
 ```jsonc
 "prongs": {"profile": {
   "taper":         {"base_d": null, "tip_d": null, "ease": 1.6},   // width at the root / where the claw lies on the crown
-  "path":          {"rise_deg": 45, "splay_deg": 0, "bend_radius": 0.45, "pavilion_clearance": 0.2},
+  "path":          {"rise_deg": 45, "splay_deg": 0, "bend_radius": 0.45, "pavilion_clearance": 0.2, "stem_drop": null},
   "cross_section": {"shape": "round", "aspect": 1.0, "ridge": 0.5},  // round | oval | knife_edge | tapered_square
   "tip":           {"style": "claw", "length": 0.8, "thickness": 1.12, "point_d": 1.0, "bite": 0.05},
                    //  ball (sphere head.tip_d) | claw (eagle, rounded point) | v_tip (ridged, pointed) | flat_tab
@@ -125,6 +125,10 @@ bearing bite (measured on the inner face whatever the section depth), `head.pron
   tight to sweep (radius of curvature < 0.6 × section depth); with no room at all (a hidden halo keeps the stem vertical
   almost down to the gallery ring) a straight round foot + knee joins root and stem. `bend_radius` is raised to ≥ 0.55 ×
   the claw thickness so the loft cannot fold; the bend may start in the upper half of the girdle band.
+  `stem_drop` (mm below the girdle bottom, default `head.prong_d + head.seat_overlap`) is where the straight stem
+  starts: a small value (≈ 0.45) with a small, low gallery and `rise_deg` ≈ 80 gives the fanned Tiffany-style head —
+  each claw leaves the gallery almost vertically and sweeps outward along the pavilion to the seat (not with a hidden
+  halo: `PRONG_STEM_DROP_WITH_HALO`). Without a hidden halo the claw starts at the gallery wire's centre (+ 1/8 wire).
 - **cross_section**: width = tangential (seen from the front of a prong), depth = width × `aspect` radial. `knife_edge`
   = elliptical inside, flanks meeting in a ridge on the outer face, continued over a `v_tip`.
 - **tip**: claw-type tips lie on the crown: the tongue runs `length` mm along the crown from the girdle edge, dipping
@@ -137,7 +141,7 @@ bearing bite (measured on the inner face whatever the section depth), `head.pron
   (each carries half of the shared stem). With a hidden halo the widening must stay above the halo rail
   (`PRONG_SPLIT_IN_HALO`).
 - **rail**: an upper gallery wire through every claw, part `gallery[1]` (gate `wall.gallery`); `tulip` sags between the
-  claws. Not with a hidden halo (`PRONG_RAIL_WITH_HALO`: the halo rail is the basket).
+  claws (one sweep per span, each ending just inside the claws). Not with a hidden halo (`PRONG_RAIL_WITH_HALO`: the halo rail is the basket).
 
 Build errors (with `hint`): `PRONG_HITS_PAVILION`, `PRONG_PATH_TOO_TIGHT`, `PRONG_TIP_TOO_LOW`, `PRONG_TIP_TOO_SHORT`,
 `PRONG_SPLAY_WITH_HALO`, `PRONG_SPLIT_BALL`, `PRONG_SPLIT_TOO_LOW`, `PRONG_SPLIT_IN_HALO`, `PRONG_RAIL_WITH_HALO`,
@@ -147,10 +151,21 @@ boolean that comes back invalid is retried with the same claw lofted through a d
 (identical to ~0.01 mm) before `PRONG_SEAT_FAILED`. `parts.json` → `prong[i].derived.centreline` records each claw's
 centreline (the gate's section profile uses it).
 
+## production (optional, both types)
+```jsonc
+"production": {"shrinkage_pct": null, "cast_scaled_stl": false, "polish_allowance_mm": 0.1}
+```
+No geometry the gate measures changes. `shrinkage_pct` null = the metal's table value (`jkit/tables/metals.json`, Pt950
+1.8 %); `cast_scaled_stl` writes `out/<id>.cast.stl` scaled about the ring centre by 1 / (1 − shrinkage);
+`polish_allowance_mm` feeds the gate's `production.post_polish_wall`. `report.json → production` lists the shrinkage in
+force, the cast scale, the suggested main sprue site and the longest flow path from it. See `docs/production-standard.md`.
+
 ## Outputs and reproducibility
 Two builds of the same spec give byte-identical STEP, STL, GLB, parts.json, drawing and renders (`report.json` keeps
 timings). STEP headers carry the design name and `SOURCE_DATE_EPOCH` (default 2000-01-01); the assembly colour block is
-written in canonical order. Renders (`out/renders/hero|front|side|top.png`, hero 1200 px, others 900 px) are
-presentation images: faceted render-only brilliants traced for refraction/fire; the gate never reads them.
+written in canonical order. Renders (`out/renders/hero|front|side|top|head.png`, hero 1200 px, head close-up 1000 px,
+others 900 px) are presentation images: the metal is `metal.step` tessellated finely with exact surface normals
+(`render.brep_mesh`) and lit by a camera-relative product-shot studio; faceted render-only brilliants are traced for
+refraction/fire; the gate never reads them.
 `render_views` without `size` reproduces them; with `size` it writes a scratch preview to `.jkit/renders/<id>/<size>/`.
 

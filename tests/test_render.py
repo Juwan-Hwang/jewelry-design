@@ -40,3 +40,37 @@ def test_traced_brilliant_has_contrast_and_fire():
     assert np.abs(c[:, 0] - c[:, 2]).max() > 0.05                                         # dispersion visible
     c2 = render._shade_gem(m, buf["fid"][mask], buf["bary"][mask], buf["f"])
     assert np.array_equal(c, c2)
+
+
+def test_brep_mesh_exact_normals():
+    """Render tessellation of a B-rep: exact surface normals per node, consistent with the triangle winding, and much
+    finer than the STL on curved faces (a torus shades smoothly instead of in facets)."""
+    import cadquery as cq
+    import numpy as np
+    from jkit.render import brep_mesh
+    t = cq.Solid.makeTorus(3.0, 0.5)
+    m = brep_mesh(t, tol=0.005, ang=0.1)
+    fn = m.face_normals
+    vn = m.jk_normals[m.faces].mean(1)
+    assert np.mean(np.sum(fn * vn, 1) > 0) > 0.999
+    # every node normal is the true torus normal (points from the tube's centre circle to the node)
+    v = m.vertices
+    rho = np.hypot(v[:, 0], v[:, 1])
+    c = np.stack([3.0 * v[:, 0] / rho, 3.0 * v[:, 1] / rho, np.zeros(len(v))], 1)
+    true = (v - c) / np.linalg.norm(v - c, axis=1, keepdims=True)
+    assert np.min(np.sum(true * m.jk_normals, 1)) > 0.999
+    assert len(m.faces) > 5000
+
+
+def test_platinum_env_view_relative_and_bounded():
+    import numpy as np
+    from jkit.render import _env_platinum
+    d = np.random.default_rng(0).normal(size=(2000, 3))
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    cam = (np.array([1.0, 0, 0]), np.array([0, 0, 1.0]), np.array([0, 1.0, 0]))
+    e = _env_platinum(d, cam)
+    assert e.min() >= 0.05 and e.max() < 3.0
+    # rotating the camera with the directions leaves the lighting unchanged (lit relative to the camera)
+    R = np.array([[0, -1.0, 0], [1.0, 0, 0], [0, 0, 1.0]])
+    e2 = _env_platinum(d @ R.T, tuple(R @ x for x in cam))
+    assert np.allclose(e, e2)

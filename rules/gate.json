@@ -54,9 +54,12 @@
     {"id": "stone.carat_vs_declared", "severity": "warn", "cmp": "<=", "limit": 0.1, "unit": "relative", "source": ["jkit_own"], "note": "measured stone volume x SG vs declared carat"}
   ],
   "pending": {
-    "status": "added 2026-12-18 by Hark, pending owner ratification",
+    "status": "added 2026-12-18 by Hark (production.* rules added 2026-12-20, severity warn), pending owner ratification",
     "note": "Rules for multi-stone settings (hidden halo, pavé), shaped shanks and the ring.engagement type. Enforced by the gate exactly like the rules above (a failing pending rule fails the gate), but NOT yet ratified by the owner (黄治文 / Juwan-Hwang): the owner may change or remove any of them. Nothing above this block was changed. Measurement method per rule: docs/gate.md.",
     "sources": {
+      "stuller_prod_2022": {"publisher": "Stuller", "title": "Stuller Production Standards (2022 edition): up to 0.2 mm removed in polishing; minimum metal 0.5 mm thick x 0.6 mm deep; openings >= 0.5 mm; elements >= 0.2 mm from the finger rail; milgrain bead >= 0.40 mm; >= 0.8 mm between rails for platinum", "url": "https://stuller.scene7.com/is/content/Stuller/DAS/09b4e2e2-e12e-45f8-a2ed-a4f80104aa9f.pdf"},
+      "morris_watson_cad": {"publisher": "Morris & Watson", "title": "CAD Design Guidelines (finishing removes 0.10-0.20 mm; allow >= 1 % shrinkage for gold/silver and 2 % for platinum; edges radius >= 0.125 mm; >= 0.20 mm between claws; supporting/bridging sprues >= 0.80 mm for claw settings)", "url": "https://www.morrisandwatson.com/casting/cad-design-guidelines"},
+      "materialise_gold_polish": {"publisher": "Materialise", "title": "Design Guidelines for Gold, lost-wax casting (manual polishing erodes about 0.10-0.15 mm)", "url": "https://www.materialise.com/en/academy/industrial/design-am/gold"},
       "stuller_melee": {
         "publisher": "Stuller",
         "title": "Production Standards: Best Practices for CAD/CAM Services, Melee settings p.12-15 (pinpoint / shared prong / faux pavé: girdle-to-girdle spacing >= 0.15 mm, prongs >= 0.35 mm diameter, prongs overlap the girdle 15%, outside walls >= 0.40 mm, girdles surface level; French: gems 0.10 mm below the surface)",
@@ -214,6 +217,44 @@
           "jkit_own"
         ],
         "note": "sanity band for types not listed in weight.range (that owner rule is unchanged)"
+      },
+      {
+        "id": "production.post_polish_wall",
+        "severity": "warn",
+        "cmp": ">=",
+        "limit": 0.5,
+        "unit": "mm",
+        "applies": "thinnest measured wall of any wall.* check minus 2 x design production.polish_allowance_mm (default 0.1 mm per polished face)",
+        "source": [
+          "stuller_prod_2022",
+          "morris_watson_cad",
+          "materialise_gold_polish"
+        ],
+        "note": "added 2026-12-20 by Hark: every wall must still be castable metal (Stuller minimum 0.5 mm) after finishing has taken its allowance off both faces. Warning until ratified."
+      },
+      {
+        "id": "production.bead_min_milgrain",
+        "severity": "warn",
+        "cmp": ">=",
+        "limit": 0.4,
+        "unit": "mm",
+        "applies": "smallest bead (least-squares sphere fit, as bead.min_diameter)",
+        "source": [
+          "stuller_prod_2022"
+        ],
+        "note": "added 2026-12-20 by Hark: Stuller's production minimum for a raised bead (milgrain) is 0.40 mm; bead.min_diameter (0.35 mm, melee prong) stays the setting limit. Warning until ratified."
+      },
+      {
+        "id": "production.shrinkage_declared",
+        "severity": "warn",
+        "cmp": null,
+        "limit": "design production.shrinkage_pct given or production.cast_scaled_stl true",
+        "unit": null,
+        "applies": "design.json production block",
+        "source": [
+          "morris_watson_cad"
+        ],
+        "note": "added 2026-12-20 by Hark: platinum shrinks about 2 % linear in casting; the design must say who compensates (jkit writes out/<id>.cast.stl, or the caster scales). Warning until ratified."
       }
     ]
   }

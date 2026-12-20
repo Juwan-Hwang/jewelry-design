@@ -215,6 +215,9 @@
     },
     "prongs": {
       "$ref": "#/$defs/prongs"
+    },
+    "production": {
+      "$ref": "#/$defs/production"
     }
   },
   "$defs": {
@@ -776,6 +779,16 @@
               "default": 0.45,
               "description": "radius of the bend from the seat over the crown (raised to >= 0.55 x claw thickness so the loft cannot fold)"
             },
+            "stem_drop": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0.25,
+              "maximum": 3,
+              "default": null,
+              "description": "where the straight stem starts, in mm below the girdle bottom (null = head.prong_d + head.seat_overlap). Smaller: the claw sweeps up from the gallery along the pavilion and only its last stretch is straight (a fanned Tiffany-style head); not with a hidden halo"
+            },
             "pavilion_clearance": {
               "type": "number",
               "minimum": 0,
@@ -938,6 +951,35 @@
               "description": "tulip: extra drop midway between claws"
             }
           }
+        }
+      }
+    },
+    "production": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Casting / finishing intent (both ring types). Changes no geometry the gate measures: build writes an extra shrinkage-scaled STL for the caster and the report/gate state the production allowances (docs/production-standard.md).",
+      "properties": {
+        "shrinkage_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 6,
+          "default": null,
+          "description": "linear casting shrinkage to compensate, % (null = the metal's table value, jkit/tables/metals.json: Pt950 1.8; Morris & Watson advise allowing 2 % for platinum, 1 % for gold/silver)"
+        },
+        "cast_scaled_stl": {
+          "type": "boolean",
+          "default": false,
+          "description": "also write out/<id>.cast.stl: the metal scaled about the ring centre by 1/(1 - shrinkage) so the casting shrinks to the designed size. Ask the caster first: many scale the model themselves (then leave false)"
+        },
+        "polish_allowance_mm": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.3,
+          "default": 0.1,
+          "description": "metal expected to come off each polished surface (Cooksongold ~0.1, Materialise 0.10-0.15, Morris & Watson 0.10-0.20, Stuller up to 0.2 mm); the gate reports every wall after polishing both faces"
         }
       }
     }
