@@ -55,7 +55,18 @@ list_types → write_design (start from the example; leave out blocks you do not
 - Pavé geometry is coupled: moving `pave.end_deg` / `gap` / `d_end` changes stone count, bead positions and the openings
   between beads. Re-gate after every change; `openings.min_gap` and `stones.min_spacing` are the usual casualties.
 - The multi-stone rules were ratified 2026-12-20 (now in `rules/gate.json` → `rules`); only the warn-only `production.*` stay `pending`. Never edit `rules/`.
-- **ring-03-six-claw v4 is the current worked example** = v3 below with: `cross_section.shape: crowned` (soft oval:
+- **ring-03-six-claw v5 is the current worked example** = v4 below with: `shank.cathedral.merge`
+  `{inset 0.02, rise 0.75, flare_top 0.75}` (fair shank + collar only: under the head the shank flanks flare like a
+  trumpet to the collar outline and their corners rise as plateau lips into the collar wall, so the band sweeps up into
+  the head; `inset` < 0 left a scoop and −0.05 failed the body boolean), claws `cross_section.shape: crowned_ridge`
+  `ridge` 0.55 (knife-soft ogive crest: one crisp specular line; it thins the measured seat by ~0.02, so `prong_d`
+  1.09 / `taper.base_d` 1.15), talon `thickness` 0.92, `taper.tip_d` 0.90, `point_d` 0.84 (tip p10 ≈ 0.84 — margin
+  for CI noise of ~±0.01), and `prongs.profile.root_fillet` 0.1 (REAL rolling-ball fillets on the claw/collar edges;
+  OCCT applies 0.08 here, ≥ 0.12 fails; `parts.json` claws `derived.root_fillet` says what was applied). Renders use the
+  polished-platinum studio (crisp soft boxes + dark horizon). Builder code note: do not edit `_ring_engagement_ext`
+  lightly — OCCT maps hash shapes by address, and even edits in branches ring-02 never runs changed its metal.step bytes;
+  put new options in helpers (`_root_fillet_solids`, `Shank`) and re-check the delivered rings byte-for-byte.
+- **ring-03-six-claw v4** (superseded by v5) = v3 below with: `cross_section.shape: crowned` (soft oval:
   one crest / one highlight up the claw; measured seat ≈ nominal, so `head.prong_d` 1.07 gives seat 1.075), a claw
   tapering continuously root → tip (`taper.base_d` 1.14 → `prong_d` 1.07 → `taper.tip_d` 0.88 → `tip.point_d` 0.82,
   `tip.thickness` 0.90 with `bite` 0.05; tip p10 0.82), `root_flare.width` 0.15 (a wider base needs a narrower flare,
@@ -119,6 +130,10 @@ Size is stored as **inner circumference mm** (`size.inner_circumference_mm`) plu
 | build `PRONG_RISE_LINE` | `prongs.profile.path.rise_deg` down (below the root→stem chord angle) or `head.gallery_drop` up |
 | zebra / close-up shows wavy reflections on claws | `prongs.profile.surface: fair` |
 | close-up: a claw's front reads as two ridges / two stacked tubes | `prongs.profile.cross_section.shape: crowned` (check `zebra_side`: nested U stripes = one crest) |
+| close-up: the collar reads as a drum standing on the band | `shank.cathedral.merge` (fair shank + collar) |
+| close-up: claws read as soft rubbery tubes | `cross_section.shape: crowned_ridge` (`ridge` 0.5-0.6), then `head.prong_d` up for the seat margin |
+| crease line where the claws leave the collar | `prongs.profile.root_fillet` 0.08-0.1 (with `root_flare`) |
+| build `SHANK_MERGE_UNSUPPORTED` / `PRONG_FILLET_NEEDS_COLLAR` | set `head.gallery_height` (+ `shank.surface: fair` for merge), no hidden halo |
 | close-up shows stepped / saw-toothed highlights on the shank sides, or a seam under the head | `shank.surface: fair` (check with `render_views` `zebra_hero`) |
 | build `SHANK_FAIR_INVALID` | make `shank.thickness_*` / `width_*` changes more gradual, or `shank.surface: loft` |
 | build `BODY_BOOLEAN_FAILED` | OCCT failed shank + gallery: change `shank.cathedral.crest_overlap` or `shank.section_exponent` slightly |

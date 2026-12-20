@@ -347,28 +347,34 @@ def _vertex_normals(mesh):
     return n if n is not None else mesh.vertex_normals
 
 
+def _sstep(x, w):
+    """Logistic step 0 -> 1 across x = 0 over a width ~w (crisp but anti-aliased edges of studio sources)."""
+    return 1 / (1 + np.exp(-np.clip(x / w, -60, 60)))
+
+
 def _env_platinum(d, cam):
-    """Product-shot studio for polished white metal, lit RELATIVE TO THE CAMERA as a photographer lights a catalogue
-    shot (benchmark: a house's white-background product photo): metal reads bright white-grey, its form drawn by soft
-    gradients and a few crisp dark lines. Only large soft sources (small hot lights make polished metal look chromed
-    and crude). d: (..., 3) reflection directions; cam = (r, u, f) camera right/up/forward.
-      white sweep behind, around and under the piece, a big soft box above and in front of the camera, a white tent
-      around the camera, two tall strip boxes far left and right (rim light) and two broad soft black cards towards
-      the edges (each rounded face darkens gradually to its flanks: one crest, one highlight)."""
+    """Polished-platinum product studio (v5, 2026-12-20; benchmark: Tiffany's white-background close-ups). Polished
+    metal shows its form through MIRROR reflections of a studio with crisp-edged sources, not through soft shading:
+      - a white sweep under and in front of the piece, brighter straight down (faces turned to the camera reflect it),
+      - a big overhead soft box with a crisp lower edge,
+      - a DARK HORIZON band (studio walls / black flags at eye level): the crisp dark line that runs along every
+        rounded claw and shank flank,
+      - a tall strip box camera-left and a black card camera-right (asymmetric: a rounded claw reads white on one
+        flank, dark on the other -- modelled, not two tubes),
+      - darker surroundings behind the piece (crisp dark silhouette lines).
+    World z for the horizon (it is a physical studio), camera right for the strip and card. d: (..., 3) reflection
+    directions; cam = (r, u, f). The v4 soft tent (every value 0.7-1.6, smooth) read as satin/matte metal."""
     r, u, f = (np.asarray(x, float) for x in cam)
-    a, b, c = d @ (-f), d @ r, d @ u           # towards camera, screen right, screen up
-    env = 0.88 + 0.30 * np.clip(c, 0, 1)
-    env = env - 0.20 * np.clip(-c - 0.10, 0, 1) ** 0.7                       # white sweep / table
-    env = env + 0.90 * np.exp(-((c - 0.62) ** 2 + (b + 0.15) ** 2 + (a - 0.55) ** 2) / 0.30)  # front-top soft box
-    # white tent around the camera, centred a little low: a claw or shank face turned towards the camera reflects it
-    # (most faces are seen from above, so they reflect below the lens) -> ONE bright crest on every rounded face
-    env = env + 1.00 * np.exp(-(b ** 2 + (c + 0.40) ** 2) / 0.25) * np.clip(a, 0, 1)
-    env = env + 0.60 * np.exp(-((np.abs(b) - 0.92) ** 2) / 0.03) / (1 + np.exp(-(c + 0.35) / 0.06))  # strip boxes (rim)
-    # broad soft black cards towards the edges: a rounded face darkens gradually to its flanks. (v3 and earlier: narrow
-    # cards at |b| 0.5 + a wide dark lens spot drew two crisp dark lines and a dark centre on every rounded claw, which
-    # read as two parallel tubes; the hard strip cut-off at c = -0.35 drew a crisp line along claws.)
-    env = env - 0.90 * np.exp(-((np.abs(b) - 0.85) ** 2) / 0.05) * np.clip(a + 0.45, 0, 1)
-    return np.clip(env, 0.06, None)
+    a, b = d @ (-f), d @ r
+    z = d[..., 2]
+    ss = _sstep
+    e = 0.70 + 0.55 * np.clip(-z, 0, 1) ** 0.8 + 0.25 * np.clip(z, 0, 1)        # sweep (below) / sky (above)
+    e = e + 0.90 * ss(z - 0.30, 0.03)                                          # overhead soft box
+    e = e - 0.80 * ss(z + 0.12, 0.02) * ss(0.10 - z, 0.02)                     # dark horizon band
+    e = e + 1.20 * ss(b + 0.70, 0.02) * ss(-0.45 - b, 0.02) * ss(z + 0.12, 0.02)   # strip box, camera-left
+    e = e - 0.70 * ss(b - 0.42, 0.02) * ss(0.62 - b, 0.02) * ss(0.30 - z, 0.03)    # black card, camera-right
+    e = e - 0.35 * ss(-a - 0.35, 0.06) * ss(0.30 - z, 0.03)                     # darker behind the piece
+    return np.clip(e, 0.06, None)
 
 
 def _unit(v):

@@ -104,6 +104,15 @@ def unit_section(shape, ridge=0.5, nsec=None):
         b = np.where(s > 0, c, np.sign(c) * np.abs(c) ** e_in)
         n = np.where(s > 0, s, -np.abs(s) ** e_in)
         return np.stack([b, n], 1)
+    if shape == "crowned_ridge":
+        # crowned with a knife-soft outer ridge (Tiffany close-up: a sharp specular line up each claw): the outer half
+        # is an ogive b = cos t (1 - a sin t) whose crest stays ROUND (radius (1 - a)^2 of the half width; ridge 1 ->
+        # plain crowned, 0 -> sharpest a = 0.8), the inner half the crowned bearing face
+        a = 0.8 * (1 - float(np.clip(ridge, 0, 1)))
+        e_in = 0.8
+        b = np.where(s > 0, c * (1 - a * s), np.sign(c) * np.abs(c) ** e_in)
+        n = np.where(s > 0, s, -np.abs(s) ** e_in)
+        return np.stack([b, n], 1)
     if shape in ("tapered_square", "flat_tab"):
         e = 2 / (4.0 if shape == "tapered_square" else 5.0)
         b = np.sign(c) * np.abs(c) ** e

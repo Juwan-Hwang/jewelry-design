@@ -504,6 +504,62 @@
               "maximum": 5,
               "default": 2.2,
               "description": "concavity of the arch descent towards the shoulder (1 straight, higher = steeper drop then flatter)"
+            },
+            "merge": {
+              "type": "object",
+              "additionalProperties": false,
+              "description": "Shoulders that sweep up into the head (needs head.gallery_height, shank.surface fair, no hidden halo): near the top the shank's flanks flare out like a trumpet to the collar's outline in plan view and its outer corners rise as low horns into the collar wall, so no drum stands on the band. Absent = unchanged (older designs rebuild byte-identically).",
+              "properties": {
+                "inset": {
+                  "type": "number",
+                  "minimum": -0.3,
+                  "maximum": 0.3,
+                  "default": 0.04,
+                  "description": "flared flank this far inside the collar's outer wall (mm); negative = outside it (the horns become the visible base and cradle the collar)"
+                },
+                "rise": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1.5,
+                  "default": 0.7,
+                  "description": "horn lip tops this far above the collar bottom (mm); keep below the collar height (gallery_height) so no lip stands above the collar"
+                },
+                "flare_exp": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 5,
+                  "default": 2.0,
+                  "description": "trumpet curvature of the flare up the flank (1 straight, higher = flares late, near the top)"
+                },
+                "flare_top": {
+                  "type": "number",
+                  "minimum": 0.3,
+                  "maximum": 1,
+                  "default": 0.6,
+                  "description": "fraction of the section height (from the finger) where the flare is complete"
+                },
+                "row_deg": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 2,
+                  "default": 1.0,
+                  "description": "deg between section rows of the fair shank when merging"
+                },
+                "lip": {
+                  "type": "number",
+                  "minimum": 0.4,
+                  "maximum": 1.5,
+                  "default": 0.9,
+                  "description": "width of the horn lip along each flank (mm): a plateau raised by the horn, its inner slope inside the collar wall"
+                },
+                "nsec": {
+                  "type": "integer",
+                  "minimum": 48,
+                  "maximum": 120,
+                  "default": 72,
+                  "description": "points per section of the fair shank when merging"
+                }
+              }
             }
           }
         },
@@ -865,10 +921,11 @@
                 "knife_edge",
                 "tapered_square",
                 "cushion",
-                "crowned"
+                "crowned",
+                "crowned_ridge"
               ],
               "default": "round",
-              "description": "round; oval (depth = aspect x width); knife_edge (elliptical inside, flanks meeting in a ridge on the outer face, continued over a v_tip); tapered_square (rounded square, outer face 12 % narrower) cushion: softly squared (superellipse exponent 3, outer face 8 % narrower; Tiffany-style flat-faced claw); crowned: soft oval, outer half a plain half-ellipse (one crest, one highlight up the claw), inner half facing the stone softly squared."
+              "description": "round; oval (depth = aspect x width); knife_edge (elliptical inside, flanks meeting in a ridge on the outer face, continued over a v_tip); tapered_square (rounded square, outer face 12 % narrower) cushion: softly squared (superellipse exponent 3, outer face 8 % narrower; Tiffany-style flat-faced claw); crowned: soft oval, outer half a plain half-ellipse (one crest, one highlight up the claw), inner half facing the stone softly squared.; crowned_ridge: crowned with a knife-soft ridge on the outer half (ogive b = cos t (1 - a sin t), a = 0.8 (1 - ridge), round crest of radius (1 - a)^2 half widths): one crisp specular line up the claw"
             },
             "aspect": {
               "type": "number",
@@ -1058,6 +1115,12 @@
             "depth",
             "length"
           ]
+        },
+        "root_fillet": {
+          "type": "number",
+          "minimum": 0.03,
+          "maximum": 0.5,
+          "description": "real rolling-ball fillet radius (mm) where the claws leave the collar (needs head.gallery_height, no hidden halo): collar + seated claws are fused and every claw/collar edge filleted before the body boolean; OCCT is retried at 0.8/0.6/0.5 of the radius and the head is used unfilleted if all fail (report.json meta.claw_root_fillet says what was applied). ring-03: 0.1 succeeds, >= 0.12 fails in OCCT"
         }
       }
     },

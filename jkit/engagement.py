@@ -102,9 +102,10 @@ def bead(origin, d):
 class Shank:
     """Front-view outline r_out(theta), width w(theta), comfort dome; loft builder; path queries for pavé."""
 
-    def __init__(self, r_in, sh, arch_peak=None, surface="loft"):
+    def __init__(self, r_in, sh, arch_peak=None, surface="loft", merge=None):
         self.r_in = r_in
         self.fair = surface == "fair"
+        self.merge = merge
         self.sh = sh
         tb, ts, tbr = sh["thickness_back"], sh["thickness_shoulder"], sh["bridge_thickness"]
         th_s = sh["shoulder_deg"]
@@ -155,6 +156,33 @@ class Shank:
         tk = np.r_[t[::k], 180.0]
         self.f = CubicSpline(tk, np.r_[r[::k], r[0]], bc_type="periodic")
         self.g = CubicSpline(tk, np.r_[w[::k], w[0]], bc_type="periodic")
+        if self.merge:
+            self._merge_laws(t, r, w, sig, k, tk)
+
+    def _merge_laws(self, t, r, w, sig, k, tk):
+        """shank.cathedral.merge (fair shank + collar only): near the top the shank's flanks flare out like a trumpet
+        to the collar's outline in plan view (width at the top -> 2 (sqrt(ro^2 - x^2) - inset)) and its outer corners
+        rise as low horns (lips) up the collar wall (lip tops rise mm above the collar bottom), so the band sweeps up into the
+        head instead of a drum standing on it. Laws over theta: flared top width gf and horn height hh (both C2)."""
+        from scipy.interpolate import CubicSpline
+        from scipy.ndimage import gaussian_filter1d
+        m = self.merge
+        ro, ri, inset = m["ro"], m["ri"], m["inset"]
+        tr = np.radians(t)
+        x = np.abs(r * np.sin(tr))
+        chord = np.sqrt(np.clip(ro ** 2 - x ** 2, 0, None))
+        wt = np.where(np.cos(tr) > 0.5, 2 * (chord - inset), 0.0)   # the head is at the top only
+        kk = 0.05
+        wf = w + kk * np.logaddexp(0, (wt - w) / kk)             # smooth max(w, wt)
+        um = (r + self.r_in) / 2
+        r_t = m["z_top"] / np.clip(np.cos(tr), 0.2, None)
+        fade = np.clip((ro - x) / max(ro - ri, 1e-6), 0, 1)
+        fade = fade * fade * (3 - 2 * fade)
+        hh = np.clip(r_t - (um + 0.4 * (r - self.r_in)), 0, None) * fade * (np.cos(tr) > 0)   # lip top -> r_t
+        wf = gaussian_filter1d(wf, sig, mode="wrap")
+        hh = gaussian_filter1d(hh, sig, mode="wrap")
+        self.gf = CubicSpline(tk, np.r_[wf[::k], wf[0]], bc_type="periodic")
+        self.hh = CubicSpline(tk, np.r_[hh[::k], hh[0]], bc_type="periodic")
 
     def r_out(self, th):
         return float(self.f(abs(th)))
@@ -210,7 +238,8 @@ class Shank:
         c, s = np.cos(ph), np.sin(ph)
         ey = np.array([0, 1.0, 0])
         rows = []
-        for th in np.arange(0.0, 360.0, self.FAIR_ROW_DEG):
+        mg = self.merge
+        for th in np.arange(0.0, 360.0, mg["row_deg"] if mg else self.FAIR_ROW_DEG):
             t = math.radians(th)
             er = np.array([math.sin(t), 0, math.cos(t)])
             ro, w, ri = self.r_out(((th + 180) % 360) - 180), self.width(((th + 180) % 360) - 180), self.r_in
@@ -218,8 +247,21 @@ class Shank:
             u = (T / 2) * np.sign(c) * np.abs(c) ** e
             v = (w / 2) * np.sign(s) * np.abs(s) ** e
             u = u + np.where(c < 0, self.dome * (2 * v / w) ** 2 * np.abs(c) ** e, 0.0)
+            if mg:  # trumpet flare towards the top + horns at the outer corners (see _merge_laws)
+                ta = abs(((th + 180) % 360) - 180)
+                wf, hh = float(self.gf(ta)), float(self.hh(ta))
+                kf = np.clip((u + T / 2) / (T * mg["flare_top"]), 0, 1) ** mg["flare_exp"]
+                v = v * (1 + (wf / w - 1) * kf)
+                # horn = a plateau lip `lip` mm wide along the flank (smoothstep in |v|), raised by hh; on the flank
+                # below the corner the raise fades out (the flank is stretched, not stepped)
+                q = np.abs(2 * v / wf)
+                q0 = max(0.0, 1 - 2 * mg["lip"] / wf)
+                x_ = np.clip((q - q0) / (1 - q0), 0, 1)
+                B = x_ * x_ * x_ * (10 - 15 * x_ + 6 * x_ * x_)
+                g = np.where(c >= 0, 1.0, 0.5 * (1 + np.cos(np.pi * np.clip(np.abs(c) / 0.5, 0, 1))))
+                u = u + hh * B * g
             L = np.r_[0, np.cumsum(np.hypot(np.diff(np.r_[u, u[0]]), np.diff(np.r_[v, v[0]])))]
-            q = np.linspace(0, L[-1], self.FAIR_NSEC, endpoint=False)
+            q = np.linspace(0, L[-1], mg["nsec"] if mg else self.FAIR_NSEC, endpoint=False)
             uu, vv = np.interp(q, L, np.r_[u, u[0]]), np.interp(q, L, np.r_[v, v[0]])
             rows.append((um + uu)[:, None] * er + vv[:, None] * ey)
         return np.array(rows)
@@ -282,6 +324,8 @@ SHANK_DEFAULTS = {"profile": "cathedral", "width_top": 2.3, "width_shoulder": 2.
 HEAD_DEFAULTS = {"prongs": 6, "prong_d": 1.05, "prong_rotation_deg": 30.0, "seat_overlap": 0.15,
                  "culet_clearance": 0.65, "tip_over_crown": 0.45, "tip_d": 1.2, "tip_bite": 0.1,
                  "pavilion_offset": None, "gallery_wire_d": 0.9, "gallery_radius": 2.6, "gallery_drop": 2.25}
+SHANK_MERGE_DEFAULTS = {"inset": 0.04, "rise": 0.7, "flare_exp": 2.0, "flare_top": 0.6, "lip": 0.9,
+                        "row_deg": 1.0, "nsec": 72}
 HEAD_OPTIONAL = ("gallery_skirt", "gallery_skirt_taper")  # read with .get() from the merged head: present only when the spec gives them
 HALO_DEFAULTS = {"stone_d": 1.35, "count": 12, "gap": 0.2, "drop": 1.15, "girdle_depth": 0.05, "rail_thickness": 0.9,
                  "rail_face_overlap": 0.15, "rail_top_margin": 0.08, "bead_d": 0.5, "bead_offset": None, "bead_overlap": 0.17, "tilt_deg": 0.0, "min_gap": 0.15}
@@ -426,7 +470,7 @@ def prong_profile_parts(spec, gd, hd, prong_ang, root, z_v, root_max, halo_on, h
                     "anchors": {"center": [0, 0, round(rinfo["z"], 4)]}}
     except PR.ProfileError as e:
         raise BuildError(e.code, e.message, e.hint)
-    return named, rail, solids
+    return named, rail, _root_fillet_solids(spec, hd, solids, named, collar_top, halo_on)
 
 
 HALO_RAIL_OPTIONS = {"rail_top": "lip", "rail_bottom_margin": 0.12}
@@ -449,6 +493,9 @@ def _collar_solid(hd, z_l, ch):
         # the bridge is a crevice); top edges rounded by half the collar height, bottom edges by a quarter wall
         ri, ro = r_l - gw / 2, r_l + gw / 2
         zt, zb = z_l - gw / 2 + ch, z_l - gw / 2 - skirt
+        dl = hd.get("_collar_inset")
+        if dl:  # root_fillet: the body gets a collar core this much inside the real one (see _root_fillet_solids)
+            ri, ro, zt, zb = ri + dl, ro - dl, zt - dl, zb + dl
         rt, rb = min(ch / 2, gw / 2), gw / 4
         tp = hd.get("gallery_skirt_taper") or 0.0
         if tp > 0:  # goblet: the outer wall narrows by `tp` from the collar bottom down to the skirt bottom
@@ -468,6 +515,81 @@ def _collar_solid(hd, z_l, ch):
     else:
         sk = cq.Workplane("XZ").pushPoints([(r_l, zc_)]).slot2D(gw, ch, angle=0)
     return sk.revolve(360, (0, 0, 0), (0, 1, 0)).val()
+
+
+ROOT_FILLET_STEPS = (1.0, 0.8, 0.6, 0.5)  # fractions of the asked radius tried in turn (OCCT fillet can fail)
+COLLAR_CORE_INSET = 0.05  # mm: the body's collar core inside the filleted head's collar (root_fillet)
+
+
+def _root_fillet_solids(spec, hd, solids, named, collar_top, halo_on):
+    """prongs.profile.root_fillet: the claws (still unseated) and the collar are fused and filleted where they meet
+    (_root_fillet); the result replaces the claw solids (one head solid; it is seated and fused like a claw). The
+    body keeps its own copy of the collar (the fuse merges the identical collar faces). Done here and not in
+    _ring_engagement_ext: any edit of that function's code changed ring-02's metal.step bytes (OCCT maps hash shapes by
+    address, so the heap layout matters). The applied radius is recorded in each claw part's derived.root_fillet."""
+    rf = (((spec.get("prongs") or {}).get("profile")) or {}).get("root_fillet")
+    if rf is None:
+        return solids
+    ch = (spec.get("head") or {}).get("gallery_height")
+    if collar_top is None or ch is None or halo_on:
+        raise BuildError("PRONG_FILLET_NEEDS_COLLAR", "prongs.profile.root_fillet needs a collar gallery "
+                         "(head.gallery_height) and no hidden halo", "set head.gallery_height or drop root_fillet")
+    gw = hd["gallery_wire_d"]
+    z_l = collar_top - ch + gw / 2
+    head, info = _root_fillet(_collar_solid(hd, z_l, ch), solids, float(rf), collar_top, hd["gallery_radius"] + gw / 2)
+    if head is not None and info["applied"] > 0:
+        # the head (real collar + claws + fillets) replaces the claws; the body's own collar (built later from the same
+        # hd) becomes a core COLLAR_CORE_INSET inside it -- a second identical collar made OCCT return a null fuse and
+        # a head without its collar touched the body on exact faces (invalid metal)
+        hd["_collar_inset"] = COLLAR_CORE_INSET
+    for p in named:
+        p["derived"]["root_fillet"] = info
+    return solids if head is None or info["applied"] <= 0 else [head]
+
+
+def _root_fillet(collar, claws, radius, z_top, r_out):
+    """Real rolling-ball fillets where the claws leave the collar (prongs.profile.root_fillet): the collar and the
+    seated claws are fused first (simple solids: one revolved collar + six B-spline claws, no shank or pave yet), every
+    edge between a claw face (B-spline) and a collar face (plane / torus / cylinder / revolved) near the collar top is
+    filleted at `radius`, retried at ROOT_FILLET_STEPS fractions of it when OCCT fails; if none succeeds the head is
+    used unfilleted. Returns (head solid, {"asked", "applied", "edges"}). Deterministic (OCCT's fillet is)."""
+    from OCP.TopExp import TopExp
+    from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE
+    from OCP.TopTools import TopTools_IndexedDataMapOfShapeListOfShape
+    from OCP.BRepAdaptor import BRepAdaptor_Surface
+    from OCP.GeomAbs import GeomAbs_BSplineSurface
+    from OCP.BRepFilletAPI import BRepFilletAPI_MakeFillet
+    from OCP.TopoDS import TopoDS
+    head = _clean(collar.fuse(*claws), True)
+    if not head.isValid() or len(head.Solids()) != 1:
+        return None, {"asked": radius, "applied": 0.0, "edges": 0, "note": "collar + claws did not fuse cleanly"}
+    m = TopTools_IndexedDataMapOfShapeListOfShape()
+    TopExp.MapShapesAndAncestors_s(head.wrapped, TopAbs_EDGE, TopAbs_FACE, m)
+    edges = []
+    for i in range(1, m.Extent() + 1):
+        fs = [TopoDS.Face_s(f) for f in m.FindFromIndex(i)]
+        if len(fs) != 2:
+            continue
+        k = [BRepAdaptor_Surface(f).GetType() == GeomAbs_BSplineSurface for f in fs]
+        e = TopoDS.Edge_s(m.FindKey(i))
+        c = cq.Edge(e).Center()
+        if k[0] != k[1] and c.z < z_top + 0.45 and math.hypot(c.x, c.y) < r_out + 0.6:
+            edges.append(e)
+    for f_ in ROOT_FILLET_STEPS:
+        r = round(radius * f_, 4)
+        mk = BRepFilletAPI_MakeFillet(head.wrapped)
+        for e in edges:
+            mk.Add(r, e)
+        try:
+            mk.Build()
+        except Exception:  # OCCT raises StdFail / Standard_Failure on an impossible blend
+            continue
+        if not mk.IsDone():
+            continue
+        res = cq.Shape.cast(mk.Shape())
+        if res.isValid() and len(res.Solids()) == 1 and res.Volume() > 0.99 * head.Volume():
+            return res.Solids()[0], {"asked": radius, "applied": r, "edges": len(edges)}
+    return head, {"asked": radius, "applied": 0.0, "edges": len(edges), "note": "OCCT fillet failed at every step"}
 
 
 def _halo_ext(spec):
@@ -894,8 +1016,19 @@ def _ring_engagement_ext(spec):
     # --- shank with the arch crest under the gallery ring (crest sinks crest_overlap into the ring)
     z_crest = z_l - gw / 2 + sh["cathedral"]["crest_overlap"]
     th_a = math.degrees(math.atan2(r_l, z_crest))
+    mspec = ((spec.get("shank") or {}).get("cathedral") or {}).get("merge")
+    merge = None
+    if mspec is not None:
+        if ch is None or (spec.get("shank") or {}).get("surface") != "fair" or halo_on:
+            raise BuildError("SHANK_MERGE_UNSUPPORTED", "shank.cathedral.merge needs a collar gallery "
+                             "(head.gallery_height), shank.surface fair and no hidden halo",
+                             "set head.gallery_height and shank.surface: fair, or drop shank.cathedral.merge")
+        mm_ = {**SHANK_MERGE_DEFAULTS, **mspec}
+        merge = {"ro": r_l + gw / 2, "ri": r_l - gw / 2, "inset": mm_["inset"],
+                 "z_top": z_l - gw / 2 + mm_["rise"], "flare_exp": mm_["flare_exp"], "flare_top": mm_["flare_top"], "lip": mm_["lip"], "nsec": mm_["nsec"],
+                 "row_deg": mm_["row_deg"]}
     shank = Shank(r_in, sh, arch_peak=(th_a, math.hypot(r_l, z_crest)),
-                  surface=(spec.get("shank") or {}).get("surface", "loft"))
+                  surface=(spec.get("shank") or {}).get("surface", "loft"), merge=merge)
     _T0[0] = time.time()
     shank_solid = shank.solid()
     _dbg("shank loft")

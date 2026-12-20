@@ -69,25 +69,29 @@ def test_platinum_env_view_relative_and_bounded():
     d /= np.linalg.norm(d, axis=1, keepdims=True)
     cam = (np.array([1.0, 0, 0]), np.array([0, 0, 1.0]), np.array([0, 1.0, 0]))
     e = _env_platinum(d, cam)
-    assert e.min() >= 0.05 and e.max() < 3.0
+    assert e.min() >= 0.05 and e.max() < 3.2
     # rotating the camera with the directions leaves the lighting unchanged (lit relative to the camera)
     R = np.array([[0, -1.0, 0], [1.0, 0, 0], [0, 0, 1.0]])
     e2 = _env_platinum(d @ R.T, tuple(R @ x for x in cam))
     assert np.allclose(e, e2)
 
 
-def test_platinum_env_one_crest_on_a_rounded_face():
-    """A vertical round wire seen from above (the head close-up): its crest is the brightest part of the face and the
-    reflection darkens monotonically towards the flanks out to ~26 deg (beyond, the rim strips light the edge) - no dark line either side of the crest and no
-    dark lens spot on it (v3's narrow cards at |b| 0.5 drew a crest as two parallel tubes)."""
+def test_platinum_env_one_crisp_dark_line_on_a_rounded_face():
+    """v5 polished studio: a vertical round wire seen from above (the head close-up) reflects bright sources over most
+    of its face and ONE crisp dark line on one flank (the black card camera-right) -- modelled and polished, not the
+    symmetric soft shading of v4 (which read as satin) nor v3's two dark lines (two parallel tubes)."""
     import numpy as np
     from jkit.render import _env_platinum
     f = np.array([0.0, 0.94, -0.35]); f /= np.linalg.norm(f)
     r = np.array([1.0, 0, 0]); u = np.cross(r, f)
-    th = np.radians(np.linspace(-26, 26, 53))
+    th = np.radians(np.linspace(-60, 60, 121))
     n = np.stack([np.sin(th), -np.cos(th), np.zeros_like(th)], 1)          # normals across the wire, facing the camera
     refl = f - 2 * (n @ f)[:, None] * n
     e = _env_platinum(refl, (r, u, f))
-    k = int(np.argmax(e))
-    assert abs(np.degrees(th[k])) <= 4                                      # the crest (the soft box sits a touch left)
-    assert np.all(np.diff(e[k:]) <= 1e-9) and np.all(np.diff(e[:k + 1]) >= -1e-9)
+    dark = e < 0.5
+    runs = np.flatnonzero(np.diff(dark.astype(int)) == 1)
+    assert len(runs) == 1                                                   # one dark line
+    k = int(np.argmin(e))
+    assert th[k] > 0                                                       # on one flank only (asymmetric)
+    assert e.max() - e.min() > 0.6 and np.abs(np.diff(e)).max() > 0.2      # high contrast, crisp edge (1 deg steps)
+    assert np.median(e) > 0.85                                              # mostly bright: polished, not dark chrome

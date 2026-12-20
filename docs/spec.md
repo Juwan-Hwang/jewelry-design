@@ -55,7 +55,8 @@ default; omit `hidden_halo` / `pave` to leave them off). A block of another type
     "shoulder_deg": 48,            // where the shoulder section sits
     "comfort_fit": 0.22,           // dome depth of the inner surface (mm)
     "section_exponent": 4.0,       // superellipse exponent of the sections (higher = squarer)
-    "cathedral": {"crest_overlap": 0.25, "sweep": 2.2},          // arch crest under the gallery ring; sweep of the rise
+    "cathedral": {"crest_overlap": 0.25, "sweep": 2.2,           // arch crest under the gallery ring; sweep of the rise
+                  "merge": null},  // v5: shoulders sweeping up into the collar (fair shank + collar only), see below
     "surface": "loft"              // "loft" (default) | "fair": see below
   },
   "head": {                        // as ring.solitaire plus:
@@ -72,6 +73,15 @@ default; omit `hidden_halo` / `pave` to leave them off). A block of another type
                                    // same wall (a pedestal standing in the shank) instead of hovering over the bridge
     "gallery_skirt_taper": null    // skirt only: its outer wall narrows by this many mm on one smooth S (goblet foot)
   },
+  // shank.cathedral.merge (v5, needs shank.surface "fair" + head.gallery_height, no hidden halo; else
+  // SHANK_MERGE_UNSUPPORTED): {"inset": 0.04, "rise": 0.7, "flare_exp": 2.0, "flare_top": 0.6, "lip": 0.9,
+  // "row_deg": 1.0, "nsec": 72}. Under the head the shank's flanks flare out like a trumpet (from the finger side up to
+  // flare_top of the section height, curvature flare_exp) to the collar's outline in plan view, |y| = sqrt(ro² − x²) −
+  // inset, and their outer corners rise as plateau lips `lip` mm wide whose tops stand `rise` mm above the collar
+  // bottom (below the collar top), their inner slopes buried in the collar wall: the band sweeps up into the head and
+  // no drum stands on a narrow band. inset > 0 (flank inside the collar wall; 0.01-0.04 fuse in OCCT); inset < 0 put the
+  // lips outside the collar and left a scoop between lip top and collar wall (and -0.05 failed the body boolean).
+  // The centreline (pavé, crest) is untouched; specs without merge build byte-identically.
   "hidden_halo": {                 // melee ring on a short rail just under the centre girdle
     "stone_d": 1.35, "count": 12,  // count must be a multiple of head.prongs (HALO_COUNT)
     "gap": 0.2, "min_gap": 0.15,   // girdle-to-girdle
@@ -167,8 +177,18 @@ bearing bite (measured on the inner face whatever the section depth), `head.pron
   angle (`PRONG_RISE_LINE` otherwise). Default `"curve"` = the Hermite rise above.
 - **root_flare** `{width, depth, length}` (needs `surface: fair` and a collar gallery): width and depth grow by
   (1 − y/length)³ × the amounts as the claw comes down to the collar top (y = height above it): a G2 fillet-like flare
-  into the collar (true OCCT fillets on the claw/collar intersection edges failed at every radius tried). Keep the
+  into the collar (true OCCT fillets on the FINAL body failed at every radius tried; v5 `root_fillet` fillets collar + claws before the body boolean). Keep the
   flared roots ≥ 0.5 mm apart (`openings.min_gap` reads the V between neighbours).
+- **cross_section.shape `crowned_ridge`** (ring-03 v5): `crowned` whose outer half is an ogive
+  b = cos t (1 − a sin t), a = 0.8 (1 − `ridge`): a knife-soft crest (round, radius (1 − a)² half widths) that draws ONE
+  crisp specular line up each claw in a polished close-up. `ridge` 1 = plain `crowned`. It thins the measured seat
+  section (ring-03: ridge 0.55 → seat −0.024 mm at the same `prong_d`; raise `head.prong_d` to keep the Pt 1.05 margin).
+- **root_fillet** (mm, needs a collar gallery, no hidden halo): REAL rolling-ball fillets where the claws leave the
+  collar. The collar and the seated claws are fused first (simple solids), every claw-face/collar-face edge near the
+  collar top is filleted (`BRepFilletAPI_MakeFillet`), retried at 0.8 / 0.6 / 0.5 × the radius; if every attempt fails
+  the head is used unfilleted. `report.json → meta.claw_root_fillet` = `{asked, applied, edges}`. ring-03: 0.10 mm
+  succeeds on all 54 edges; ≥ 0.12 fails in OCCT (the B-spline claw meets the collar's plane + torus top in ~9 edges
+  per claw). Combine with `root_flare` (the flare carries the large-scale blend, the fillet removes the crease).
 - **split** (double claw): the stem widens over `widen` mm into a stadium and two parallel twins (`twin_d` wide, `gap`
   apart — a sawn slot) rise from `below_girdle` under the girdle, each with its own claw: parts `prong[2i]`, `prong[2i+1]`
   (each carries half of the shared stem). With a hidden halo the widening must stay above the halo rail

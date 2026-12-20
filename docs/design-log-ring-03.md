@@ -144,3 +144,59 @@ Tagged `ring-03-six-claw-v4` on cda414a (tooling 4ebc0e6).
 **CI (GitHub Actions, x86)**: 4ebc0e6 ✔, cda414a ✔, tag `ring-03-six-claw-v4` ✔, 9ac1f83 ✔. CI measured on v4: tips
 0.823–0.839, shaft 1.090–1.095, seat 1.076–1.080, wall.gallery 0.961, openings 0.519 — the same as local this time
 (v3's pedestal wall differed by 0.1 mm between platforms; v4's does not).
+
+# v4 → v5 (2026-12-20, same bar: Tiffany close-up)
+
+Critique of v4 `head.png`: (a) the claws read as soft rubbery tubes; (b) the metal looks matte / satin, not polished
+platinum; (c) the collar is still a separate drum on a pedestal. Reference: Tiffany close-up `alt3_head.jpg` (white
+claws with crisp grey/dark bands and one sharp specular line each; the head base flows into the shank). Scratch builds
+`.jkit/r7/<name>/`, compared with `head` / `headfront` / `headside` renders and `zebra` / `zebra_side` each round.
+
+## Renderer (b) — 3 rounds, render-only
+v4's `_env_platinum` was a soft white tent (every value 0.7–1.6, smooth gradients): polished metal shows its form only
+by mirroring *structure*, so v4 read as satin. New polished studio (`_env_platinum`, deterministic): white sweep below
+(brighter straight down), overhead soft box with a crisp edge, a **dark horizon band** (world z), a tall strip box
+camera-left and a **black card** camera-right (asymmetric: a rounded claw is white on one flank with ONE crisp dark line
+on the other — modelled, not two tubes), darker surroundings behind (crisp dark silhouette lines).
+
+| round | studio | verdict |
+|---|---|---|
+| p1 | camera-relative, grey base, dark card + horizon | chrome / black: claw fronts reflect the floor, which was dark |
+| p2 | world-z white sweep + horizon band, strip + card | polished, a touch flat-white on broad faces |
+| p3 → v5 | p2 + floor gradient (brighter straight down) | polished platinum: crisp highlights, grey gradients, dark lines |
+
+ring-01 / ring-02 rendered with it in scratch: more polished, no regression (their committed renders are untouched).
+
+## Shoulders into the head (c) — 3 rounds, builder option `shank.cathedral.merge` (default off)
+Fair shank sections under the head are deformed: the flanks flare like a trumpet (finger side unchanged, collar
+outline |y| = √(ro² − x²) − inset at the top) and the outer corners rise as plateau lips (0.9 mm wide) into the collar
+wall. The centreline is untouched (pavé and crest identical).
+
+| round | change | gate | verdict |
+|---|---|---|---|
+| m1 | flare + horns q⁶ (rise 0.2) | fail `wall.band` 0.79 (the flare also hit θ = 180°: bug, fixed) → pass | front view: a box with a groove at the collar bottom |
+| m2/m3 | horns outside the collar (inset −0.06, rise 0.65) | fail `wall.cathedral` 0.34 (pointy horn tips above the collar top) | horns pointy |
+| m4 | plateau lips, lip top = target | build `BODY_BOOLEAN_FAILED` (inset −0.05: lip faces near-tangent to the collar wall) | – |
+| m5 / m6 | inset 0.03 / −0.15 | pass / pass | m6: a scoop between lip and collar (rejected); m5: no pedestal neck |
+| c3 / c4 → v5 | inset 0.01 / 0.02, rise 0.75, flare_top 0.75 | pass / pass | same look; 0.02 kept for boolean robustness |
+
+## Claws (a) — `cross_section.shape: crowned_ridge`
+Outer half an ogive b = cos t (1 − a sin t), a = 0.8 (1 − ridge): a knife-soft round crest, one crisp specular line.
+
+| round | change | gate | verdict |
+|---|---|---|---|
+| c1 | ridge 0.55, point 0.84 | pass; seat 1.052 (on the Pt warn line 1.05), shaft 1.05 | crisp line, reads finer |
+| c2 | ridge 0.40 | pass with 2 warns `production.pt_claw_seat_section` (seat 1.042) | too sharp for the seat rule |
+| c3/c4 | ridge 0.55 + `prong_d` 1.09, `taper.base_d` 1.15 | pass; seat 1.065–1.074, tip 0.815–0.823 | tip margin thin |
+| v5a | + talon `thickness` 0.92, `taper.tip_d` 0.90 | pass; tip 0.841–0.853 | kept |
+
+## Real fillets at the claw roots — `prongs.profile.root_fillet`
+`BRepFilletAPI_MakeFillet` on the FINAL body: most of the 57 junction edges fail singly and all together fail. On the
+simple head (collar + 6 claws, before shank / pavé / seats) all 54 claw/collar edges fillet at 0.05–0.10 mm (valid);
+≥ 0.12 fails. Builder: `_root_fillet_solids` fillets the head (retries 1.0 / 0.8 / 0.6 / 0.5 × r, falls back to no
+fillet), which is fused like a claw; the body keeps a collar *core* 0.05 mm inside it (a second identical collar gave
+an OCCT null fuse; the head with the collar cut back out touched the body on exact faces → invalid metal). Full build:
+0.10 asked → **0.08 mm applied on all 54 edges** (parts.json claws `derived.root_fillet`). Lesson: editing
+`_ring_engagement_ext` — even in branches ring-02 never executes — changed ring-02's `metal.step` bytes (OCCT maps hash
+shapes by address, so the heap layout matters); the options live in helpers, and ring-01, ring-02 and ring-03 v4
+rebuild byte-identically (checked by building each and comparing metal.step, STL, parts.json).
