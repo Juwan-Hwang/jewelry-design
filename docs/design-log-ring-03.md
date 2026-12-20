@@ -241,3 +241,35 @@ shaft 1.067, seat 1.064, wall.gallery 1.000, openings 0.519; Pt950 5.08 g. **CI 
   separate roots standing on a collar/pedestal block that is visibly wider than the claw cluster (the gate's 0.5 mm
   openings rule blocks the tight notches, see above). Claws are sturdier at the seat (seat ≥ 1.05 Pt rule) and the
   talons rounder; the studio is a numpy environment map, so the image reads as a good CAD render, not a product photo.
+
+# v6 → v7 (2026-12-21): fused stem — the claws converge into one slim post (scratch `.jkit/r9/`)
+
+## Rule decision first (Hark under owner delegation)
+v6 showed that `openings.min_gap` ≥ 0.5 mm forbids any fused claw base: the V between two claws that join always has
+a narrow bottom. The gate rule was written for openings (Stuller: gallery rails ≥ 0.5 mm apart). A V crotch that closes
+onto metal is not an opening; it now has its own checks (`openings.crotch_radius` ≥ 0.15 mm floor radius,
+`openings.crotch_mouth` ≥ 0.5 mm within 0.75 mm of the floor; Morris & Watson casting guidelines: corners ≥ 0.125 mm
+radius, a void no deeper than its opening). Classification is narrow: claw ↔ different claw, under 0.5 mm, a floor
+within 0.75 mm. Full reasoning: docs/gate.md "Fused claw junctions". Measure validated on synthetic notches
+(tests/test_crotch.py: flat slot 0.4 wide → 0.20, 90° V → 0, rolling ball 0.25 → 0.25).
+
+**No delivered result changed:** ring-01 v2, ring-02 v1 / v2, ring-03 v1–v6 were re-gated from their tags' committed
+builds with the gate at HEAD (old rules) and with the new gate + rules: 0 differing checks on every one (none has a
+claw–claw gap < 0.5 mm closing onto metal; the adaptive-volume fallback did not trigger). Builder byte identity:
+ring-01, ring-02 and ring-03 v6 rebuild with identical metal.step, STL and parts.json.
+
+## Builder: `head.stem` (default off)
+The collar becomes a SOLID post (outline = the collar's, skirt and goblet taper included) with a flat top = the floor of
+the crotches and a spherical bowl of radius `dish` round the culet; the claws start `root_depth` below the floor at
+radius `gallery_radius` (buried, fused to each other) and separate above it; claws reaching into the bowl are cut back
+to it. Root fillets work on the claw/stem edges (0.1 mm applied on all 30).
+
+## Rounds
+| round | change | gate | close-up |
+|---|---|---|---|
+| a | stem, root r 0.96, post r 1.61, dish 0.6, merge rise 0.85 | (old gate) openings 0.41 → with the crotch rule: radius 0.14–0.17 (sparse samples) | claws converge into a slim stem: the collar ring is gone |
+| b / d | root r 1.025 (dish 0.6 / 0.7) | radius 0.12–0.13 fail; `stl_step.volume_agree` 0.013 fail: OCCT's default volume integral off by +3 mm³ on the trimmed claw faces (adaptive integral and a 0.005 mm tessellation agree with the STL) → gate fallback to the adaptive integral when the default disagrees | – |
+| f / g | root r 1.12 / 1.20, merge rise 0.5 | pass; f radius 0.27 (3 crotches barely under 0.5), g no crotch at all (floor gap ≥ 0.5) | same look as d: little visible difference between 1.03 and 1.20 |
+| h / i | root r 1.08, `root_fillet` 0.15 / 0.1 | pass; i radius 0.19–0.21 (≈ 25 samples each) | a small flat plate visible at the bottom of the front notch; post a boxy block (merge lips) |
+| j / k | post r 1.52, `stem.edge` 0.4, merge rise 0.3 / 0.85 | j radius 0.14 fail (the rounded rim slopes down where the claws are closer); k pass, 0.151 at two crotches | j: slim post visible (Tiffany); k: smooth trumpet, no post |
+| **l → v7** / m | post r 1.52, edge 0.25, floor at culet level (`gallery_drop` 3.1925), talon point 0.86, merge rise 0.3 / 0.85 | pass both; l radius 0.185–0.204, tip 0.847, seat 1.065+ | l: claws fuse into a slim post standing in the shoulders — kept; m: claws grow straight out of the band |

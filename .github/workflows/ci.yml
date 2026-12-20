@@ -35,7 +35,10 @@ jobs:
           fail=0
           for d in designs/*/; do
             [ -f "$d/design.json" ] || continue
-            jkit build "$d/design.json" --no-render --no-drawing > /dev/null
+            if ! jkit build "$d/design.json" --no-render --no-drawing > "build-$(basename $d).json"; then
+              # a failed build used to stop the job silently (exit code 3, stdout discarded): say which and why
+              echo "BUILD FAIL: $d"; python -c "import json;r=json.load(open('build-$(basename $d).json'));print({k: r.get(k) for k in ('error','hint','code','message')})" || cat "build-$(basename $d).json"; fail=1; continue
+            fi
             if ! jkit gate "$d/design.json" > "gate-$(basename $d).json"; then
               echo "GATE FAIL: $d"; python -c "import json;print(json.load(open('gate-$(basename $d).json'))['failed'])"; fail=1
             fi
@@ -45,4 +48,6 @@ jobs:
         if: always()
         with:
           name: gate-results
-          path: gate-*.json
+          path: |
+            gate-*.json
+            build-*.json

@@ -55,7 +55,20 @@ list_types → write_design (start from the example; leave out blocks you do not
 - Pavé geometry is coupled: moving `pave.end_deg` / `gap` / `d_end` changes stone count, bead positions and the openings
   between beads. Re-gate after every change; `openings.min_gap` and `stones.min_spacing` are the usual casualties.
 - The multi-stone rules were ratified 2026-12-20 (now in `rules/gate.json` → `rules`); only the warn-only `production.*` stay `pending`. Never edit `rules/`.
-- **ring-03-six-claw v6 is the current worked example** = v5 below with `shank.cathedral.merge` `{inset 0.02, rise 0.85, flare_top 0.9, lip 1.6}` and `head.gallery_skirt_taper` 0.05: the pedestal is one smooth trumpet, no terrace/crease rings (rise 0.95 drew a new crease at the collar top). A merged, narrower claw base (`root_flare.width` 0.65, `gallery_radius` 1.50) fails `openings.min_gap` (V notches 0.22-0.28 mm): do not retry it by spec alone.
+- **ring-03-six-claw v7 is the current worked example** = v6 below with a FUSED STEM instead of the collar:
+  `head.stem` `{dish 0.7, root_depth 0.5, edge 0.25}` (the collar becomes a solid post of outer radius
+  `gallery_radius + gallery_wire_d/2` = 1.08 + 0.44, flat top = the floor of the six V crotches, bowl of radius `dish`
+  round the culet), `gallery_radius` 1.08 is now the claw ROOT radius (claws start `root_depth` below the floor, fused
+  inside the post), `gallery_drop` 3.1925 (floor ≈ culet level), no `root_flare` (it narrows the crotches),
+  `root_fillet` 0.1, `shank.cathedral.merge.rise` 0.3 (low lips: the slim post shows), talon `point_d` 0.86 /
+  `taper.tip_d` 0.91. The crotches are gated by `openings.crotch_radius` ≥ 0.15 (floor radius) and
+  `openings.crotch_mouth` ≥ 0.5 (rule change 2026-12-21), not `openings.min_gap`. Knob: `gallery_radius` moves the claws
+  apart at the floor (0.96 → radius 0.14 fail, 1.08 → 0.19, 1.12 → 0.27, 1.20 → no crotch at all); a higher floor
+  (`gallery_drop` down, or `gallery_wire_d` down with the drop unchanged) widens it too; `stem.edge` 0.4 narrows it
+  (the rounded rim slopes down where the claws are closer). Keep `gallery_radius − gallery_wire_d/2` ≥ 0.3
+  (`GALLERY_HITS_PAVILION`). Volume: OCCT's default integral is off by ~1 % on these trimmed claws; the gate then
+  integrates adaptively (note on `stl_step.volume_agree`).
+- **ring-03-six-claw v6** (superseded by v7) = v5 below with `shank.cathedral.merge` `{inset 0.02, rise 0.85, flare_top 0.9, lip 1.6}` and `head.gallery_skirt_taper` 0.05: the pedestal is one smooth trumpet, no terrace/crease rings (rise 0.95 drew a new crease at the collar top). A merged, narrower claw base by `root_flare` (`width` 0.65, `gallery_radius` 1.50) fails `openings.min_gap` (V notches 0.22-0.28 mm closing onto the collar ring between separate roots): use `head.stem` (v7) instead.
 - **ring-03-six-claw v5** = v4 below with: `shank.cathedral.merge`
   `{inset 0.02, rise 0.75, flare_top 0.75}` (fair shank + collar only: under the head the shank flanks flare like a
   trumpet to the collar outline and their corners rise as plateau lips into the collar wall, so the band sweeps up into
@@ -124,6 +137,8 @@ Size is stored as **inner circumference mm** (`size.inner_circumference_mm`) plu
 | `melee.outside_wall` | `pave.d_start`/`d_end` down or `shank.width_*` up |
 | `wall.halo_rail` | `hidden_halo.rail_top: "open"` (no skin over the seats), `hidden_halo.rail_bottom_margin` ≥ 0.85 with `head.gallery_drop` up (then `pave.start_deg` up if `openings.min_gap` fails at the first pavé beads) |
 | `shank.*`, `wall.cathedral` | `shank.width_*`, `shank.thickness_*`, `shank.bridge_thickness`, `shank.cathedral.*` |
+| `openings.crotch_radius` (V crotch between fused claws, `head.stem`) | `head.gallery_radius` up (claws further apart at the floor), floor higher (`head.gallery_drop` down), `head.stem.edge` down; `measured.crotches` lists each crotch with its tightest floor point |
+| `openings.crotch_mouth` | the V opens too slowly: `head.gallery_radius` up or `prongs.profile.taper.base_d` down |
 | `openings.min_gap` | read the note (`narrowest: … from <part> at [x,y,z]`): pavé → `pave.end_deg` / `start_deg`, `pave.gap`, `pave.bead_sink`; claw/gallery crevice → `prongs.profile.path.rise_deg` up, `head.prong_rotation_deg` 30; claw nose → `tip.style: v_tip` |
 | `wall.band` at a pavé shoulder (note: facing ±y) | `shank.width_shoulder` up or `pave.d_start`/`d_end` down: keep (width − stone) / 2 ≳ 0.75 mm |
 | `wall.prong_tip_centre` with a shaped claw | `prongs.profile.tip.section: round` (no ridge on the tongue), `tip.style: claw` (domed nose, not a needle), `tip.point_d`, `tip.thickness` up; `production.pt_claw_seat_section` (warn) → `head.prong_d` ≥ 1.05 in Pt |
@@ -134,6 +149,8 @@ Size is stored as **inner circumference mm** (`size.inner_circumference_mm`) plu
 | close-up: the collar reads as a drum standing on the band | `shank.cathedral.merge` (fair shank + collar) |
 | close-up: claws read as soft rubbery tubes | `cross_section.shape: crowned_ridge` (`ridge` 0.5-0.6), then `head.prong_d` up for the seat margin |
 | crease line where the claws leave the collar | `prongs.profile.root_fillet` 0.08-0.1 (with `root_flare`) |
+| close-up: the claws stand on a collar ring / pedestal wider than the claw cluster (Tiffany: one slim fused stem) | `head.stem` (v7 recipe) |
+| build `STEM_NEEDS_COLLAR` / `STEM_ROOT_HIGH` | `head.stem` needs `head.gallery_height`, `prongs.profile`, no hidden halo; `stem.root_depth` > 0.05 |
 | build `SHANK_MERGE_UNSUPPORTED` / `PRONG_FILLET_NEEDS_COLLAR` | set `head.gallery_height` (+ `shank.surface: fair` for merge), no hidden halo |
 | close-up shows stepped / saw-toothed highlights on the shank sides, or a seam under the head | `shank.surface: fair` (check with `render_views` `zebra_hero`) |
 | build `SHANK_FAIR_INVALID` | make `shank.thickness_*` / `width_*` changes more gradual, or `shank.surface: loft` |
