@@ -326,7 +326,7 @@ HEAD_DEFAULTS = {"prongs": 6, "prong_d": 1.05, "prong_rotation_deg": 30.0, "seat
                  "pavilion_offset": None, "gallery_wire_d": 0.9, "gallery_radius": 2.6, "gallery_drop": 2.25}
 SHANK_MERGE_DEFAULTS = {"inset": 0.04, "rise": 0.7, "flare_exp": 2.0, "flare_top": 0.6, "lip": 0.9,
                         "row_deg": 1.0, "nsec": 72}
-HEAD_OPTIONAL = ("gallery_skirt", "gallery_skirt_taper")  # read with .get() from the merged head: present only when the spec gives them
+HEAD_OPTIONAL = ("gallery_skirt", "gallery_skirt_taper", "stem")  # read with .get() from the merged head: present only when the spec gives them
 HALO_DEFAULTS = {"stone_d": 1.35, "count": 12, "gap": 0.2, "drop": 1.15, "girdle_depth": 0.05, "rail_thickness": 0.9,
                  "rail_face_overlap": 0.15, "rail_top_margin": 0.08, "bead_d": 0.5, "bead_offset": None, "bead_overlap": 0.17, "tilt_deg": 0.0, "min_gap": 0.15}
 PAVE_DEFAULTS = {"start_deg": 20.0, "end_deg": 62.0, "d_start": 1.3, "d_end": 1.1, "stones": None, "gap": 0.2,
@@ -411,6 +411,7 @@ def prong_profile_parts(spec, gd, hd, prong_ang, root, z_v, root_max, halo_on, h
                              "set head.gallery_height and prongs.profile.surface fair, or drop root_flare")
         P["_root_flare"] = dict(P["root_flare"], z=collar_top)
     stone_cutter = parts.gem_round_brilliant(gd["diameter"], (gd["z_girdle_bot"] + gd["z_girdle_top"]) / 2, scale=1.01)[0]
+    root = _stem_root(spec, gd, hd, root, collar_top, halo_on)
     H = PR.Head(gd, hd["prong_d"], hd["seat_overlap"], hd.get("tip_d"), hd.get("tip_bite"), hd["tip_over_crown"],
                 parts.pavilion_radius_at, parts.crown_radius_at)
     ra = math.radians(P["path"]["rise_deg"])
@@ -470,7 +471,7 @@ def prong_profile_parts(spec, gd, hd, prong_ang, root, z_v, root_max, halo_on, h
                     "anchors": {"center": [0, 0, round(rinfo["z"], 4)]}}
     except PR.ProfileError as e:
         raise BuildError(e.code, e.message, e.hint)
-    return named, rail, _root_fillet_solids(spec, hd, solids, named, collar_top, halo_on)
+    return named, rail, _stem_bowl(hd, _root_fillet_solids(spec, hd, solids, named, collar_top, halo_on))
 
 
 HALO_RAIL_OPTIONS = {"rail_top": "lip", "rail_bottom_margin": 0.12}
@@ -484,6 +485,8 @@ def _collar_top(hd, z_l, ch):
 def _collar_solid(hd, z_l, ch):
     """Collar gallery: a ring of stadium section gallery_wire_d (radial) x gallery_height, fully rounded ends; upright
     when gallery_height >= gallery_wire_d, flat (wider than tall, rounded inner and outer edges) when lower."""
+    if hd.get("stem"):
+        return _stem_solid(hd, z_l, ch)
     r_l, gw = hd["gallery_radius"], hd["gallery_wire_d"]
     zc_ = z_l - gw / 2 + ch / 2
     skirt = hd.get("gallery_skirt") or 0.0
@@ -515,6 +518,66 @@ def _collar_solid(hd, z_l, ch):
     else:
         sk = cq.Workplane("XZ").pushPoints([(r_l, zc_)]).slot2D(gw, ch, angle=0)
     return sk.revolve(360, (0, 0, 0), (0, 1, 0)).val()
+
+
+STEM_DEFAULTS = {"dish": 0.6, "root_depth": 0.5, "edge": 0.25}
+
+
+def _stem_root(spec, gd, hd, root, collar_top, halo_on):
+    """head.stem (fused stem, Tiffany): the collar becomes a SOLID post (_stem_solid) whose flat top is the floor of the
+    V crotches between the claws, with a spherical bowl of radius stem.dish round the culet; the claws start
+    stem.root_depth below that floor at radius head.gallery_radius (buried in the post), so neighbouring claws are fused
+    below the floor and separate above it. Without head.stem nothing changes (root returned as given)."""
+    st = (spec.get("head") or {}).get("stem")
+    if st is None:
+        return root
+    if collar_top is None or halo_on or (spec.get("head") or {}).get("gallery_height") is None:
+        raise BuildError("STEM_NEEDS_COLLAR", "head.stem needs a collar gallery (head.gallery_height), shaped claws "
+                         "and no hidden halo", "set head.gallery_height, prongs.profile, or drop head.stem")
+    m = {**STEM_DEFAULTS, **st}
+    hd["stem"] = dict(m, z_culet=gd["z_culet"])
+    if m["root_depth"] <= 0.05:
+        raise BuildError("STEM_ROOT_HIGH", "head.stem.root_depth must bury the claw roots in the stem (> 0.05 mm)",
+                         "head.stem.root_depth 0.4-0.7")
+    return (hd["gallery_radius"], collar_top - m["root_depth"])
+
+
+def _stem_solid(hd, z_l, ch):
+    """head.stem: a solid post of outer radius gallery_radius + gallery_wire_d / 2 (the collar's outline, skirt and
+    goblet taper included) whose top is FLAT at the collar top (outer edge rounded by stem.edge) -- the crotch floor
+    between the claws -- with a spherical bowl of radius stem.dish (+ the collar inset for the body's core) cut round the
+    culet, so the culet keeps stem.dish of clearance."""
+    st = hd["stem"]
+    r_l, gw = hd["gallery_radius"], hd["gallery_wire_d"]
+    ro = r_l + gw / 2
+    zt = z_l - gw / 2 + ch
+    z1 = z_l - gw / 2
+    zb = z1 - (hd.get("gallery_skirt") or 0.0)
+    dl = hd.get("_collar_inset") or 0.0
+    ro, zt, zb = ro - dl, zt - dl, zb + dl
+    rt = min(st["edge"], 0.45 * (zt - zb), 0.45 * ro)
+    tp = hd.get("gallery_skirt_taper") or 0.0
+    w = cq.Workplane("XZ").moveTo(0, zb)
+    if tp > 0 and zb < z1 - 1e-6:
+        w = w.lineTo(ro - tp, zb).spline([(ro, min(z1, zt - rt - 1e-3))], tangents=[(0, 1), (0, 1)], includeCurrent=True)
+    else:
+        w = w.lineTo(ro, zb)
+    w = w.lineTo(ro, zt - rt).radiusArc((ro - rt, zt), -rt).lineTo(0, zt).close()
+    post = w.revolve(360, (0, 0, 0), (0, 1, 0)).val()
+    return post.cut(_bowl(hd, dl))
+
+
+def _bowl(hd, extra=0.0):
+    st = hd["stem"]
+    return cq.Solid.makeSphere(st["dish"] + extra, V(0, 0, st["z_culet"]), angleDegrees1=-90, angleDegrees2=90)
+
+
+def _stem_bowl(hd, solids):
+    """head.stem: claws reaching into the culet bowl are cut back to it (one smooth bowl over post and claws)."""
+    if not hd.get("stem"):
+        return solids
+    b = _bowl(hd)
+    return [_clean(s.cut(b), True) for s in solids]
 
 
 ROOT_FILLET_STEPS = (1.0, 0.8, 0.6, 0.5)  # fractions of the asked radius tried in turn (OCCT fillet can fail)

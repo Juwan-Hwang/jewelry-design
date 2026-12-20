@@ -71,7 +71,16 @@ default; omit `hidden_halo` / `pave` to leave them off). A block of another type
                                    // claws grow out of its top. null = round wire (torus)
     "gallery_skirt": null,         // collar only: the collar continues straight down this many mm as a tube of the
                                    // same wall (a pedestal standing in the shank) instead of hovering over the bridge
-    "gallery_skirt_taper": null    // skirt only: its outer wall narrows by this many mm on one smooth S (goblet foot)
+    "gallery_skirt_taper": null,   // skirt only: its outer wall narrows by this many mm on one smooth S (goblet foot)
+    "stem": null                   // fused stem (v7, Tiffany): {"dish": 0.6, "root_depth": 0.5, "edge": 0.25}. The
+                                   // collar becomes a SOLID post (outline gallery_radius + gallery_wire_d/2, skirt and
+                                   // taper as above) whose flat top (outer edge rounded `edge`) is the floor of the V
+                                   // crotches between the claws, with a spherical bowl of radius `dish` cut round the
+                                   // culet (culet clearance = dish); the claws start `root_depth` below that floor at
+                                   // radius gallery_radius, fused to each other inside the post and separating above it.
+                                   // gallery_radius is then the claw ROOT radius (keep gallery_radius - wire/2 >= 0.3:
+                                   // GALLERY_HITS_PAVILION). Needs gallery_height + prongs.profile, no hidden halo
+                                   // (STEM_NEEDS_COLLAR). The crotches are gated by openings.crotch_radius / _mouth.
   },
   // shank.cathedral.merge (v5, needs shank.surface "fair" + head.gallery_height, no hidden halo; else
   // SHANK_MERGE_UNSUPPORTED): {"inset": 0.04, "rise": 0.7, "flare_exp": 2.0, "flare_top": 0.6, "lip": 0.9,

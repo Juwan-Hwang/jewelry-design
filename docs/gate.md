@@ -29,7 +29,10 @@
 | retention.* | prong samples above girdle | top-view overlap = girdle radius − min radial distance (about +Z); retaining prongs counted |
 | stone.interference | B-rep | volume(metal ∩ stone) |
 | culet.finger_clearance / culet.metal_clearance | stone + STL | culet radial distance − bore radius; culet → closest point on metal |
-| openings.min_gap | STL | outward rays hitting an opposed metal face within 3 mm; p01 |
+| openings.min_gap | STL | outward rays hitting an opposed metal face within 3 mm; p01 — **except fused claw junctions** (below), which leave this statistic |
+| openings.crotch_radius (≥ 0.15 mm) | STL, claw parts | per V crotch between two fused claws: radius of the largest circle touching the crotch floor that fits between its walls, p10 of dense samples (below) |
+| openings.crotch_mouth (≥ 0.5 mm) | STL, claw parts | per crotch: the widest the void gets within 0.75 mm (`probe_mm`) of its floor before its walls end, p10 |
+| (measurement) STEP volume | metal.step | OCCT default integral; if it disagrees with the STL by more than `stl_step.volume_agree`, the volume is integrated adaptively (tolerance 1e-7) and that value is compared and weighed (note on the check). Designs whose default integral agrees are measured exactly as before |
 | stone.carat_vs_declared (warn) | stone | relative error (centre stone only) |
 | (info) `measured.prong_sections` | STL + prong centreline | every ~0.15 mm along each prong (parts.json `derived.centreline`, else its anchors) the metal is cut by the plane ⟂ the centreline; the cut loop around the centreline point gives the minimum caliper width (the section's thinnest dimension) and its maximum. Summary per prong: `tip_min_width` (above the girdle, excluding the last 0.5 mm = the point), `point_width` (0.5 mm from the end), `seat_min_width`, `shaft_min_width`, `base_width`. Reported, not a rule: the wall.* rules stay the p10 ray statistic |
 
@@ -46,6 +49,39 @@ never a needle). Requiring 1.0 mm p10 over the whole tip forced a ball or a stub
 the stricter 1.0 mm (Jewellery CAD Studios 1.10–1.25 mm), so the head is not weaker where it fails. The tip floor is
 the same 0.80 mm as `wall.prong_tip` for smaller stones, and the p10 ray statistic still rejects a needle: a pointed nose
 reads as short chords. From 0.9 ct (not 1.0) because a 0.95 ct stone carries the same claw.
+
+### Fused claw junctions — openings.crotch_* (2026-12-21, Hark under owner delegation)
+**Decision.** `openings.min_gap` (Stuller: ≥ 0.50 mm between gallery rails) exists for *openings*: through-gaps, slots
+between rails, light holes, gaps a polisher or the investment has to get through. The V where two claws fuse into one
+stem (Tiffany Setting) is not an opening: the gap tapers to a floor of metal, nothing passes through it, and it opens
+onto air / the stone at its mouth. Measured as an opening it can never pass — every V has a narrow bottom — so the
+0.5 mm rule forbade the fused stem outright (ring-03 v6: V notches 0.22–0.28 mm). It gets its own check instead:
+- **Classification (narrow):** a gap sample is a crotch only if (a) both walls are claws — the sample's part and the
+  part of the face its gap ray hits are two different `prong[i]`, (b) the gap is under 0.5 mm, (c) the void closes onto
+  metal: from the gap's midpoint, one of 36 rays in the plane across the gap enters metal within 0.75 mm (1.5 × the
+  0.5 mm opening). Everything else — slots running out into air, pavé light holes, bead gaps, gallery rails, claw to
+  collar — stays in `openings.min_gap` unchanged.
+- **Floor radius ≥ 0.15 mm** (`openings.crotch_radius`): castability and polishing access at the bottom. From the floor
+  point A the void's width w(s) is measured across the gap every 0.01 mm along the opposite direction; radius = min over
+  s of (w²/4 + s²)/(2s), the largest circle that touches the floor and fits between the walls — a sharp V gives 0, a
+  rolling-ball fillet r gives r, a flat-floored slot of width w gives w/2 (unit tests on synthetic notches:
+  tests/test_crotch.py). Morris & Watson round every edge, point and corner to ≥ 0.125 mm for casting (investment wash);
+  0.15 keeps a margin for tessellation and CI noise.
+- **Mouth ≥ 0.5 mm within 0.75 mm of the floor** (`openings.crotch_mouth`): the V must open to the Stuller 0.5 mm opening
+  where it meets air / the stone, no deeper than 1.5 × that width. Morris & Watson: "the depth of the void should not
+  exceed the width of the opening" (for holes and recesses); 1.5 × is allowed for a V with a rounded floor, whose walls
+  diverge (a parallel slot never reaches 0.5 and fails). Morris & Watson also allow 0.20 mm between claws, posts and
+  walls; we keep 0.5 for every real opening.
+- **Statistic:** the claw surfaces are resampled (200 per mm²), the crotch regions found are resampled again at
+  3000 per mm² within 0.6 mm of their floors, and each crotch (claw pair) gets one radius and one mouth check: p10 of its
+  samples (as the walls). The original 40 000 gap samples that are crotches leave `openings.min_gap`.
+- Source: Morris & Watson, *CAD Design Guidelines*, https://www.morrisandwatson.com/casting/cad-design-guidelines (sharp
+  edges ≥ 0.125 mm radius; void depth ≤ opening width; ≥ 0.20 mm between claws); Stuller Production Standards
+  (openings 0.5 mm), https://assets.stullercloud.com/das/118331137.pdf.
+- **Effect on delivered designs:** none of ring-01 v2, ring-02 v1/v2, ring-03 v1–v6 has a claw–claw gap under 0.5 mm
+  that closes onto metal, so their gate results are unchanged check for check (re-gated from their tags' committed
+  builds with the old and the new gate: see docs/design-log-ring-03.md, v7). Only fused-stem heads (`head.stem`) get
+  crotch checks.
 
 ### Multi-stone and shaped-shank rules (ring.engagement) — ratified 2026-12-20
 **Ratification (2026-12-20, Hark under owner delegation):** the twelve rules below, enforced since 2026-12-18 as

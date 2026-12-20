@@ -219,7 +219,16 @@ def run_gate(spec_path, build_first=False):
           {"watertight": bool(mesh.is_watertight), "winding_consistent": bool(mesh.is_winding_consistent)})
     G.cmp("metal.single_body", max(bodies, len(metal_solids)), note=f"stl_bodies={bodies}, step_solids={len(metal_solids)}")
     vol_stl = float(mesh.volume)
-    G.cmp("stl_step.volume_agree", abs(vol_stl - vol_step) / vol_step)
+    va_note = None
+    if abs(vol_stl - vol_step) / vol_step > G.rules["stl_step.volume_agree"]["limit"]:
+        # OCCT's default (fixed-order Gauss) volume integral can be off by > 1 % on long trimmed B-spline faces (a
+        # fused-stem claw: seen 2026-12-21, +3 mm3 on 232 mm3 while the STEP tessellated at 0.005 mm agreed with the
+        # STL); the STEP volume is then integrated adaptively (tolerance STEP_VOL_TOL) before it is compared or
+        # weighed. Designs whose default integral already agrees are measured exactly as before.
+        v_ad = metal.Volume(tol=STEP_VOL_TOL)
+        va_note = f"STEP volume by adaptive integration (tol {STEP_VOL_TOL}): {v_ad:.2f} mm3; default quadrature gave {vol_step:.2f}"
+        vol_step = v_ad
+    G.cmp("stl_step.volume_agree", abs(vol_stl - vol_step) / vol_step, note=va_note)
     metal_key = spec.get("metal")
     dens = data.METALS[metal_key]["density"] if metal_key in data.METALS else None
     weight = vol_step / 1000 * dens if dens else None
@@ -289,7 +298,7 @@ def run_gate(spec_path, build_first=False):
     is_pt = str(spec.get("metal", "")).startswith("pt")
     q = {"p10": 10, "p05": 5, "p01": 1}[M["region_statistic"]]
     walls, retaining = {}, []
-    gaps_all, gap_at = [], []
+    gaps_all, gap_at, gap_nrm = [], [], []
     for i, k in enumerate(part_names):
         idx = np.where(lab == i)[0]
         if len(idx) > M["max_samples_per_part"]:
@@ -297,6 +306,7 @@ def run_gate(spec_path, build_first=False):
         th = wall_rays(mesh, pts[idx], nrm[idx], M["opposed_dot"])
         gaps_all.append(gap_rays(mesh, pts[idx], nrm[idx], M["opposed_dot"]))
         gap_at += [(k, p) for p in pts[idx]]
+        gap_nrm.append(nrm[idx])
         fam = k.split("[")[0]
         _dbg(f"part {k} n={len(idx)}")
         if fam == "prong" and st0 is not None:
@@ -388,6 +398,10 @@ def run_gate(spec_path, build_first=False):
         _dbg("# --- multi-stone / shank checks")
         _multi_stone_checks(G, spec, mesh, scene, part_names, pts, nrm, lab, walls, stone_info, r_in, meas, M)
     g = np.concatenate(gaps_all) if gaps_all else np.array([])
+    if len(g) and "openings.crotch_radius" in G.rules:
+        # fused claw junctions (rules changed 2026-12-21): a claw-claw gap that closes onto metal (a V crotch) is not
+        # an opening; it is judged by openings.crotch_radius / crotch_mouth and left out of openings.min_gap
+        g = _crotches(G, mesh, part_names, g, gap_at, np.concatenate(gap_nrm), M, meas)
     ng = int((~np.isnan(g)).sum())
     meas["gaps"] = {"n": ng, "min": _r(np.nanmin(g)) if ng else None, "p01": _r(_pct(g, 1)) if ng else None}
     if ng:
@@ -403,6 +417,147 @@ def run_gate(spec_path, build_first=False):
     meas["region_statistic"] = M["region_statistic"]
     _production_checks(G, spec, meas)
     return _finish(G, res, meas, t0)
+
+
+STEP_VOL_TOL = 1e-7     # adaptive integration tolerance for the STEP volume (only when the default disagrees)
+CROTCH_STEP = 0.01      # mm between width probes along a crotch's bisector
+CROTCH_DIRS = 36        # directions probed (in the plane across the gap) for the floor
+CROTCH_DENSITY = 200.0  # samples per mm2 on the claw surfaces to find the crotches
+CROTCH_NEAR = 0.6       # mm: claw faces this close to a crotch floor are resampled ...
+CROTCH_FINE = 3000.0    # ... at this many samples per mm2 for the crotch statistics
+
+
+def _crotch_profiles(mesh, P, N, g, probe, lim):
+    """Vectorised crotch profile of gap samples (points P, normals N, gaps g). From the gap's midpoint, CROTCH_DIRS
+    rays in the plane across the gap look for the floor: the nearest ENTERING metal face within `probe`. From that
+    floor point A the void is profiled along the opposite direction b: width w(s) = distance to metal along +N and -N
+    from A + s b (both must enter metal), every CROTCH_STEP up to `probe`, until a side runs out (the walls end).
+    -> floor (bool), radius = min_s (w^2/4 + s^2) / (2 s) (largest circle touching the floor between the walls),
+    mouth = max w within probe, depth = first s with w >= lim (NaN if none), A."""
+    k = len(P)
+    fn = mesh.face_normals
+    m = P + N * (1e-3 + g / 2)[:, None]
+    a = np.where((np.abs(N[:, 0]) < 0.9)[:, None], [1.0, 0, 0], [0, 1.0, 0])
+    e1 = np.cross(N, a)
+    e1 /= np.linalg.norm(e1, axis=1)[:, None]
+    e2 = np.cross(N, e1)
+    ang = 2 * np.pi * np.arange(CROTCH_DIRS) / CROTCH_DIRS
+    U = (np.cos(ang)[None, :, None] * e1[:, None] + np.sin(ang)[None, :, None] * e2[:, None]).reshape(-1, 3)
+    t, f = _first_hits(mesh, np.repeat(m, CROTCH_DIRS, 0), U, (probe,))
+    ent = (f >= 0) & (np.einsum("ij,ij->i", fn[np.clip(f, 0, None)], U) < 0) & (t <= probe)
+    t = np.where(ent, t, np.inf).reshape(k, CROTCH_DIRS)
+    j = np.argmin(t, 1)
+    floor = np.isfinite(t[np.arange(k), j])
+    U = U.reshape(k, CROTCH_DIRS, 3)[np.arange(k), j]
+    A = m + U * np.where(floor, t[np.arange(k), j], 0.0)[:, None]
+    S = np.arange(1, int(round(probe / CROTCH_STEP)) + 1) * CROTCH_STEP
+    Q = (A[:, None] - S[None, :, None] * U[:, None]).reshape(-1, 3)
+    w = np.zeros(len(Q))
+    ok = np.ones(len(Q), bool)
+    for sg in (1.0, -1.0):
+        d = np.repeat(sg * N, len(S), 0)
+        tt, ff = _first_hits(mesh, Q, d, (3.0,))
+        e = (ff >= 0) & (np.einsum("ij,ij->i", fn[np.clip(ff, 0, None)], d) < 0)
+        ok &= e
+        w += np.where(e, tt, 0.0)
+    w, ok = w.reshape(k, len(S)), ok.reshape(k, len(S))
+    live = np.cumprod(ok, 1).astype(bool)  # up to where the walls end
+    floor &= live[:, 0]
+    rad = np.where(live, (w ** 2 / 4 + S ** 2) / (2 * S), np.inf).min(1)
+    mouth = np.where(live, w, 0.0).max(1)
+    reach = live & (w >= lim)
+    depth = np.where(reach.any(1), S[np.argmax(reach, 1)], np.nan)
+    return floor, rad, mouth, depth, A
+
+
+def _claw_pairs(mesh, part_names, P, N, own, opposed):
+    """Gap rays (as openings.min_gap) from samples on claws -> (gap, partner label): partner = the claw whose surface
+    the ray hits (only gaps between two different prong parts are kept; others -> NaN)."""
+    t, F = _first_hits(mesh, P + N * 1e-3, N, (3.0,))
+    ok = F >= 0
+    dot = np.ones(len(P))
+    dot[ok] = (mesh.face_normals[F[ok]] * N[ok]).sum(1)
+    hit = np.array([part_names[mesh._jkit_face_lab[f]] if f >= 0 else "" for f in F])
+    good = ok & (dot < opposed) & (t < 3.0) & np.char.startswith(hit.astype(str), "prong[") & (hit != own)
+    return np.where(good, t, np.nan), hit
+
+
+def _crotches(G, mesh, part_names, g, gap_at, gnrm, M, meas):
+    """Fused claw junctions (V crotches), rules/gate.json change 2026-12-21 (docs/gate.md). A gap counts as a crotch
+    when (a) it lies between two DIFFERENT claws (prong parts: the sample's own label and the label of the face its gap
+    ray hits), (b) it is under openings.min_gap, and (c) its void closes onto metal: a floor within probe_mm in the
+    plane across the gap (_crotch_profiles) -- a V or U with a floor, not a slot running out into air or a hole.
+    (1) Global gap samples (those of openings.min_gap) that are crotches leave openings.min_gap.
+    (2) Every claw surface is resampled densely (CROTCH_DENSITY, seed from rules.measurement) and its crotch samples
+    are grouped by claw pair; per crotch: openings.crotch_radius = p10 of the floor radius, openings.crotch_mouth =
+    p10 of the mouth. Designs without claw-claw gaps under the limit are untouched (no samples, no checks)."""
+    lim = G.rules["openings.min_gap"]["limit"]
+    probe = G.rules["openings.crotch_mouth"].get("probe_mm", 0.75)
+    lab = getattr(mesh, "_jkit_face_lab", None)
+    if lab is None:
+        return g
+    pr = np.array([k.startswith("prong[") for k in part_names])
+    out = g.copy()
+    # (1) global samples
+    cand = np.where(np.isfinite(g) & (g < lim) & np.array([a[0].startswith("prong[") for a in gap_at]))[0]
+    if len(cand):
+        P = np.array([gap_at[j][1] for j in cand])
+        N = gnrm[cand]
+        own = np.array([gap_at[j][0] for j in cand])
+        gg, _ = _claw_pairs(mesh, part_names, P, N, own, M["opposed_dot"])
+        sel = np.isfinite(gg)
+        if sel.any():
+            fl, _, _, _, _ = _crotch_profiles(mesh, P[sel], N[sel], g[cand][sel], probe, lim)
+            out[cand[sel][fl]] = np.nan
+    # (2) dense samples on the claws
+    faces = np.where(pr[lab])[0]
+    if not len(faces):
+        return out
+    sub = mesh.submesh([faces], append=True)
+    n = int(np.clip(sub.area * CROTCH_DENSITY, 100, 60000))
+    P, fi = trimesh.sample.sample_surface_even(sub, n, seed=M["seed"])
+    N = sub.face_normals[fi]
+    own = np.array([part_names[i] for i in lab[faces[fi]]])
+    gg, hit = _claw_pairs(mesh, part_names, P, N, own, M["opposed_dot"])
+    sel = np.where(np.isfinite(gg) & (gg < lim))[0]
+    if not len(sel):
+        return out
+    fl, _, _, _, A = _crotch_profiles(mesh, P[sel], N[sel], gg[sel], probe, lim)
+    if not fl.any():
+        return out
+    # (3) the crotch regions found are a few hundredths of a mm2: resample the claw faces within CROTCH_NEAR of their
+    # floors at CROTCH_FINE per mm2, so each crotch's statistic rests on hundreds of samples, not a handful
+    near = faces[cKDTree(A[fl]).query(mesh.triangles_center[faces], distance_upper_bound=CROTCH_NEAR)[0] < np.inf]
+    sub = mesh.submesh([near], append=True)
+    n = int(np.clip(sub.area * CROTCH_FINE, 100, 80000))
+    P, fi = trimesh.sample.sample_surface_even(sub, n, seed=M["seed"])
+    N = sub.face_normals[fi]
+    own = np.array([part_names[i] for i in lab[near[fi]]])
+    gg, hit = _claw_pairs(mesh, part_names, P, N, own, M["opposed_dot"])
+    sel = np.where(np.isfinite(gg) & (gg < lim))[0]
+    if not len(sel):
+        return out
+    fl, rad, mouth, depth, A = _crotch_profiles(mesh, P[sel], N[sel], gg[sel], probe, lim)
+    rows = {}
+    for q, ok in enumerate(fl):
+        if ok:
+            key = "|".join(sorted((own[sel[q]], hit[sel[q]]), key=lambda x: int(x[6:-1])))
+            rows.setdefault(key, []).append(q)
+    cr = []
+    for key in sorted(rows, key=lambda x: [int(v[6:-1]) for v in x.split("|")]):
+        ix = np.array(rows[key])
+        R, Mo, D = rad[ix], mouth[ix], depth[ix]
+        at = [round(float(c), 2) for c in A[ix[int(np.argmin(R))]]]
+        r10, m10 = float(np.percentile(R, 10)), float(np.percentile(Mo, 10))
+        cr.append({"crotch": key, "samples": int(len(ix)), "radius_p10": _r(r10), "radius_min": _r(R.min()),
+                   "mouth_p10": _r(m10), "depth_to_open_median": _r(np.nanmedian(D)) if np.isfinite(D).any() else None,
+                   "floor_at": at})
+        G.cmp("openings.crotch_radius", r10, part=f"crotch[{key}]",
+              note=f"{len(ix)} claw-claw gap samples close onto a floor; tightest floor at {at}")
+        G.cmp("openings.crotch_mouth", m10, part=f"crotch[{key}]",
+              note=f"widest within {probe} mm of the floor, p10 over {len(ix)} samples")
+    meas["crotches"] = cr
+    return out
 
 
 def _prong_sections(mesh, pj, part_names, st0):

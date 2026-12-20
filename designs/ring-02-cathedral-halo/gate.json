@@ -1,7 +1,7 @@
 {
  "design": "ring-02-cathedral-halo",
- "rules_sha256": "45e1a059a4c272bbb3b44ead64e5b13aaac372fbb888f99ed592097af7a0d150",
- "rules_lock": "45e1a059a4c272bbb3b44ead64e5b13aaac372fbb888f99ed592097af7a0d150",
+ "rules_sha256": "f83fb64fd2cddf45c2c561229fdc6e53bff6e67c620c466200725b3d7945d9bd",
+ "rules_lock": "f83fb64fd2cddf45c2c561229fdc6e53bff6e67c620c466200725b3d7945d9bd",
  "rules_locked": true,
  "ok": true,
  "failed": [],
@@ -20,8 +20,8 @@
    "id": "rules.locked",
    "status": "pass",
    "measured": {
-    "sha256": "45e1a059a4c272bbb3b44ead64e5b13aaac372fbb888f99ed592097af7a0d150",
-    "lock": "45e1a059a4c272bbb3b44ead64e5b13aaac372fbb888f99ed592097af7a0d150"
+    "sha256": "f83fb64fd2cddf45c2c561229fdc6e53bff6e67c620c466200725b3d7945d9bd",
+    "lock": "f83fb64fd2cddf45c2c561229fdc6e53bff6e67c620c466200725b3d7945d9bd"
    },
    "limit": "sha256(rules/gate.json) == rules/gate.lock",
    "cmp": null,
@@ -4954,8 +4954,8 @@
    }
   }
  },
- "seconds": 49.9,
+ "seconds": 49.8,
  "spec_sha1": "cbc676aa4a315f41c97a549dd4d042fc425c3c15",
- "fingerprint": "fd6860d83b8ed174abbac2527894aa241fb366902370cc0142e59ac8a526b820",
- "ts": 1797787811.3743606
+ "fingerprint": "5eca4e325848cc5e8bc50e9765fafd4107963b28799414d2be483249d492d0e2",
+ "ts": 1797794769.441843
 }

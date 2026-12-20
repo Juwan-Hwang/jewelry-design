@@ -409,6 +409,20 @@
           "maximum": 2,
           "default": null,
           "description": "gallery_skirt only: the skirt's outer wall narrows by this many mm (radially) from the collar bottom down to the skirt bottom (a goblet foot sinking into the shank; the bottom is buried in the shank)"
+        },
+        "stem": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "default": null,
+          "description": "fused stem (Tiffany): the collar becomes a SOLID post (outline gallery_radius + gallery_wire_d / 2, gallery_skirt / gallery_skirt_taper as for the collar) with a flat top at the collar top = the floor of the V crotches between the claws, and a spherical bowl round the culet; the claws start root_depth below the floor at radius gallery_radius, fused to each other below the floor. Needs gallery_height and prongs.profile, no hidden halo. Gate: the closing V between two claws is judged by openings.crotch_radius / crotch_mouth (docs/gate.md). null = the collar ring",
+          "additionalProperties": false,
+          "properties": {
+            "dish": {"type": "number", "minimum": 0.5, "maximum": 2, "default": 0.6, "description": "radius of the bowl cut round the culet (= culet-to-metal clearance of the post), mm"},
+            "root_depth": {"type": "number", "minimum": 0.05, "maximum": 2, "default": 0.5, "description": "claw roots start this far below the post's flat top (buried), mm"},
+            "edge": {"type": "number", "minimum": 0.05, "maximum": 1, "default": 0.25, "description": "rounding radius of the post's top outer edge, mm"}
+          }
         }
       }
     },

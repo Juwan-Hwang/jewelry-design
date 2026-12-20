@@ -1,7 +1,7 @@
 {
  "design": "ring-03-six-claw",
- "rules_sha256": "45e1a059a4c272bbb3b44ead64e5b13aaac372fbb888f99ed592097af7a0d150",
- "rules_lock": "45e1a059a4c272bbb3b44ead64e5b13aaac372fbb888f99ed592097af7a0d150",
+ "rules_sha256": "f83fb64fd2cddf45c2c561229fdc6e53bff6e67c620c466200725b3d7945d9bd",
+ "rules_lock": "f83fb64fd2cddf45c2c561229fdc6e53bff6e67c620c466200725b3d7945d9bd",
  "rules_locked": true,
  "ok": true,
  "failed": [],
@@ -12,8 +12,8 @@
    "id": "rules.locked",
    "status": "pass",
    "measured": {
-    "sha256": "45e1a059a4c272bbb3b44ead64e5b13aaac372fbb888f99ed592097af7a0d150",
-    "lock": "45e1a059a4c272bbb3b44ead64e5b13aaac372fbb888f99ed592097af7a0d150"
+    "sha256": "f83fb64fd2cddf45c2c561229fdc6e53bff6e67c620c466200725b3d7945d9bd",
+    "lock": "f83fb64fd2cddf45c2c561229fdc6e53bff6e67c620c466200725b3d7945d9bd"
    },
    "limit": "sha256(rules/gate.json) == rules/gate.lock",
    "cmp": null,
@@ -4906,8 +4906,8 @@
    }
   }
  },
- "seconds": 51.0,
+ "seconds": 51.2,
  "spec_sha1": "d621eec70e9a6c697f15ce252465e4b2a1b1b9f1",
- "fingerprint": "696a2d1375915f66b0fb0dde88d3f328231ec96f7f4a89fc6e1da12d3ae9e1bd",
- "ts": 1797789886.9099736
+ "fingerprint": "7f120c202ce0ce00e4300ae1b18ae91f4c4d430f08553eb688ca02a8095be6f3",
+ "ts": 1797794822.5865543
 }
