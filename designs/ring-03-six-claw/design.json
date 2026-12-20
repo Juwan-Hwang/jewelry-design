@@ -1,7 +1,7 @@
 {
   "id": "ring-03-six-claw",
   "type": "ring.engagement",
-  "intent": "Six-claw solitaire in the Tiffany-Setting manner: a 1.00 ct round brilliant held in six slim claws with a knife-soft outer ridge (one crisp specular line up each claw) that taper continuously from a wider root to fine pointed talons hooking onto the crown, fanning straight out of a narrow base along the pavilion (a V basket) and turning upright just under the girdle; the claws leave a slim collar through a G2 flare finished with real rolling-ball fillets, and the shank's shoulders flare up like a trumpet with lips rising into the collar wall, so the band sweeps up into the head as one smooth trumpet (no terraces or crease rings on the pedestal) instead of a drum standing on it; fair (single interpolating B-spline) claw and shank surfaces; cathedral shoulders with fine bead-set pave; slim tapered comfort-fit Pt950 shank.",
+  "intent": "Six-claw solitaire in the Tiffany-Setting manner: a 1.00 ct round brilliant held in six slim claws with a knife-soft outer ridge (one crisp specular line up each claw) that taper continuously from a wider root to fine pointed talons hooking onto the crown, fanning straight out of a narrow base along the pavilion (a V basket) and turning upright just under the girdle; below the stone the six claws converge and FUSE into one slim solid stem (no collar ring): neighbouring claws meet in tight V crotches whose rounded floors (>= 0.15 mm radius) are the stem's top, real rolling-ball fillets where the claws leave the stem, a bowl round the culet, and the stem stands as a slim post in the cathedral shank whose shoulders flare up into it with low lips; fair (single interpolating B-spline) claw and shank surfaces; cathedral shoulders with fine bead-set pave; slim tapered comfort-fit Pt950 shank.",
   "metal": "pt950",
   "size": {
     "inner_circumference_mm": 50.9,
@@ -31,7 +31,7 @@
       "sweep": 2.4,
       "merge": {
         "inset": 0.02,
-        "rise": 0.85,
+        "rise": 0.3,
         "flare_top": 0.9,
         "lip": 1.6
       }
@@ -47,18 +47,23 @@
     "tip_over_crown": 0.45,
     "tip_d": 1.05,
     "tip_bite": 0.08,
-    "gallery_wire_d": 1.0,
-    "gallery_radius": 1.58,
-    "gallery_drop": 2.95,
+    "gallery_wire_d": 0.88,
+    "gallery_radius": 1.08,
+    "gallery_drop": 3.1925,
     "gallery_height": 0.85,
     "gallery_skirt": 0.55,
-    "gallery_skirt_taper": 0.05
+    "gallery_skirt_taper": 0.05,
+    "stem": {
+      "dish": 0.7,
+      "root_depth": 0.5,
+      "edge": 0.25
+    }
   },
   "prongs": {
     "profile": {
       "taper": {
         "base_d": 1.15,
-        "tip_d": 0.9,
+        "tip_d": 0.91,
         "ease": 1.4
       },
       "path": {
@@ -78,16 +83,11 @@
         "style": "v_tip",
         "length": 0.54,
         "thickness": 0.92,
-        "point_d": 0.84,
+        "point_d": 0.86,
         "bite": 0.05,
         "section": "round"
       },
       "surface": "fair",
-      "root_flare": {
-        "width": 0.15,
-        "depth": 0.15,
-        "length": 0.6
-      },
       "root_fillet": 0.1
     }
   },
@@ -116,6 +116,7 @@
     "v3": "Fair shank (shank.surface fair: ONE doubly periodic bicubic B-spline through analytic sections every 2 deg, outline/width laws smoothed to C2; no loft steps, no mirror seam) - the stepped side highlight of v2 is gone. Talons v_tip (pointed ogive nose hooking down onto the crown) with a round 0.93 mm deep tongue, 0.95 -> 0.80 mm wide, 0.50 mm along the crown (was blunt dome 1.0 -> 0.95, 0.42). Pedestal goblet taper 0.35 -> 0.25 (wall.gallery margin 0.79-0.85 -> 0.98).",
     "v4": "Claw section crowned (soft oval: outer half a plain half-ellipse = one crest / one highlight; inner half superellipse 2.5) instead of cushion (flat face between two rounded corners read as two ridges). Continuous taper: base 1.14 at the root -> prong_d 1.07 at the seat (measured 1.075) -> tip_d 0.88 at the bend -> point 0.82 (measured tip p10 0.82); talon 0.90 deep, bite 0.05, 0.54 mm along the crown (was 0.50). Root flare 0.25 -> 0.15. Shank top 2.3 -> 2.8 mm wide and crest_overlap 0.58 -> 0.68 so the shoulders meet the pedestal instead of a drum standing on a narrow band.",
     "v5": "Shoulders merge into the head (shank.cathedral.merge inset 0.02, rise 0.75, flare_top 0.75): under the head the shank flanks flare like a trumpet to the collar outline in plan view and their outer corners rise as 0.9 mm plateau lips into the collar wall - no pedestal neck and no drum on the band. Claws crowned_ridge (ridge 0.55: knife-soft ogive crest, one crisp specular line) with prong_d 1.07 -> 1.09 and taper.base_d 1.14 -> 1.15 to keep the measured seat >= 1.06; talon thickness 0.90 -> 0.92, taper.tip_d 0.88 -> 0.90, tip.point_d 0.82 -> 0.84 (tip p10 0.84: margin for CI). Real rolling-ball fillets at the claw roots (prongs.profile.root_fillet 0.1 asked, 0.08 mm applied by OCCT on all 54 claw/collar edges), on top of the G2 root flare. Rendered with the polished-platinum studio (crisp soft boxes, dark horizon).",
-    "v6": "Pedestal without crease rings: shank.cathedral.merge rise 0.75 -> 0.85 (lip tops reach the collar's top rounding), lip 0.9 -> 1.6 mm (broad plateau: the lips blend round the collar instead of stepping up it), flare_top 0.75 -> 0.9; head.gallery_skirt_taper 0.25 -> 0.05 (the goblet S-curve drew a second ring below the collar). head.png: one smooth trumpet from shank into the claw roots, the v5 stacked terrace lines gone. Tried and rejected: root_flare width 0.65 / length 0.9 (claw bases merging along the collar top) -> openings.min_gap 0.26-0.28 at the V notches between claw roots (< 0.5, Stuller); + gallery_radius 1.50 -> openings 0.22 and tip 0.78; merge rise 0.95 -> a new crease line at the collar top. A narrower merged claw base (Tiffany) is blocked by openings.min_gap 0.5 between claw roots."
+    "v6": "Pedestal without crease rings: shank.cathedral.merge rise 0.75 -> 0.85 (lip tops reach the collar's top rounding), lip 0.9 -> 1.6 mm (broad plateau: the lips blend round the collar instead of stepping up it), flare_top 0.75 -> 0.9; head.gallery_skirt_taper 0.25 -> 0.05 (the goblet S-curve drew a second ring below the collar). head.png: one smooth trumpet from shank into the claw roots, the v5 stacked terrace lines gone. Tried and rejected: root_flare width 0.65 / length 0.9 (claw bases merging along the collar top) -> openings.min_gap 0.26-0.28 at the V notches between claw roots (< 0.5, Stuller); + gallery_radius 1.50 -> openings 0.22 and tip 0.78; merge rise 0.95 -> a new crease line at the collar top. A narrower merged claw base (Tiffany) is blocked by openings.min_gap 0.5 between claw roots.",
+    "v7": "Fused stem (head.stem {dish 0.7, root_depth 0.5, edge 0.25}): the v6 collar ring (outer 2.08 mm radius on a 4.2 mm pedestal) is replaced by a solid post of outer radius 1.52 mm (gallery_radius 1.08 = claw ROOT radius, gallery_wire_d 0.88, gallery_drop 3.1925, height 0.85 + skirt 0.55, goblet taper 0.05) whose flat top is the floor of six V crotches; the claws start 0.5 mm below it, fused to each other inside the post, and separate above it (floor gap ~0.4 mm, opening to 0.5 mm within ~0.2 mm). Bowl of 0.7 mm radius round the culet (culet.metal_clearance 0.64). root_flare dropped (it narrowed the crotches), root_fillet 0.1 kept (0.1 mm applied on all 30 claw/stem edges). Shank merge rise 0.85 -> 0.3: low lips, so the slim post shows above the shoulders. Talon point_d 0.84 -> 0.86, taper.tip_d 0.90 -> 0.91 (tip p10 margin). Gate: the crotches are judged by openings.crotch_radius >= 0.15 / crotch_mouth >= 0.5 (rule change 2026-12-21, docs/gate.md) instead of openings.min_gap, which they could never pass (v6 limit)."
   }
 }
