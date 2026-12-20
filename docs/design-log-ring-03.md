@@ -273,3 +273,24 @@ to it. Root fillets work on the claw/stem edges (0.1 mm applied on all 30).
 | h / i | root r 1.08, `root_fillet` 0.15 / 0.1 | pass; i radius 0.19–0.21 (≈ 25 samples each) | a small flat plate visible at the bottom of the front notch; post a boxy block (merge lips) |
 | j / k | post r 1.52, `stem.edge` 0.4, merge rise 0.3 / 0.85 | j radius 0.14 fail (the rounded rim slopes down where the claws are closer); k pass, 0.151 at two crotches | j: slim post visible (Tiffany); k: smooth trumpet, no post |
 | **l → v7** / m | post r 1.52, edge 0.25, floor at culet level (`gallery_drop` 3.1925), talon point 0.86, merge rise 0.3 / 0.85 | pass both; l radius 0.185–0.204, tip 0.847, seat 1.065+ | l: claws fuse into a slim post standing in the shoulders — kept; m: claws grow straight out of the band |
+
+## v7 delivery (2026-12-21)
+Tooling 261c91c (fast suite 78/78 locally incl. tests/test_crotch.py; byte identity of ring-01, ring-02, ring-03 v6;
+every delivered tag re-gated old vs new: 0 differing checks). Design defb275; tag `ring-03-six-claw-v7` on 6d59fc0
+(docs + CI change; design files identical). Local gate 221/221, no warnings: crotch radius p10 0.185–0.204 (six
+crotches, 48–60 samples each), crotch mouth 1.03–1.07, tip p10 0.847, shaft 1.065, seat 1.076, wall.gallery 0.90,
+openings 0.528, culet clearance 0.64, Pt950 4.97 g. **CI (x86)**: 261c91c ✔, defb275 ✔ (tip 0.851, seat 1.067,
+crotch radius 0.189–0.199, mouth 1.02, wall.gallery 0.897, default STEP volume integral agreed there), 6d59fc0 ✔,
+tag v7 ✔ (same values). Earlier: CI on the v6 tag run and on a70405d / f8b0185 was red — the ring-03 v6 build exited 3
+on x86 with no output (intermittent; the same commit passed on main). CI now prints the failing design and its build
+error and uploads build-*.json.
+
+## v7 against `alt3_head.jpg` (honest)
+- Closer: the collar ring and the pedestal wider than the claw cluster are gone; the six claws converge and fuse into
+  one slim post (Ø 3.0 mm) with tight V notches between them, which is the Tiffany Setting's signature base.
+- Still not Tiffany: (1) a small flat plate is visible at the bottom of the front notch (the crotch floor; the floor
+  radius rule needs ~0.4 mm of floor gap, Tiffany's notch reads as a polished knife-thin V); (2) the post is short —
+  only ~0.5 mm shows above the shoulders because the stone height is unchanged (culet 0.65 mm over the bridge), while
+  Tiffany's tall setting shows a long post; (3) claws sturdier at the seat (≥ 1.05 mm Pt rule) and the talons rounder;
+  (4) the studio is a numpy environment map. Next lever if wanted: raise the stone ~1 mm (culet_clearance) for a longer
+  post, and a rounded-V floor (fillet across the crotch) instead of the flat plate.
