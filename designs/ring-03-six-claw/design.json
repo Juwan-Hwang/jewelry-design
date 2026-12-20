@@ -1,7 +1,7 @@
 {
   "id": "ring-03-six-claw",
   "type": "ring.engagement",
-  "intent": "Six-claw solitaire in the Tiffany-Setting manner: a 1.00 ct round brilliant held in six slim tapered knife-edge claws that rise from a clean low collar, fan outward along the pavilion like a tulip and end in blunt rounded talons on the crown; cathedral shoulders sweeping up into the collar with fine bead-set pave; slim tapered comfort-fit Pt950 shank.",
+  "intent": "Six-claw solitaire in the Tiffany-Setting manner: a 1.00 ct round brilliant held in six slim cushion-section claws that fan straight out of a narrow base along the pavilion (a V basket), turn upright just under the girdle and end in small blunt rounded talons on the crown; the claws flow out of a slim collar on a short goblet pedestal standing in the shank; fair (single interpolating B-spline) claw surfaces; cathedral shoulders with fine bead-set pave; slim tapered comfort-fit Pt950 shank.",
   "metal": "pt950",
   "size": {
     "inner_circumference_mm": 50.9,
@@ -21,56 +21,65 @@
     "width_shoulder": 2.6,
     "width_back": 1.8,
     "thickness_back": 1.6,
-    "thickness_shoulder": 1.9,
+    "thickness_shoulder": 1.65,
     "bridge_thickness": 1.5,
     "shoulder_deg": 50,
     "comfort_fit": 0.22,
     "section_exponent": 4.5,
     "cathedral": {
-      "crest_overlap": 0.72,
+      "crest_overlap": 0.58,
       "sweep": 2.4
     }
   },
   "head": {
     "prongs": 6,
-    "prong_d": 1.08,
+    "prong_d": 1.1,
     "prong_rotation_deg": 30,
     "seat_overlap": 0.15,
     "culet_clearance": 0.65,
     "tip_over_crown": 0.45,
     "tip_d": 1.05,
     "tip_bite": 0.08,
-    "gallery_wire_d": 1.15,
-    "gallery_radius": 2.05,
-    "gallery_drop": 2.55,
-    "gallery_height": 1.2
+    "gallery_wire_d": 1.0,
+    "gallery_radius": 1.58,
+    "gallery_drop": 2.95,
+    "gallery_height": 0.85,
+    "gallery_skirt": 0.55,
+    "gallery_skirt_taper": 0.35
   },
   "prongs": {
     "profile": {
       "taper": {
-        "base_d": 1.05,
-        "tip_d": 0.95,
+        "base_d": 1.06,
+        "tip_d": 1.0,
         "ease": 1.4
       },
       "path": {
-        "rise_deg": 82,
+        "rise_deg": 41,
         "splay_deg": 0,
         "bend_radius": 0.4,
         "pavilion_clearance": 0.2,
-        "stem_drop": 0.45
+        "stem_drop": 0.45,
+        "rise": "line"
       },
       "cross_section": {
-        "shape": "knife_edge",
-        "aspect": 1.08,
+        "shape": "cushion",
+        "aspect": 1.0,
         "ridge": 0.25
       },
       "tip": {
         "style": "claw",
-        "length": 0.55,
-        "thickness": 1.0,
-        "point_d": 0.85,
-        "bite": 0.08,
+        "length": 0.42,
+        "thickness": 0.93,
+        "point_d": 0.95,
+        "bite": 0.07,
         "section": "round"
+      },
+      "surface": "fair",
+      "root_flare": {
+        "width": 0.25,
+        "depth": 0.15,
+        "length": 0.6
       }
     }
   },
@@ -94,6 +103,7 @@
     "polish_allowance_mm": 0.1
   },
   "notes": {
-    "v1": "Claws: stem knife-edge 1.05 mm at the root -> 1.08 mm at the seat (Pt950: >= 1.05 CAD), tongue round 0.85 x 1.0 mm with a domed nose (tip.section round). Centre-claw rule (changed 2026-12-20 under owner delegation, Diatech prong guide): shaft and seat section >= 1.00 mm, tip >= 0.80 mm p10. Collar gallery 1.15 x 1.2 mm at radius 2.05 (head.gallery_height). Pave: 2 x 6 stones 0.9 -> 0.8 mm, gap 0.26, beads 0.5 mm, light holes 65 % (>= 0.5 mm openings)."
+    "v1": "Claws: stem knife-edge 1.05 mm at the root -> 1.08 mm at the seat (Pt950: >= 1.05 CAD), tongue round 0.85 x 1.0 mm with a domed nose (tip.section round). Centre-claw rule (changed 2026-12-20 under owner delegation, Diatech prong guide): shaft and seat section >= 1.00 mm, tip >= 0.80 mm p10. Collar gallery 1.15 x 1.2 mm at radius 2.05 (head.gallery_height). Pave: 2 x 6 stones 0.9 -> 0.8 mm, gap 0.26, beads 0.5 mm, light holes 65 % (>= 0.5 mm openings).",
+    "v2": "Fair claws (prongs.profile.surface fair: one interpolating B-spline per claw, C4 centreline, C2 laws: no loft ripple), cushion section 1.06 root -> 1.10 seat nominal (measured seat 1.06, shaft p10 1.03), straight rise at 41 deg from a 1.58 mm base (path.rise line) turning upright 0.45 mm under the girdle, root flare 0.25 x 0.15 over 0.6 mm into a flat collar 1.0 x 0.85 mm on a 0.55 mm goblet pedestal (gallery_skirt, taper 0.35) standing in the shank. Talon 0.93 mm thick, 1.0 -> 0.95 mm wide, round, bite 0.07, length 0.42. Shank shoulders thinned 1.9 -> 1.65 mm so the band sweeps up into the pedestal (cathedral rise ~0.6 mm)."
   }
 }
