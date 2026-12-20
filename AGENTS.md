@@ -57,9 +57,14 @@ list_types → write_design (start from the example; leave out blocks you do not
 - The multi-stone rules were ratified 2026-12-20 (now in `rules/gate.json` → `rules`); only the warn-only `production.*` stay `pending`. Never edit `rules/`.
 - **Fine six-claw head (Tiffany-style, no hidden halo):** `prongs.profile` with `path.stem_drop` ≈ 0.45 (claw sweeps up
   from the gallery along the pavilion, only the last 0.45 mm under the girdle is straight), `path.rise_deg` ≈ 80 (leaves
-  the gallery almost vertical: tulip profile, no acute crevice at the gallery), small `head.gallery_radius` (≈ 1.7 for
-  6.5 mm), `head.gallery_drop` ≈ 2.55, `head.prong_rotation_deg` 30 (no claw straddles the shank crest),
-  `cross_section.shape: knife_edge`, `tip.style: v_tip` (V tips; a rounded `claw` nose left 0.02 mm crevices).
+  the gallery almost vertical: tulip profile), a **collar gallery** `head.gallery_height` ≈ 1.2 with `gallery_wire_d`
+  ≈ 1.15 (≥ the claw root depth, else the root pokes out of the collar's side: 0.39 mm crevice), `gallery_radius` ≈ 2.05
+  for 6.5 mm (`GALLERY_HITS_PAVILION` below), `gallery_drop` ≈ 2.55, `shank.cathedral.crest_overlap` = wire/2 + 0.15
+  (the collar's lower rounding sinks into the crest: no wedge crevice), `head.prong_rotation_deg` 30,
+  `cross_section.shape: knife_edge` (aspect ≈ 1.08: deeper fails `PRONG_TIP_TOO_LOW` at the bend), and a blunt rounded
+  talon: `tip.style: claw`, `tip.section: round`, `point_d` ≈ 0.85, `thickness` ≈ 1.0 (≈ 1.15 × deeper), `length` ≈ 0.55,
+  `bite` 0.08 (0.04-0.06 gave invalid seat booleans). Pt950: `head.prong_d` 1.08 (seat section ≥ 1.05 warn).
+  Pavé with 0.8-0.9 mm melee: `drill_frac` 0.65 (light holes ≥ 0.5 mm, else `openings.min_gap` reads the holes).
   ring-03-six-claw is the worked example. Optional `prongs.profile.rail` (`ring` | `tulip`) adds an under-gallery rail.
 - **Production intent:** optional `production` block (`shrinkage_pct`, `cast_scaled_stl`, `polish_allowance_mm`);
   build reports `report.json → production` (shrinkage, cast scale, sprue site, longest flow path) and writes

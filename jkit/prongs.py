@@ -467,11 +467,20 @@ def loft_claw(H, P, C, phi, seat_w, lateral=0.0, point=True, half_sep_fn=None, s
         k_len, law = NOSE[P["tip"]["style"]]
         Ln = k_len * we
         U = U_tip
+        # tip.section round + claw: a blunt rounded talon -- the dome closes on the tongue's axis (a half-ellipsoid
+        # end, its underside rising off the crown at ~30 deg where the stone cutter meets it), instead of shrinking
+        # onto the underside line with a lift: that lifted nose folded into 0.01-0.02 mm crevices (r3m/r3n)
+        dome = P["tip"].get("section", "auto") == "round" and P["tip"]["style"] == "claw"
+
+        def _nose_c(t, f):
+            if dome:
+                return P3[-1] + T * (t * Ln)
+            return P3[-1] + T * (t * Ln) - n * (he / 2) + n * _lift(t, P["tip"]["bite"]) + n * (he * f / 2)
         for t in (0.3, 0.55, 0.75, 0.9):
             f = float(law(t))
             # underside keeps biting, then lifts steeply to an apex 0.15 mm clear of the crown: the stone cutter meets
             # the nose at ~30 deg (a nose lifting slowly leaves a feather edge; an apex inside the cutter breaks OCCT)
-            c = P3[-1] + T * (t * Ln) - n * (he / 2) + n * _lift(t, P["tip"]["bite"]) + n * (he * f / 2)
+            c = _nose_c(t, f)
             Q = _stretch(U, we * f, he * f, 0.0)
             wires.append(cq.Wire.assembleEdges([cq.Edge.makeSpline([V(*(c + q[0] * b + q[1] * n)) for q in Q], periodic=True)]))
             tip_pts.append(c)
@@ -483,7 +492,7 @@ def loft_claw(H, P, C, phi, seat_w, lateral=0.0, point=True, half_sep_fn=None, s
             lo_, hi_ = (mid, hi_) if float(law(mid)) > POINT_CAP else (lo_, mid)
         t = lo_
         f = float(law(t))
-        c = P3[-1] + T * (t * Ln) - n * (he / 2) + n * _lift(t, P["tip"]["bite"]) + n * (he * f / 2)
+        c = _nose_c(t, f)
         Q = _stretch(U, we * f, he * f, 0.0)
         wires.append(cq.Wire.assembleEdges([cq.Edge.makeSpline([V(*(c + q[0] * b + q[1] * n)) for q in Q], periodic=True)]))
         end = c - n * (he * f / 2)

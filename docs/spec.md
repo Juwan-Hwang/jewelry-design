@@ -62,7 +62,10 @@ default; omit `hidden_halo` / `pave` to leave them off). A block of another type
     "seat_overlap": 0.15, "culet_clearance": 0.65, "tip_over_crown": 0.45, "pavilion_offset": null,
     "gallery_wire_d": 0.9,
     "gallery_radius": 2.6,         // lower gallery ring radius (sits on the arch crests)
-    "gallery_drop": 2.25           // gallery ring depth below the girdle
+    "gallery_drop": 2.25,          // gallery ring depth below the girdle
+    "gallery_height": null         // collar gallery: upright ring gallery_wire_d (radial) x gallery_height, fully
+                                   // rounded edges, bottom where the wire's bottom would be; shaped claws grow out of
+                                   // its top (GALLERY_COLLAR_LOW if < gallery_wire_d). null = round wire (torus)
   },
   "hidden_halo": {                 // melee ring on a short rail just under the centre girdle
     "stone_d": 1.35, "count": 12,  // count must be a multiple of head.prongs (HALO_COUNT)
@@ -113,7 +116,7 @@ bearing bite (measured on the inner face whatever the section depth), `head.pron
   "taper":         {"base_d": null, "tip_d": null, "ease": 1.6},   // width at the root / where the claw lies on the crown
   "path":          {"rise_deg": 45, "splay_deg": 0, "bend_radius": 0.45, "pavilion_clearance": 0.2, "stem_drop": null},
   "cross_section": {"shape": "round", "aspect": 1.0, "ridge": 0.5},  // round | oval | knife_edge | tapered_square
-  "tip":           {"style": "claw", "length": 0.8, "thickness": 1.12, "point_d": 1.0, "bite": 0.05},
+  "tip":           {"style": "claw", "length": 0.8, "thickness": 1.12, "point_d": 1.0, "bite": 0.05, "section": "auto"},
                    //  ball (sphere head.tip_d) | claw (eagle, rounded point) | v_tip (ridged, pointed) | flat_tab
   "split":         {"gap": 0.6, "twin_d": null, "below_girdle": 0.35, "widen": 0.35},   // optional double claw
   "rail":          {"style": "tulip", "drop": 0.9, "wire_d": 0.8, "sag": 0.45}            // optional upper gallery
@@ -135,7 +138,10 @@ bearing bite (measured on the inner face whatever the section depth), `head.pron
   5° towards its point (it bites `bite` mm at its end; the stone cutter seats it), then a nose (round for `claw`, pointed
   ogive for `v_tip`, blunt for `flat_tab`) lifts 0.15 mm off the crown to an apex. `thickness` is normal to the crown
   before the notch; for a centre stone ≥ 0.9 ct the gate wants ≥ 1.0 mm measured in the shaft and the uncut seat section and ≥ 0.8 mm in the tip (`wall.prong_shaft_centre`, `wall.prong_seat_section_centre`, `wall.prong_tip_centre`), so keep
-  `thickness` ≥ 1.1 and `point_d` ≥ 1.0 there — that, not the CAD, is what limits how fine a 1 ct claw can be.
+  `thickness` ≈ 1.15 × `point_d` and `point_d` ≥ 0.85 there. `section: round` makes the tongue round/elliptical
+  (`point_d` × `thickness`) whatever the stem section — a knife-edge stem ending in a talon — and with `style: claw` the
+  nose is a dome closing on the tongue's axis (no lift: the lifted nose folded into 0.02 mm crevices). A ridged tongue
+  reads as thin chords near its ridge.
 - **split** (double claw): the stem widens over `widen` mm into a stadium and two parallel twins (`twin_d` wide, `gap`
   apart — a sawn slot) rise from `below_girdle` under the girdle, each with its own claw: parts `prong[2i]`, `prong[2i+1]`
   (each carries half of the shared stem). With a hidden halo the widening must stay above the halo rail

@@ -607,6 +607,14 @@ def _sphere_fit(P, N, x_init=None):
     x, *_ = np.linalg.lstsq(A, P.ravel(), rcond=None)
     x0 = np.r_[x[:3], abs(x[3])] if x_init is None else np.asarray(x_init, float)
     keep = np.ones(len(P), bool)
+    if x_init is not None:
+        # seed on the samples that lie on the node's own sphere: the samples labelled bead[i] include host-surface
+        # (shank / cathedral) samples near the bead's buried half, and a bead beside the cathedral junction pulled
+        # the soft-L1 fit onto the shank (r3o: bead[12] "0 local samples" for a present 0.5 mm bead)
+        d0 = np.linalg.norm(P - x0[:3], axis=1)
+        seed = np.abs(d0 - x0[3]) < 0.06
+        if seed.sum() >= 8:
+            keep = seed
     for _ in range(3):
         Q = P[keep]
         f = lambda v: np.linalg.norm(Q - v[:3], axis=1) - v[3]

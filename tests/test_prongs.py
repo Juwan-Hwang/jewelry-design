@@ -129,3 +129,26 @@ def test_schema_accepts_profile_and_list_types_reports_it(repo):
     assert not tools.call("validate_design", {"spec": s})["ok"]
     t = {x["type"]: x for x in tools.call("list_types", {})["types"]}
     assert "prongs" in t["ring.solitaire"]["optional"] and "prongs" in t["ring.engagement"]["defaults"]
+
+
+def test_schema_accepts_collar_and_round_tongue(repo):
+    import json, os
+    s = {"id": "collar-test", "type": "ring.engagement", "metal": "pt950",
+         "size": {"inner_circumference_mm": 50.9, "declared": {"system": "hk", "value": 12}},
+         "stone": {"cut": "round_brilliant", "material": "diamond", "carat": 1.0},
+         "head": {"gallery_wire_d": 1.15, "gallery_height": 1.2}}
+    s["prongs"] = {"profile": {"tip": {"style": "claw", "section": "round"}}}
+    assert tools.call("validate_design", {"spec": s})["ok"]
+    s["prongs"]["profile"]["tip"]["section"] = "square"
+    assert not tools.call("validate_design", {"spec": s})["ok"]
+
+
+def test_round_tongue_dome_nose_is_valid():
+    P = _P(cross_section={"shape": "knife_edge", "aspect": 1.08, "ridge": 0.25},
+           tip={"style": "claw", "section": "round", "length": 0.55, "thickness": 1.0, "point_d": 0.85, "bite": 0.08},
+           taper={"tip_d": 0.95})
+    H = _head(prong_d=1.08, ov=0.15)
+    C = _cl(H, P)
+    s, line, end = PR.loft_claw(H, P, C, 0.3, H.pd)
+    assert s.isValid() and s.Volume() > 1.0
+    assert end is not None and end[2] > H.gt
