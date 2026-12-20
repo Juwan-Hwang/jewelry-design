@@ -1,7 +1,7 @@
 {
   "id": "ring-03-six-claw",
   "type": "ring.engagement",
-  "spec_sha1": "deab1af8738416696fac4738c6f841df924f91d2",
+  "spec_sha1": "f94d5bca2505333343026a506f686d57c616fcc0",
   "ok": true,
   "check": {
     "metal": "pt950",
@@ -10,19 +10,19 @@
     "watertight": true,
     "winding_consistent": true,
     "bodies": 1,
-    "volume_mm3": 237.81,
-    "weight_g_est": 5.09,
+    "volume_mm3": 237.19,
+    "weight_g_est": 5.08,
     "bbox_mm": [
       19.49,
-      8.37,
-      23.9
+      8.41,
+      23.92
     ],
     "thickness_mm_unsegmented": {
       "samples": 2000,
-      "min": 0.128,
-      "p01": 0.564,
-      "p05": 0.902,
-      "median": 1.629
+      "min": 0.123,
+      "p01": 0.575,
+      "p05": 0.972,
+      "median": 1.631
     },
     "issues": [],
     "ok": true,
@@ -45,7 +45,7 @@
     "stone_diameter": 6.5,
     "stone_carat": 1.0,
     "prongs": 6,
-    "prong_d": 1.07,
+    "prong_d": 1.09,
     "tip_d": 1.05,
     "setting_height_above_finger": 6.154,
     "z_girdle": 13.15,
@@ -144,7 +144,7 @@
     "drawing_png": "out/renders/drawing.png"
   },
   "web": {
-    "glb_bytes": 1527196,
+    "glb_bytes": 2021020,
     "tessellation_tol": 0.02,
     "part_ids": [
       "shank",
@@ -383,8 +383,8 @@
       "longest_flow_path_mm": 32.5,
       "farthest_point": [
         -0.0,
-        -3.28,
-        14.2
+        -3.29,
+        14.22
       ],
       "notes": [
         "platinum freezes fast: keep sprues short and thick (Rio Grande, How to Cast Platinum)",
@@ -392,13 +392,13 @@
       ]
     }
   },
-  "seconds": 156.4,
+  "seconds": 227.4,
   "timings_s": {
-    "model": 17.16,
-    "step_stl": 3.59,
-    "glb": 1.69,
-    "check": 1.3,
-    "render": 119.29,
-    "drawing": 13.38
+    "model": 50.27,
+    "step_stl": 6.17,
+    "glb": 2.33,
+    "check": 3.74,
+    "render": 146.83,
+    "drawing": 18.03
   }
 }
