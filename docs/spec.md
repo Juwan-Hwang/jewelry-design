@@ -157,6 +157,10 @@ bearing bite (measured on the inner face whatever the section depth), `head.pron
 - **cross_section.shape `cushion`**: softly squared (superellipse exponent 3), outer face 8 % narrower than the inner —
   a flat-faced Tiffany claw. Its flat flanks keep the ray-wall chords near the full width, so the shaft rule passes at
   a smaller nominal than an elliptical section.
+- **cross_section.shape `crowned`** (soft oval, ring-03 v4): the outer, visible half is a plain half-ellipse — one crest
+  and one highlight running up the claw (a cushion's flat face between two rounded corners reads as two ridges in a
+  close-up) — and the inner half facing the stone a soft superellipse (exponent 2.5), so the bearing face stays full.
+  Its flank chords measure close to the full width: seat section ≈ the nominal `head.prong_d`.
 - **path.rise `"line"`** (+ optional `path.turn_radius`): the claw rises from its root in a STRAIGHT line at `rise_deg`
   and turns upright into the stem on one arc (radius ≥ 0.6 × section depth) just under the girdle — the Tiffany V
   basket: straight claws fanning out of a narrow base along the pavilion. `rise_deg` must be below the root→stem chord

@@ -58,6 +58,21 @@ def test_cushion_section_is_closed_and_symmetric():
     assert abs(U[0, 0] - 0.96) < 1e-12 and abs(U[16, 0] + 0.96) < 1e-12  # equator: 4 % in from the inner face
 
 
+def test_crowned_section_single_crest():
+    """crowned: outer half a plain half-ellipse (one crest, curvature never zero -> one highlight), inner half a soft
+    superellipse; closed, mirror-symmetric, continuous at the equator."""
+    U = PR.unit_section("crowned", nsec=64)
+    assert U.shape == (64, 2)
+    assert np.allclose(U[0], [1, 0]) and np.allclose(U[32], [-1, 0], atol=1e-12)
+    assert np.allclose(U[16], [0, 1]) and np.allclose(U[48], [0, -1])
+    outer = U[1:32]
+    t = 2 * np.pi * np.arange(1, 32) / 64
+    assert np.allclose(outer, np.stack([np.cos(t), np.sin(t)], 1))       # exactly elliptical outside
+    inner = U[33:64]
+    assert np.all(np.abs(inner[:, 0]) >= np.abs(np.cos(2 * np.pi * np.arange(33, 64) / 64)) - 1e-12)  # fuller inside
+    assert np.allclose(inner[:, 0], -inner[::-1, 0])                      # mirror-symmetric about the n axis
+
+
 def test_merged_keeps_optional_keys_only_when_given():
     base = PR.merged({"tip": {"style": "claw"}})
     assert "surface" not in base and "root_flare" not in base and "rise" not in base["path"]

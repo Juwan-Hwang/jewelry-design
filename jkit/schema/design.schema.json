@@ -864,10 +864,11 @@
                 "oval",
                 "knife_edge",
                 "tapered_square",
-                "cushion"
+                "cushion",
+                "crowned"
               ],
               "default": "round",
-              "description": "round; oval (depth = aspect x width); knife_edge (elliptical inside, flanks meeting in a ridge on the outer face, continued over a v_tip); tapered_square (rounded square, outer face 12 % narrower) cushion: softly squared (superellipse exponent 3, outer face 8 % narrower; Tiffany-style flat-faced claw)."
+              "description": "round; oval (depth = aspect x width); knife_edge (elliptical inside, flanks meeting in a ridge on the outer face, continued over a v_tip); tapered_square (rounded square, outer face 12 % narrower) cushion: softly squared (superellipse exponent 3, outer face 8 % narrower; Tiffany-style flat-faced claw); crowned: soft oval, outer half a plain half-ellipse (one crest, one highlight up the claw), inner half facing the stone softly squared."
             },
             "aspect": {
               "type": "number",

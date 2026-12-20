@@ -74,3 +74,20 @@ def test_platinum_env_view_relative_and_bounded():
     R = np.array([[0, -1.0, 0], [1.0, 0, 0], [0, 0, 1.0]])
     e2 = _env_platinum(d @ R.T, tuple(R @ x for x in cam))
     assert np.allclose(e, e2)
+
+
+def test_platinum_env_one_crest_on_a_rounded_face():
+    """A vertical round wire seen from above (the head close-up): its crest is the brightest part of the face and the
+    reflection darkens monotonically towards the flanks out to ~26 deg (beyond, the rim strips light the edge) - no dark line either side of the crest and no
+    dark lens spot on it (v3's narrow cards at |b| 0.5 drew a crest as two parallel tubes)."""
+    import numpy as np
+    from jkit.render import _env_platinum
+    f = np.array([0.0, 0.94, -0.35]); f /= np.linalg.norm(f)
+    r = np.array([1.0, 0, 0]); u = np.cross(r, f)
+    th = np.radians(np.linspace(-26, 26, 53))
+    n = np.stack([np.sin(th), -np.cos(th), np.zeros_like(th)], 1)          # normals across the wire, facing the camera
+    refl = f - 2 * (n @ f)[:, None] * n
+    e = _env_platinum(refl, (r, u, f))
+    k = int(np.argmax(e))
+    assert abs(np.degrees(th[k])) <= 4                                      # the crest (the soft box sits a touch left)
+    assert np.all(np.diff(e[k:]) <= 1e-9) and np.all(np.diff(e[:k + 1]) >= -1e-9)

@@ -352,17 +352,22 @@ def _env_platinum(d, cam):
     shot (benchmark: a house's white-background product photo): metal reads bright white-grey, its form drawn by soft
     gradients and a few crisp dark lines. Only large soft sources (small hot lights make polished metal look chromed
     and crude). d: (..., 3) reflection directions; cam = (r, u, f) camera right/up/forward.
-      white sweep behind and around the piece, a big soft box above and in front of the camera, two tall strip
-      boxes left and right, a darker floor/table, two narrow black cards just outside the frame left and right (they
-      draw the dark edge lines along claws and shank) and the lens/camera reflection straight back."""
+      white sweep behind, around and under the piece, a big soft box above and in front of the camera, a white tent
+      around the camera, two tall strip boxes far left and right (rim light) and two broad soft black cards towards
+      the edges (each rounded face darkens gradually to its flanks: one crest, one highlight)."""
     r, u, f = (np.asarray(x, float) for x in cam)
     a, b, c = d @ (-f), d @ r, d @ u           # towards camera, screen right, screen up
     env = 0.88 + 0.30 * np.clip(c, 0, 1)
-    env = env - 0.55 * np.clip(-c - 0.10, 0, 1) ** 0.7                       # table / floor
+    env = env - 0.20 * np.clip(-c - 0.10, 0, 1) ** 0.7                       # white sweep / table
     env = env + 0.90 * np.exp(-((c - 0.62) ** 2 + (b + 0.15) ** 2 + (a - 0.55) ** 2) / 0.30)  # front-top soft box
-    env = env + 0.70 * np.exp(-((np.abs(b) - 0.82) ** 2) / 0.03) * (c > -0.35)   # strip boxes
-    env = env - 0.85 * np.exp(-((np.abs(b) - 0.50) ** 2) / 0.010) * np.clip(a + 0.45, 0, 1)  # black cards
-    env = env - 0.45 * np.exp(-((a - 1.0) ** 2 + b ** 2 + c ** 2) / 0.03)    # lens
+    # white tent around the camera, centred a little low: a claw or shank face turned towards the camera reflects it
+    # (most faces are seen from above, so they reflect below the lens) -> ONE bright crest on every rounded face
+    env = env + 1.00 * np.exp(-(b ** 2 + (c + 0.40) ** 2) / 0.25) * np.clip(a, 0, 1)
+    env = env + 0.60 * np.exp(-((np.abs(b) - 0.92) ** 2) / 0.03) / (1 + np.exp(-(c + 0.35) / 0.06))  # strip boxes (rim)
+    # broad soft black cards towards the edges: a rounded face darkens gradually to its flanks. (v3 and earlier: narrow
+    # cards at |b| 0.5 + a wide dark lens spot drew two crisp dark lines and a dark centre on every rounded claw, which
+    # read as two parallel tubes; the hard strip cut-off at c = -0.35 drew a crisp line along claws.)
+    env = env - 0.90 * np.exp(-((np.abs(b) - 0.85) ** 2) / 0.05) * np.clip(a + 0.45, 0, 1)
     return np.clip(env, 0.06, None)
 
 

@@ -95,6 +95,15 @@ def unit_section(shape, ridge=0.5, nsec=None):
         b = np.sign(c) * np.abs(c) ** (2 / 3)
         n = np.sign(s) * np.abs(s) ** (2 / 3)
         return np.stack([b * (1 - 0.04 * (1 + n)), n], 1)
+    if shape == "crowned":
+        # soft oval claw (Tiffany close-up): the outer (visible) half is a plain half-ellipse -> ONE crest and one
+        # highlight running up the claw (cushion's flat face between two rounded corners reads as two ridges); the
+        # inner half facing the stone is a soft superellipse (exponent 2.5: fuller bearing face, flanks still curved so
+        # no second highlight runs beside the crest)
+        e_in = 0.8
+        b = np.where(s > 0, c, np.sign(c) * np.abs(c) ** e_in)
+        n = np.where(s > 0, s, -np.abs(s) ** e_in)
+        return np.stack([b, n], 1)
     if shape in ("tapered_square", "flat_tab"):
         e = 2 / (4.0 if shape == "tapered_square" else 5.0)
         b = np.sign(c) * np.abs(c) ** e
