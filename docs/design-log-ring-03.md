@@ -96,3 +96,47 @@ aarch64 — v2 sat on the 0.8 floor); 464f96a ✘ for the same reason (its tree 
 the per-design gate step failed); 4c31a49 (= tag v3) ✔ 209/209 — CI measured `wall.gallery` 0.884 (0.984 locally),
 tips 0.844–0.857, shaft 1.035–1.036, seat 1.057–1.060. Lesson: local and CI geometry differ by up to ~0.1 mm on the
 local-region wall p10; keep that margin on any check near its floor.
+
+# v3 → v4 (2026-12-20, same bar)
+
+Critique of v3 `head.png`: (a) each claw's front shows two parallel ridges / a groove — reads as two stacked tubes;
+(b) claws boxy and uniformly thick; (c) collar/pedestal reads as a thick drum on the shank; (d) hooks could curl a
+little further over the crown. Reference: Tiffany product close-ups (tiffany.com 40318056 ALT3 and a resale photo,
+gleimjewelers.com): one broad highlight on each claw's rounded front, claws visibly slimmer towards the talon, a slim
+collar that the shank shoulders meet. Scratch builds `.jkit/r6/<name>/`.
+
+Diagnosis of (a), two causes:
+1. **Geometry**: the cushion section (superellipse 3) is a flat face between two rounded corners — two highlights.
+2. **Render**: `_env_platinum` had narrow black cards at |b| 0.5 and a wide dark lens spot at the camera. On any
+   rounded face (tested on a plain cylinder) that draws two dark lines ~0.26 R either side of the crest and a dark
+   centre: even a round wire read as two tubes. Fixed in the renderer (render-only, 4ebc0e6): white tent around the
+   camera centred low, broad soft cards at |b| 0.85, rim strips at 0.92 with a smooth cut-off, lighter table.
+
+| round | change | gate | self-critique |
+|---|---|---|---|
+| a1 | `cross_section.shape: crowned` (new: outer half a plain half-ellipse, inner superellipse 3) | pass 209; seat 1.10, shaft 1.07 | sections confirmed single-crest; render still striped → env diagnosis above |
+| a2 | + `taper.base_d` 1.14, flare 0.15, `tip_d` 0.88, `point_d` 0.78, talon 0.90 / bite 0.05 | pass; tip 0.824 | upper half visibly slimmer |
+| b1 | + `prong_d` 1.07, talon `length` 0.58 | **fail** tip p10 0.767 | 0.58 too long for the tip rule |
+| b2 | + `gallery_height` 0.75 | build refused `GALLERY_COLLAR_LOW` | collar floor 0.8 |
+| env ×6 | cylinder + head tests of the product-shot env | – | final env: one crest on every rounded face |
+| c1 | b1 with `length` 0.54, `point_d` 0.82; crowned inner exponent 3 → 2.5 (flanks no longer flat) | pass; tip 0.820, shaft 1.09, seat 1.075, gallery 0.98 | chosen claw |
+| c2 | c1 with `round` section | pass; gallery 0.886 | reads the same as crowned; crowned keeps a fuller bearing face |
+| c3 | c1 + skirt 0.45, crest_overlap 0.75 | pass; gallery 0.885 | too close to the CI noise band |
+| d1 → v4 | c1 + `shank.width_top` 2.3 → 2.8, `crest_overlap` 0.68 | **pass 209, no warnings** | shoulders now meet the pedestal; front view no longer a drum on a narrow band |
+| d2/d3 | collar 0.8 tall, skirt 0.5, taper 0.2 (d3 = with d1) | pass; d3 openings 0.501 between claw roots | not kept (no margin) |
+
+## v4 against the critique (honest)
+- **(a) one crest**: crowned section; `zebra_side` shows nested U stripes centred on each claw (one crest), the
+  head close-up shows one highlight per claw. Part of v3's "two tubes" was the render environment, now fixed for every
+  future render.
+- **(b) taper**: root 1.14 → seat 1.07 nominal (measured seat 1.075–1.080, shaft p10 1.091–1.093) → 0.88 at the bend →
+  0.82 at the point; talon 0.90 deep; measured tip p10 0.823–0.834. The upper half is visibly slimmer, but the claws
+  still look sturdier than Tiffany's at the seat (rules: seat ≥ 1.00, Pt seat ≥ 1.05, tip ≥ 0.80 — kept).
+- **(c) collar**: same collar (1.0 × 0.85 on a 0.55 pedestal; 0.8 is the builder floor and lower collars cost the
+  openings margin), but the shank top is 2.8 mm wide and climbs 0.1 mm higher, so the shoulders meet the pedestal.
+  It is still a distinct collar, not Tiffany's fully blended knife-edge shoulders.
+- **(d) hook**: 0.54 mm along the crown (was 0.50); 0.58 broke the tip rule.
+- Gate 209/209, no warnings: wall.gallery 0.961, openings 0.519 (pavé-limited, as v3), tips ≥ 0.823. Pt950 5.09 g
+  (+0.15 g from the wider shank top).
+
+Tagged `ring-03-six-claw-v4` on cda414a (tooling 4ebc0e6).

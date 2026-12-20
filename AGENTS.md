@@ -55,7 +55,15 @@ list_types → write_design (start from the example; leave out blocks you do not
 - Pavé geometry is coupled: moving `pave.end_deg` / `gap` / `d_end` changes stone count, bead positions and the openings
   between beads. Re-gate after every change; `openings.min_gap` and `stones.min_spacing` are the usual casualties.
 - The multi-stone rules were ratified 2026-12-20 (now in `rules/gate.json` → `rules`); only the warn-only `production.*` stay `pending`. Never edit `rules/`.
-- **Fine six-claw head (Tiffany Setting, no hidden halo) — ring-03-six-claw v3 is the worked example** (v3 = the v2
+- **ring-03-six-claw v4 is the current worked example** = v3 below with: `cross_section.shape: crowned` (soft oval:
+  one crest / one highlight up the claw; measured seat ≈ nominal, so `head.prong_d` 1.07 gives seat 1.075), a claw
+  tapering continuously root → tip (`taper.base_d` 1.14 → `prong_d` 1.07 → `taper.tip_d` 0.88 → `tip.point_d` 0.82,
+  `tip.thickness` 0.90 with `bite` 0.05; tip p10 0.82), `root_flare.width` 0.15 (a wider base needs a narrower flare,
+  else `openings.min_gap` at the collar top), talon `length` 0.54 (0.58 → tip p10 0.77 fails), and the shank top
+  widened (`shank.width_top` 2.8, `crest_overlap` 0.68) so the shoulders meet the pedestal instead of a drum standing
+  on a narrow band. `head.gallery_height` < 0.8 is refused (`GALLERY_COLLAR_LOW`); 0.8 with skirt 0.5 left
+  `openings.min_gap` 0.501 between claw roots.
+- **Fine six-claw head (Tiffany Setting, no hidden halo) — ring-03-six-claw v3** (v3 = the v2
   recipe below plus `shank.surface: fair` — one doubly periodic C2 B-spline shank, no stepped side highlights — talons
   `tip.style: v_tip` (pointed nose hooking onto the crown; tip p10 ≥ 0.85 measured) with `point_d` 0.80, `length` 0.50,
   `taper.tip_d` 0.95, and the pedestal `gallery_skirt_taper` 0.25 (0.35 left `wall.gallery` at 0.79–0.85, noisy around
@@ -110,6 +118,7 @@ Size is stored as **inner circumference mm** (`size.inner_circumference_mm`) plu
 | build `METAL_NOT_ONE_SOLID` with loose pieces | the message lists each loose piece's volume and centre: a claw-sized piece at the head = claw not fused to the gallery (move `head.gallery_radius`/`gallery_drop` or `shank.cathedral.crest_overlap` a little); bead-sized = floating bead |
 | build `PRONG_RISE_LINE` | `prongs.profile.path.rise_deg` down (below the root→stem chord angle) or `head.gallery_drop` up |
 | zebra / close-up shows wavy reflections on claws | `prongs.profile.surface: fair` |
+| close-up: a claw's front reads as two ridges / two stacked tubes | `prongs.profile.cross_section.shape: crowned` (check `zebra_side`: nested U stripes = one crest) |
 | close-up shows stepped / saw-toothed highlights on the shank sides, or a seam under the head | `shank.surface: fair` (check with `render_views` `zebra_hero`) |
 | build `SHANK_FAIR_INVALID` | make `shank.thickness_*` / `width_*` changes more gradual, or `shank.surface: loft` |
 | build `BODY_BOOLEAN_FAILED` | OCCT failed shank + gallery: change `shank.cathedral.crest_overlap` or `shank.section_exponent` slightly |
