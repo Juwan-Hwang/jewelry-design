@@ -140,3 +140,7 @@ Diagnosis of (a), two causes:
   (+0.15 g from the wider shank top).
 
 Tagged `ring-03-six-claw-v4` on cda414a (tooling 4ebc0e6).
+
+**CI (GitHub Actions, x86)**: 4ebc0e6 ✔, cda414a ✔, tag `ring-03-six-claw-v4` ✔, 9ac1f83 ✔. CI measured on v4: tips
+0.823–0.839, shaft 1.090–1.095, seat 1.076–1.080, wall.gallery 0.961, openings 0.519 — the same as local this time
+(v3's pedestal wall differed by 0.1 mm between platforms; v4's does not).
