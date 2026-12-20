@@ -1,0 +1,99 @@
+{
+  "id": "ring-03-six-claw",
+  "type": "ring.engagement",
+  "intent": "Six-claw solitaire in the Tiffany-Setting manner: a 1.00 ct round brilliant held in six slim tapered knife-edge claws that rise from a clean low collar, fan outward along the pavilion like a tulip and end in blunt rounded talons on the crown; cathedral shoulders sweeping up into the collar with fine bead-set pave; slim tapered comfort-fit Pt950 shank.",
+  "metal": "pt950",
+  "size": {
+    "inner_circumference_mm": 50.9,
+    "declared": {
+      "system": "hk",
+      "value": 12
+    }
+  },
+  "stone": {
+    "cut": "round_brilliant",
+    "material": "diamond",
+    "carat": 1.0
+  },
+  "shank": {
+    "profile": "cathedral",
+    "width_top": 2.3,
+    "width_shoulder": 2.6,
+    "width_back": 1.8,
+    "thickness_back": 1.6,
+    "thickness_shoulder": 1.9,
+    "bridge_thickness": 1.5,
+    "shoulder_deg": 50,
+    "comfort_fit": 0.22,
+    "section_exponent": 4.5,
+    "cathedral": {
+      "crest_overlap": 0.72,
+      "sweep": 2.4
+    }
+  },
+  "head": {
+    "prongs": 6,
+    "prong_d": 1.08,
+    "prong_rotation_deg": 30,
+    "seat_overlap": 0.15,
+    "culet_clearance": 0.65,
+    "tip_over_crown": 0.45,
+    "tip_d": 1.05,
+    "tip_bite": 0.08,
+    "gallery_wire_d": 1.15,
+    "gallery_radius": 2.05,
+    "gallery_drop": 2.55,
+    "gallery_height": 1.2
+  },
+  "prongs": {
+    "profile": {
+      "taper": {
+        "base_d": 1.05,
+        "tip_d": 0.95,
+        "ease": 1.4
+      },
+      "path": {
+        "rise_deg": 82,
+        "splay_deg": 0,
+        "bend_radius": 0.4,
+        "pavilion_clearance": 0.2,
+        "stem_drop": 0.45
+      },
+      "cross_section": {
+        "shape": "knife_edge",
+        "aspect": 1.08,
+        "ridge": 0.25
+      },
+      "tip": {
+        "style": "claw",
+        "length": 0.55,
+        "thickness": 1.0,
+        "point_d": 0.85,
+        "bite": 0.08,
+        "section": "round"
+      }
+    }
+  },
+  "pave": {
+    "start_deg": 15,
+    "end_deg": 57,
+    "d_start": 0.9,
+    "d_end": 0.8,
+    "gap": 0.26,
+    "girdle_depth": 0.1,
+    "bead_d": 0.5,
+    "bead_pair_gap": -0.12,
+    "bead_sink": 0.08,
+    "drill_frac": 0.65,
+    "drill_depth": 0.3,
+    "sides": 2
+  },
+  "production": {
+    "shrinkage_pct": 2.0,
+    "cast_scaled_stl": true,
+    "polish_allowance_mm": 0.1
+  },
+  "notes": {
+    "v1": "Claws: stem knife-edge 1.05 mm at the root -> 1.08 mm at the seat (Pt950: >= 1.05 CAD), tongue round 0.85 x 1.0 mm with a domed nose (tip.section round). Centre-claw rule (changed 2026-12-20 under owner delegation, Diatech prong guide): shaft and seat section >= 1.00 mm, tip >= 0.80 mm p10. Collar gallery 1.15 x 1.2 mm at radius 2.05 (head.gallery_height). Pave: 2 x 6 stones 0.9 -> 0.8 mm, gap 0.26, beads 0.5 mm, light holes 65 % (>= 0.5 mm openings)."
+  }
+}
