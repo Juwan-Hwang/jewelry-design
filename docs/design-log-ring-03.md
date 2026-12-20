@@ -281,7 +281,9 @@ every delivered tag re-gated old vs new: 0 differing checks). Design defb275; ta
 crotches, 48–60 samples each), crotch mouth 1.03–1.07, tip p10 0.847, shaft 1.065, seat 1.076, wall.gallery 0.90,
 openings 0.528, culet clearance 0.64, Pt950 4.97 g. **CI (x86)**: 261c91c ✔, defb275 ✔ (tip 0.851, seat 1.067,
 crotch radius 0.189–0.199, mouth 1.02, wall.gallery 0.897, default STEP volume integral agreed there), 6d59fc0 ✔,
-tag v7 ✔ (same values). Earlier: CI on the v6 tag run and on a70405d / f8b0185 was red — the ring-03 v6 build exited 3
+tag v7 ✔ but with different numbers on that runner: tip 0.841, seat 1.074, crotch radius 0.176 (!), mouth 1.02,
+wall.gallery 0.902 — CI x86 runners differ from each other, so the crotch radius has only ~0.025 of CI margin; a
+future fused-stem design should aim for ≥ 0.20 locally (gallery_radius ≈ 1.10). Earlier: CI on the v6 tag run and on a70405d / f8b0185 was red — the ring-03 v6 build exited 3
 on x86 with no output (intermittent; the same commit passed on main). CI now prints the failing design and its build
 error and uploads build-*.json.
 
