@@ -1,7 +1,7 @@
 {
   "id": "ring-02-cathedral-halo",
   "type": "ring.engagement",
-  "spec_sha1": "d3d9d7bbf10b49fd9a4743a3a688d34b0bfa46ef",
+  "spec_sha1": "cbc676aa4a315f41c97a549dd4d042fc425c3c15",
   "ok": true,
   "check": {
     "metal": "pt950",
@@ -10,19 +10,19 @@
     "watertight": true,
     "winding_consistent": true,
     "bodies": 1,
-    "volume_mm3": 298.49,
-    "weight_g_est": 6.39,
+    "volume_mm3": 296.17,
+    "weight_g_est": 6.34,
     "bbox_mm": [
-      20.17,
+      20.18,
       7.33,
       24.13
     ],
     "thickness_mm_unsegmented": {
       "samples": 2000,
-      "min": 0.067,
-      "p01": 0.249,
-      "p05": 0.794,
-      "median": 1.951
+      "min": 0.012,
+      "p01": 0.648,
+      "p05": 0.992,
+      "median": 1.928
     },
     "issues": [],
     "ok": true,
@@ -81,33 +81,25 @@
         "position": "pavé shoulders",
         "part": "pave_stone[*]",
         "shape": "round brilliant",
-        "d_mm": 1.26,
+        "d_mm": 1.25,
         "count": 2,
-        "carat_each": 0.0075
+        "carat_each": 0.0073
       },
       {
         "position": "pavé shoulders",
         "part": "pave_stone[*]",
         "shape": "round brilliant",
-        "d_mm": 1.22,
+        "d_mm": 1.2,
         "count": 2,
-        "carat_each": 0.0068
+        "carat_each": 0.0065
       },
       {
         "position": "pavé shoulders",
         "part": "pave_stone[*]",
         "shape": "round brilliant",
-        "d_mm": 1.18,
+        "d_mm": 1.15,
         "count": 2,
-        "carat_each": 0.0061
-      },
-      {
-        "position": "pavé shoulders",
-        "part": "pave_stone[*]",
-        "shape": "round brilliant",
-        "d_mm": 1.14,
-        "count": 2,
-        "carat_each": 0.0055
+        "carat_each": 0.0057
       },
       {
         "position": "pavé shoulders",
@@ -118,24 +110,23 @@
         "carat_each": 0.005
       }
     ],
-    "melee_count": 24,
-    "total_carat_model": 1.204,
+    "melee_count": 22,
+    "total_carat_model": 1.191,
     "halo": {
       "count": 12,
       "d": 1.3
     },
     "pave": {
-      "count": 12,
+      "count": 10,
       "diameters_per_side": [
         1.3,
-        1.26,
-        1.22,
-        1.18,
-        1.14,
+        1.25,
+        1.2,
+        1.15,
         1.1
       ]
     },
-    "beads": 40
+    "beads": 36
   },
   "files": {
     "metal_step": "out/metal.step",
@@ -149,11 +140,12 @@
     "render_front": "out/renders/front.png",
     "render_top": "out/renders/top.png",
     "render_side": "out/renders/side.png",
+    "render_head": "out/renders/head.png",
     "drawing_pdf": "out/drawing.pdf",
     "drawing_png": "out/renders/drawing.png"
   },
   "web": {
-    "glb_bytes": 2046268,
+    "glb_bytes": 1875012,
     "tessellation_tol": 0.02,
     "part_ids": [
       "shank",
@@ -203,10 +195,6 @@
       "bead[33]",
       "bead[34]",
       "bead[35]",
-      "bead[36]",
-      "bead[37]",
-      "bead[38]",
-      "bead[39]",
       "stone[0]",
       "halo[0]",
       "halo[1]",
@@ -229,9 +217,7 @@
       "pave_stone[6]",
       "pave_stone[7]",
       "pave_stone[8]",
-      "pave_stone[9]",
-      "pave_stone[10]",
-      "pave_stone[11]"
+      "pave_stone[9]"
     ]
   },
   "skipped": [],
@@ -408,167 +394,161 @@
     {
       "d": 1.3,
       "center": [
-        4.12397,
+        4.52512,
         0.0,
-        9.59495
+        9.05309
       ],
       "axis": [
-        0.591797,
+        0.518226,
         -0.0,
-        0.806087
+        0.855244
       ]
     },
     {
-      "d": 1.26,
+      "d": 1.25,
       "center": [
-        5.28877,
+        5.73153,
         0.0,
-        8.6948
+        8.22913
       ],
       "axis": [
-        0.642531,
+        0.609763,
         -0.0,
-        0.76626
+        0.792584
       ]
     },
     {
-      "d": 1.22,
+      "d": 1.2,
       "center": [
-        6.37037,
+        6.80779,
         0.0,
-        7.75187
+        7.31588
       ],
       "axis": [
-        0.674436,
+        0.691678,
         -0.0,
-        0.738333
+        0.722206
       ]
     },
     {
-      "d": 1.18,
+      "d": 1.15,
       "center": [
-        7.34462,
+        7.72666,
         0.0,
-        6.76433
+        6.31514
       ],
       "axis": [
-        0.746814,
+        0.780136,
         -0.0,
-        0.665033
-      ]
-    },
-    {
-      "d": 1.14,
-      "center": [
-        8.17432,
-        0.0,
-        5.70701
-      ],
-      "axis": [
-        0.825695,
-        -0.0,
-        0.564117
+        0.62561
       ]
     },
     {
       "d": 1.1,
       "center": [
-        8.8401,
+        8.47849,
         0.0,
-        4.58563
+        5.24364
       ],
       "axis": [
-        0.891056,
+        0.854346,
         -0.0,
-        0.453894
+        0.519704
       ]
     },
     {
       "d": 1.3,
       "center": [
-        -4.12397,
+        -4.52512,
         0.0,
-        9.59495
+        9.05309
       ],
       "axis": [
-        -0.591797,
+        -0.518226,
         -0.0,
-        0.806087
+        0.855244
       ]
     },
     {
-      "d": 1.26,
+      "d": 1.25,
       "center": [
-        -5.28877,
+        -5.73153,
         0.0,
-        8.6948
+        8.22913
       ],
       "axis": [
-        -0.642531,
+        -0.609763,
         -0.0,
-        0.76626
+        0.792584
       ]
     },
     {
-      "d": 1.22,
+      "d": 1.2,
       "center": [
-        -6.37037,
+        -6.80779,
         0.0,
-        7.75187
+        7.31588
       ],
       "axis": [
-        -0.674436,
+        -0.691678,
         -0.0,
-        0.738333
+        0.722206
       ]
     },
     {
-      "d": 1.18,
+      "d": 1.15,
       "center": [
-        -7.34462,
+        -7.72666,
         0.0,
-        6.76433
+        6.31514
       ],
       "axis": [
-        -0.746814,
+        -0.780136,
         -0.0,
-        0.665033
-      ]
-    },
-    {
-      "d": 1.14,
-      "center": [
-        -8.17432,
-        0.0,
-        5.70701
-      ],
-      "axis": [
-        -0.825695,
-        -0.0,
-        0.564117
+        0.62561
       ]
     },
     {
       "d": 1.1,
       "center": [
-        -8.8401,
+        -8.47849,
         0.0,
-        4.58563
+        5.24364
       ],
       "axis": [
-        -0.891056,
+        -0.854346,
         -0.0,
-        0.453894
+        0.519704
       ]
     }
   ],
-  "seconds": 73.8,
+  "production": {
+    "shrinkage_pct": 1.8,
+    "shrinkage_source": "metal table (jkit/tables/metals.json)",
+    "cast_scale": 1.01833,
+    "cast_stl": null,
+    "polish_allowance_mm": 0.1,
+    "sprue": {
+      "main": "bottom of the shank (0 deg, finger axis down): the thickest, plainest section, hidden after clean-up (band 1.73 mm thick there)",
+      "longest_flow_path_mm": 31.7,
+      "farthest_point": [
+        -1.48,
+        3.01,
+        14.24
+      ],
+      "notes": [
+        "platinum freezes fast: keep sprues short and thick (Rio Grande, How to Cast Platinum)",
+        "claw heads far from the main sprue: add a feeder or a supporting sprue >= 0.8 mm to the gallery (Morris & Watson CAD guidelines)"
+      ]
+    }
+  },
+  "seconds": 100.4,
   "timings_s": {
-    "model": 12.72,
-    "step_stl": 4.06,
-    "glb": 2.13,
-    "check": 5.32,
-    "render": 38.61,
-    "drawing": 10.94
+    "model": 11.77,
+    "step_stl": 3.63,
+    "glb": 1.84,
+    "check": 6.35,
+    "render": 67.22,
+    "drawing": 9.59
   }
 }

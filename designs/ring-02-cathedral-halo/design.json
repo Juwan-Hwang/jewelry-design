@@ -42,7 +42,7 @@
     "tip_bite": 0.1,
     "gallery_wire_d": 0.9,
     "gallery_radius": 2.6,
-    "gallery_drop": 2.5
+    "gallery_drop": 3.1
   },
   "hidden_halo": {
     "stone_d": 1.3,
@@ -52,10 +52,12 @@
     "girdle_depth": 0.15,
     "rail_thickness": 1.2,
     "rail_face_overlap": 0.15,
-    "bead_d": 0.65
+    "bead_d": 0.65,
+    "rail_top": "open",
+    "rail_bottom_margin": 0.85
   },
   "pave": {
-    "start_deg": 20,
+    "start_deg": 23,
     "end_deg": 66,
     "d_start": 1.3,
     "d_end": 1.1,
@@ -67,5 +69,9 @@
     "drill_frac": 0.5,
     "drill_depth": 0.3,
     "sides": 2
+  },
+  "notes": {
+    "v1_gate": "v1 (tag ring-02-cathedral-halo-v1) passed the gate of its day (305/305) but FAILS the honest local-region gate (24d1287, gate-v1.json): wall.halo_rail worst 1 mm region p10 0.068 mm, part-wide p10 0.150 mm -- the 'lip' rail top left a skin over every halo seat bore. Thresholds unchanged.",
+    "v2_fixes": "hidden_halo.rail_top open (rail top at the halo girdle centreline: no skin over the seats, the upper beads hold the stones), hidden_halo.rail_bottom_margin 0.85 mm of metal under the lowest seat edge, head.gallery_drop 2.5 -> 3.1 (room for that margin), pave.start_deg 20 -> 23 (keeps openings.min_gap at the first pave beads)."
   }
 }
