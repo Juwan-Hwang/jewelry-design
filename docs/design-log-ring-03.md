@@ -1,4 +1,4 @@
-# Design log — ring-03-six-claw (Tiffany Setting six-claw), v1 → v2
+# Design log — ring-03-six-claw (Tiffany Setting six-claw), v1 → v2 → v3
 
 Bar set by the owner (2026-12-20): Tiffany-level fine jewellery in close-up, "持续做，不要停，直到达到要求".
 Reference photos (Tiffany & Co. product shots of The Tiffany® Setting in platinum, item 40318056; Gleim the Jeweler
@@ -49,3 +49,50 @@ Scratch builds: `.jkit/r4/<name>/` (not committed). Head-only lab (`collar + cla
 
 Remaining gaps a bench CAD finisher would still address: true rolling-ball fillets at the claw/collar and
 pedestal/shank junctions (≥ 0.125 mm edge breaks, Morris & Watson), and the seat-notch edges.
+
+# v2 → v3 (2026-12-20, same bar)
+
+v2 was tagged with criterion 3 open: in `head.png` the shank's side highlight had stepped edges, and a notch at the
+mirror seam under the head. CI later also failed v2 on x86 (`wall.gallery` 0.769 < 0.8; 0.813 locally): the pedestal
+wall sat on the floor with ±0.05 mm platform noise.
+
+Scratch builds: `.jkit/r5/<name>/`. Diagnosis with the new zebra views (`render_views` `zebra`, `zebra_side`,
+`zebra_hero`): two causes, both fixed.
+1. **Geometry**: the shank was two mirrored ThruSections lofts (sections every 2.5° / 14°, PCHIP outline = curvature
+   jumps at every knot) fused on the YZ plane → steps between sections and a seam notch.
+2. **Render tessellation**: at 0.1 rad the shank's triangles run ~1 mm along the ring; interpolating the exact node
+   normals across them draws saw-toothed highlight edges (seen even on the fair surface until 0.03 rad).
+
+| round | change | gate | self-critique |
+|---|---|---|---|
+| s1 | `shank.surface: fair` (one doubly periodic C2 B-spline; laws Gaussian 1.2° → periodic C2 splines) | build failed `BODY_BOOLEAN_FAILED`: the seat-cut shank came back inverted (−201 mm³) | `clean()` (UnifySameDomain) inverts the cut doubly closed face; even the raw cut was intermittently inverted |
+| s1b | 4-patch split of the closed face (ShapeDivideClosed), `clean()` kept only if valid | **pass 209**, 4.95 g | zebra: seam notch gone, steps gone; residual saw-teeth = tessellation (0.1 rad) |
+| render | large B-spline faces of fair designs meshed at 0.03 rad (0.05 still toothed) | – | zebra stripes on the shank continuous and even; head.png highlight edge smooth |
+| tA | talon `point_d` 0.85, `length` 0.55 | fail `openings.min_gap` 0.008 (tongue/crown crevice) | longer tongue too long |
+| tB | `point_d` 0.85 | fail `wall.gallery` 0.788 (pedestal, unrelated noise) | talons a little slimmer, still knobs |
+| tC/tD | `tip.style: v_tip` (pointed ogive nose hooking onto the crown), tD + `point_d` 0.85 / `length` 0.5 | tips 0.846 / 0.856 ✔, `wall.gallery` 0.786 ✘ | reads as a talon, not a knob |
+| tE | tD + `gallery_skirt_taper` 0.35 → 0.25 | **pass 209**, `wall.gallery` 0.972 | margin for the CI platform noise |
+| tG → v3 | tE + `point_d` 0.80, `taper.tip_d` 0.95 | **pass 209, no warnings**, tips 0.847–0.860, 4.94 g | finest hooked talons so far, still ≥ 0.80 measured |
+
+## v3 against the acceptance criteria (honest)
+1. **Collar / gallery**: unchanged design (flat collar 1.0 × 0.85, pedestal 0.55) but the goblet foot narrows 0.25
+   instead of 0.35 — a touch straighter, `wall.gallery` 0.98 (was 0.81 locally / 0.77 on CI). Still a G2 flare, not a
+   true rolling-ball fillet.
+2. **Claws**: unchanged shafts (measured 1.034–1.037 shaft p10, 1.058 seat). Talons now pointed v_tip hooks, 0.95 → 0.80
+   wide, 0.93 deep, 0.50 along the crown, tip p10 0.847–0.860. Finer and more talon-like than v2's knuckles; Tiffany's
+   are still finer (their claws ~10–15 % slimmer by photo proportion — kept by the ≥ 1.00 mm centre-claw rule) and
+   their hook curls a little further over the crown.
+3. **Reflections**: zebra on shank, claws and collar continuous; the stepped side highlight and the seam notch are
+   gone in head.png. Remaining stripe breaks are real creases: the stone seat notch on each claw and the bead / seat
+   edges of the pavé.
+4. **Profile**: unchanged (girdle 6.15 mm above the finger, shoulders sweep up into the pedestal).
+5. **Pavé**: unchanged layout; seats moved < 0.01 mm with the smoothed outline; all pavé checks pass.
+6. **Gate** 209/209 pass, no warnings.
+
+Tagged `ring-03-six-claw-v3` on 4c31a49 (tooling 464f96a).
+
+**CI (GitHub Actions, x86)**: 9e1165a ✔; 79149b0 and tag v2 ✘ (`wall.gallery` 0.769 on CI vs 0.813 locally on
+aarch64 — v2 sat on the 0.8 floor); 464f96a ✘ for the same reason (its tree still holds the v2 design; tests passed,
+the per-design gate step failed); 4c31a49 (= tag v3) ✔ 209/209 — CI measured `wall.gallery` 0.884 (0.984 locally),
+tips 0.844–0.857, shaft 1.035–1.036, seat 1.057–1.060. Lesson: local and CI geometry differ by up to ~0.1 mm on the
+local-region wall p10; keep that margin on any check near its floor.
