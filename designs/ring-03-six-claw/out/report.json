@@ -1,7 +1,7 @@
 {
   "id": "ring-03-six-claw",
   "type": "ring.engagement",
-  "spec_sha1": "f94d5bca2505333343026a506f686d57c616fcc0",
+  "spec_sha1": "d621eec70e9a6c697f15ce252465e4b2a1b1b9f1",
   "ok": true,
   "check": {
     "metal": "pt950",
@@ -10,7 +10,7 @@
     "watertight": true,
     "winding_consistent": true,
     "bodies": 1,
-    "volume_mm3": 237.19,
+    "volume_mm3": 237.48,
     "weight_g_est": 5.08,
     "bbox_mm": [
       19.49,
@@ -19,9 +19,9 @@
     ],
     "thickness_mm_unsegmented": {
       "samples": 2000,
-      "min": 0.123,
-      "p01": 0.575,
-      "p05": 0.972,
+      "min": 0.087,
+      "p01": 0.577,
+      "p05": 0.95,
       "median": 1.631
     },
     "issues": [],
@@ -144,7 +144,7 @@
     "drawing_png": "out/renders/drawing.png"
   },
   "web": {
-    "glb_bytes": 2021020,
+    "glb_bytes": 1962572,
     "tessellation_tol": 0.02,
     "part_ids": [
       "shank",
@@ -392,13 +392,13 @@
       ]
     }
   },
-  "seconds": 227.4,
+  "seconds": 227.2,
   "timings_s": {
-    "model": 50.27,
-    "step_stl": 6.17,
-    "glb": 2.33,
-    "check": 3.74,
-    "render": 146.83,
-    "drawing": 18.03
+    "model": 55.73,
+    "step_stl": 6.16,
+    "glb": 2.24,
+    "check": 2.17,
+    "render": 144.6,
+    "drawing": 16.34
   }
 }

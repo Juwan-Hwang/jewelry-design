@@ -1,6 +1,6 @@
 {
   "design_id": "ring-03-six-claw",
-  "spec_sha1": "f94d5bca2505333343026a506f686d57c616fcc0",
+  "spec_sha1": "d621eec70e9a6c697f15ce252465e4b2a1b1b9f1",
   "frame": "jkit",
   "frame_doc": "mm; finger axis +Y, ring top +Z, origin ring centre. glTF world = jkit_to_gltf @ jkit.",
   "jkit_to_gltf": [
@@ -118,7 +118,7 @@
       "bbox": [
         [
           -9.742,
-          -1.314,
+          -1.309,
           -9.701
         ],
         [
@@ -130,9 +130,9 @@
       "centroid": [
         -0.0,
         0.0,
-        -2.05
+        -2.051
       ],
-      "triangles": 20736
+      "triangles": 20748
     },
     {
       "id": "cathedral[0]",
@@ -168,21 +168,21 @@
       "bbox": [
         [
           -0.0,
-          -2.011,
+          -1.886,
           6.268
         ],
         [
           7.469,
-          2.011,
-          10.332
+          1.886,
+          10.491
         ]
       ],
       "centroid": [
-        3.33,
-        0.0,
-        8.268
+        3.319,
+        -0.0,
+        8.295
       ],
-      "triangles": 14072
+      "triangles": 12676
     },
     {
       "id": "cathedral[1]",
@@ -218,21 +218,21 @@
       "bbox": [
         [
           -7.469,
-          -2.011,
+          -1.886,
           6.268
         ],
         [
           0.0,
-          2.011,
-          10.332
+          1.886,
+          10.491
         ]
       ],
       "centroid": [
-        -3.33,
+        -3.319,
         -0.0,
-        8.268
+        8.294
       ],
-      "triangles": 13684
+      "triangles": 12736
     },
     {
       "id": "prong[0]",
@@ -3503,10 +3503,10 @@
       ],
       "centroid": [
         0.0,
-        0.0,
-        9.73
+        -0.0,
+        9.697
       ],
-      "triangles": 5708
+      "triangles": 4794
     },
     {
       "id": "bead[0]",
