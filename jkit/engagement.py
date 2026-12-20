@@ -198,6 +198,7 @@ SHANK_DEFAULTS = {"profile": "cathedral", "width_top": 2.3, "width_shoulder": 2.
 HEAD_DEFAULTS = {"prongs": 6, "prong_d": 1.05, "prong_rotation_deg": 30.0, "seat_overlap": 0.15,
                  "culet_clearance": 0.65, "tip_over_crown": 0.45, "tip_d": 1.2, "tip_bite": 0.1,
                  "pavilion_offset": None, "gallery_wire_d": 0.9, "gallery_radius": 2.6, "gallery_drop": 2.25}
+HEAD_OPTIONAL = ("gallery_skirt", "gallery_skirt_taper")  # read with .get() from the merged head: present only when the spec gives them
 HALO_DEFAULTS = {"stone_d": 1.35, "count": 12, "gap": 0.2, "drop": 1.15, "girdle_depth": 0.05, "rail_thickness": 0.9,
                  "rail_face_overlap": 0.15, "rail_top_margin": 0.08, "bead_d": 0.5, "bead_offset": None, "bead_overlap": 0.17, "tilt_deg": 0.0, "min_gap": 0.15}
 PAVE_DEFAULTS = {"start_deg": 20.0, "end_deg": 62.0, "d_start": 1.3, "d_end": 1.1, "stones": None, "gap": 0.2,
@@ -265,7 +266,7 @@ def _flat(d, pre):
 
 
 def prong_profile_parts(spec, gd, hd, prong_ang, root, z_v, root_max, halo_on, halo_top, prong_paths, rot0,
-                        via_fn=None, rise_default=None, halo_zone=None):
+                        via_fn=None, rise_default=None, halo_zone=None, collar_top=None):
     """Shaped claws (jkit/prongs.py) for every prong angle -> (named parts, rail part or None, solids to fuse).
     A split (double) claw gives two parts per prong: prong[2i] (+tangential twin) and prong[2i+1]; each carries half of
     the shared stem so the gate can segment the fused metal."""
@@ -275,6 +276,12 @@ def prong_profile_parts(spec, gd, hd, prong_ang, root, z_v, root_max, halo_on, h
         P["path"]["rise_deg"] = rise_default
     P["_halo_top"] = halo_top
     P["_halo_zone"] = halo_zone
+    if P.get("root_flare") is not None:
+        if collar_top is None or P.get("surface") != "fair":
+            raise BuildError("PRONG_FLARE_NEEDS_COLLAR", "prongs.profile.root_flare needs a collar gallery "
+                             "(head.gallery_height) and prongs.profile.surface: fair",
+                             "set head.gallery_height and prongs.profile.surface fair, or drop root_flare")
+        P["_root_flare"] = dict(P["root_flare"], z=collar_top)
     stone_cutter = parts.gem_round_brilliant(gd["diameter"], (gd["z_girdle_bot"] + gd["z_girdle_top"]) / 2, scale=1.01)[0]
     H = PR.Head(gd, hd["prong_d"], hd["seat_overlap"], hd.get("tip_d"), hd.get("tip_bite"), hd["tip_over_crown"],
                 parts.pavilion_radius_at, parts.crown_radius_at)
@@ -341,6 +348,44 @@ def prong_profile_parts(spec, gd, hd, prong_ang, root, z_v, root_max, halo_on, h
 HALO_RAIL_OPTIONS = {"rail_top": "lip", "rail_bottom_margin": 0.12}
 
 
+def _collar_top(hd, z_l, ch):
+    """z of the collar gallery's top: its bottom stays where the round wire's bottom would be."""
+    return z_l - hd["gallery_wire_d"] / 2 + ch
+
+
+def _collar_solid(hd, z_l, ch):
+    """Collar gallery: a ring of stadium section gallery_wire_d (radial) x gallery_height, fully rounded ends; upright
+    when gallery_height >= gallery_wire_d, flat (wider than tall, rounded inner and outer edges) when lower."""
+    r_l, gw = hd["gallery_radius"], hd["gallery_wire_d"]
+    zc_ = z_l - gw / 2 + ch / 2
+    skirt = hd.get("gallery_skirt") or 0.0
+    if skirt > 0:
+        # pedestal (Tiffany): the collar continues straight down as a tube of the same wall for `skirt` mm into the
+        # shank, so the head stands on the shank instead of hovering over the bridge (a ring hovering < 0.5 mm over
+        # the bridge is a crevice); top edges rounded by half the collar height, bottom edges by a quarter wall
+        ri, ro = r_l - gw / 2, r_l + gw / 2
+        zt, zb = z_l - gw / 2 + ch, z_l - gw / 2 - skirt
+        rt, rb = min(ch / 2, gw / 2), gw / 4
+        tp = hd.get("gallery_skirt_taper") or 0.0
+        if tp > 0:  # goblet: the outer wall narrows by `tp` from the collar bottom down to the skirt bottom
+            z1 = z_l - gw / 2
+            rob = ro - tp
+            # the narrowing is one smooth S (vertical at the collar, vertical again at the bottom): no crease
+            w = (cq.Workplane("XZ").moveTo(ri, zb).lineTo(rob, zb)
+                 .spline([(ro, z1)], tangents=[(0, 1), (0, 1)], includeCurrent=True).lineTo(ro, zt - rt)
+                 .radiusArc((ro - rt, zt), -rt).lineTo(ri + rt, zt).radiusArc((ri, zt - rt), -rt).close())
+            return w.revolve(360, (0, 0, 0), (0, 1, 0)).val()
+        w = (cq.Workplane("XZ").moveTo(ri + rb, zb).lineTo(ro - rb, zb)
+             .radiusArc((ro, zb + rb), -rb).lineTo(ro, zt - rt).radiusArc((ro - rt, zt), -rt)
+             .lineTo(ri + rt, zt).radiusArc((ri, zt - rt), -rt).lineTo(ri, zb + rb).radiusArc((ri + rb, zb), -rb).close())
+        return w.revolve(360, (0, 0, 0), (0, 1, 0)).val()
+    if ch >= gw:
+        sk = cq.Workplane("XZ").pushPoints([(r_l, zc_)]).slot2D(ch, gw, angle=90)
+    else:
+        sk = cq.Workplane("XZ").pushPoints([(r_l, zc_)]).slot2D(gw, ch, angle=0)
+    return sk.revolve(360, (0, 0, 0), (0, 1, 0)).val()
+
+
 def _halo_ext(spec):
     ha = spec.get("hidden_halo") or {}
     return any(k in ha for k in HALO_RAIL_OPTIONS)
@@ -356,6 +401,7 @@ def ring_engagement(spec):
     r_in = circ_in / (2 * math.pi)
     sh = _merged(SHANK_DEFAULTS, spec.get("shank"))
     hd = _merged(HEAD_DEFAULTS, spec.get("head"))
+    hd.update({k: spec["head"][k] for k in HEAD_OPTIONAL if (spec.get("head") or {}).get(k) is not None})
     halo_on = spec.get("hidden_halo") is not None
     pave_on = spec.get("pave") is not None
     ha = _merged(HALO_DEFAULTS, spec.get("hidden_halo")) if halo_on else None
@@ -714,6 +760,7 @@ def _ring_engagement_ext(spec):
     r_in = circ_in / (2 * math.pi)
     sh = _merged(SHANK_DEFAULTS, spec.get("shank"))
     hd = _merged(HEAD_DEFAULTS, spec.get("head"))
+    hd.update({k: spec["head"][k] for k in HEAD_OPTIONAL if (spec.get("head") or {}).get(k) is not None})
     halo_on = spec.get("hidden_halo") is not None
     pave_on = spec.get("pave") is not None
     ha = _merged(HALO_DEFAULTS, spec.get("hidden_halo")) if halo_on else None
@@ -742,16 +789,17 @@ def _ring_engagement_ext(spec):
     r_tip = parts.crown_radius_at(gd, z_tip) + (tip_d / 2 - hd["tip_bite"]) / math.sin(crown_ang)
     r_l, gw = hd["gallery_radius"], hd["gallery_wire_d"]
     z_l = gb - hd["gallery_drop"]
-    if parts.pavilion_radius_at(gd, z_l + gw / 2) + 0.3 > r_l - gw / 2:
+    ch = (spec.get("head") or {}).get("gallery_height")
+    if ch is None and parts.pavilion_radius_at(gd, z_l + gw / 2) + 0.3 > r_l - gw / 2:
         raise BuildError("GALLERY_HITS_PAVILION", "lower gallery ring is too close to the pavilion",
                          "increase head.gallery_radius or head.gallery_drop")
     # collar gallery (head.gallery_height): a short upright ring of section gallery_wire_d (radial) x gallery_height
     # with fully rounded top and bottom, bottom where the wire's bottom would be; the claws grow out of its top
     ch = (spec.get("head") or {}).get("gallery_height")
     if ch is not None:
-        if ch < gw:
-            raise BuildError("GALLERY_COLLAR_LOW", f"head.gallery_height {ch} < gallery_wire_d {gw}",
-                             "gallery_height >= gallery_wire_d (equal = the round wire)")
+        if ch < 0.8:
+            raise BuildError("GALLERY_COLLAR_LOW", f"head.gallery_height {ch} < 0.8 mm (wall.gallery)",
+                             "gallery_height >= 0.8 (< gallery_wire_d: a flat collar, wider than tall)")
         if parts.pavilion_radius_at(gd, z_l - gw / 2 + ch) + 0.3 > r_l - gw / 2:
             raise BuildError("GALLERY_HITS_PAVILION", f"the collar top (z {z_l - gw / 2 + ch:.2f}) is too close to the "
                              "pavilion", "lower head.gallery_height, raise head.gallery_radius or head.gallery_drop")
@@ -812,17 +860,19 @@ def _ring_engagement_ext(spec):
         # top (crest_overlap = wire radius) and the fuse dropped claws
         root = (r_l + 0.15, z_l) if halo_on else (r_l, z_l + gw / 8)
         if ch is not None and not halo_on:  # claws start inside the collar's top rounding (same 1/8 wire rule)
-            root = (r_l, z_l - gw / 2 + ch - gw / 2 + gw / 8)
+            # (upright collar: the v1 expression verbatim -- a reordered float sum moves the root by 1e-15 mm and
+            # OCCT then writes a different metal.step for the delivered ring-03 v1)
+            root = ((r_l, z_l - gw / 2 + ch - gw / 2 + gw / 8) if ch >= gw
+                    else (r_l, _collar_top(hd, z_l, ch) - 3 * ch / 8))
         named_prongs, rail_part, prong_solids = prong_profile_parts(
             spec, gd, hd, prong_ang, root, z_v, 0.8 * gw, halo_on, halo_top, prong_paths, rot0,
-            halo_zone=(halo_skirt, halo_top) if halo_on else None)
+            halo_zone=(halo_skirt, halo_top) if halo_on else None,
+            collar_top=_collar_top(hd, z_l, ch) if ch is not None and not halo_on else None)
         named += named_prongs
     if ch is None:
         gallery = parts.torus(r_l, gw / 2, z_l)
     else:
-        zc_ = z_l - gw / 2 + ch / 2
-        gallery = (cq.Workplane("XZ").pushPoints([(r_l, zc_)]).slot2D(ch, gw, angle=90)
-                   .revolve(360, (0, 0, 0), (0, 1, 0)).val())
+        gallery = _collar_solid(hd, z_l, ch)
     gpart = {"id": "gallery", "kind": "metal", "solid": gallery,
              "spec_paths": ["head.gallery_wire_d", "head.gallery_radius", "head.gallery_drop"],
              "params": {"head.gallery_wire_d": gw, "head.gallery_radius": r_l, "head.gallery_drop": hd["gallery_drop"]},

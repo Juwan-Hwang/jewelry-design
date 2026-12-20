@@ -388,7 +388,27 @@
           "minimum": 0.5,
           "maximum": 4,
           "default": null,
-          "description": "collar gallery: a short upright ring gallery_wire_d (radial) x gallery_height (vertical) with fully rounded top and bottom edges, bottom where the round wire's bottom would be; shaped claws grow out of its top (a clean collar line instead of claw roots blended onto a wire). null = the round wire (torus)"
+          "description": "collar gallery: a ring of stadium section gallery_wire_d (radial) x gallery_height (vertical), fully rounded, bottom where the round wire's bottom would be; upright when gallery_height >= gallery_wire_d, flat (wider than tall) when lower (>= 0.8 mm: wall.gallery); shaped claws grow out of its top. null = the round wire (torus)"
+        },
+        "gallery_skirt": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 4,
+          "default": null,
+          "description": "collar gallery only: the collar continues straight down as a tube of the same wall for this many mm (a pedestal standing in the shank, Tiffany-style) instead of hovering over the bridge; top edges rounded by half the collar height, bottom edges by a quarter wall. null/0 = no skirt"
+        },
+        "gallery_skirt_taper": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 2,
+          "default": null,
+          "description": "gallery_skirt only: the skirt's outer wall narrows by this many mm (radially) from the collar bottom down to the skirt bottom (a goblet foot sinking into the shank; the bottom is buried in the shank)"
         }
       }
     },
@@ -805,6 +825,24 @@
               "maximum": 2,
               "default": 0.2,
               "description": "minimum gap between the rising claw and the pavilion (build error PRONG_HITS_PAVILION below it)"
+            },
+            "rise": {
+              "enum": [
+                "curve",
+                "line"
+              ],
+              "default": "curve",
+              "description": "curve: a Hermite rise from the root (leaving at rise_deg) into the stem; line: a straight rise along rise_deg that turns into the stem on one arc of turn_radius (Tiffany: straight claws fanning out of a narrow base, turning upright just under the girdle)"
+            },
+            "turn_radius": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 5,
+              "default": null,
+              "description": "rise line only: radius of the turn into the stem (null/smaller = 0.6 x the section depth, the minimum that does not fold)"
             }
           }
         },
@@ -817,10 +855,11 @@
                 "round",
                 "oval",
                 "knife_edge",
-                "tapered_square"
+                "tapered_square",
+                "cushion"
               ],
               "default": "round",
-              "description": "round; oval (depth = aspect x width); knife_edge (elliptical inside, flanks meeting in a ridge on the outer face, continued over a v_tip); tapered_square (rounded square, outer face 12 % narrower)"
+              "description": "round; oval (depth = aspect x width); knife_edge (elliptical inside, flanks meeting in a ridge on the outer face, continued over a v_tip); tapered_square (rounded square, outer face 12 % narrower) cushion: softly squared (superellipse exponent 3, outer face 8 % narrower; Tiffany-style flat-faced claw)."
             },
             "aspect": {
               "type": "number",
@@ -969,6 +1008,47 @@
               "description": "tulip: extra drop midway between claws"
             }
           }
+        },
+        "surface": {
+          "enum": [
+            "loft",
+            "fair"
+          ],
+          "default": "loft",
+          "description": "loft: OCCT ThruSections through ~0.2 mm spaced sections (approximated; can ripple in close-ups). fair: one tensor-product B-spline interpolating a smooth section grid on a C4-smoothed centreline with C2 width/depth laws and a round-crested knife edge (jkit/fairclaw.py); no split claws."
+        },
+        "root_flare": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "fillet-like flare where a fair claw leaves a collar gallery (needs head.gallery_height and surface fair): width and depth grow by (1 - y/length)^3 x the amounts as the claw comes down to the collar top (y = height above it), G2 into the claw, held below the collar top",
+          "properties": {
+            "width": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.5,
+              "default": 0.4,
+              "description": "extra tangential width at the collar top (mm)"
+            },
+            "depth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1.0,
+              "default": 0.1,
+              "description": "extra radial depth at the collar top (mm)"
+            },
+            "length": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 2,
+              "default": 0.6,
+              "description": "height above the collar top over which the flare fades out (mm)"
+            }
+          },
+          "required": [
+            "width",
+            "depth",
+            "length"
+          ]
         }
       }
     },

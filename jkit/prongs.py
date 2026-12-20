@@ -27,6 +27,7 @@ from .parts import V
 PROFILE_DEFAULTS = {
     "taper": {"base_d": None, "tip_d": None, "ease": 1.6},
     "path": {"rise_deg": 45.0, "splay_deg": 0.0, "bend_radius": 0.45, "pavilion_clearance": 0.2, "stem_drop": None},
+    # path.rise ("curve" | "line") and path.turn_radius are read with .get(): only present when the spec gives them
     "cross_section": {"shape": "round", "aspect": 1.0, "ridge": 0.5},
     "tip": {"style": "ball", "length": 1.0, "thickness": 1.1, "point_d": 0.7, "bite": 0.05, "section": "auto"},
     "split": None,
@@ -64,6 +65,10 @@ def merged(profile):
                 out[k] = {kk: given.get(kk, vv) for kk, vv in base.items()}
         else:
             out[k] = {kk: (p.get(k) or {}).get(kk, vv) for kk, vv in dv.items()}
+            out[k].update({kk: vv for kk, vv in (p.get(k) or {}).items() if kk not in dv})  # optional keys
+    for k in ("surface", "root_flare"):  # only when given: specs without them keep byte-identical parts.json
+        if p.get(k) is not None:
+            out[k] = dict(p[k]) if isinstance(p[k], dict) else p[k]
     return out
 
 
@@ -85,6 +90,11 @@ def unit_section(shape, ridge=0.5, nsec=None):
         m = 1.15 + 1.1 * (1 - ridge)
         b = np.where(s < 0, c, np.sign(c) * (1 - np.clip(s, 0, 1) ** m))
         return np.stack([b, s], 1)
+    if shape == "cushion":
+        # softly squared claw (Tiffany): superellipse exponent 3, outer face 8 % narrower than the inner one
+        b = np.sign(c) * np.abs(c) ** (2 / 3)
+        n = np.sign(s) * np.abs(s) ** (2 / 3)
+        return np.stack([b * (1 - 0.04 * (1 + n)), n], 1)
     if shape in ("tapered_square", "flat_tab"):
         e = 2 / (4.0 if shape == "tapered_square" else 5.0)
         b = np.sign(c) * np.abs(c) ** e
@@ -213,7 +223,36 @@ def centreline(H, P, root, rise_dir, stem_r, z_v, w_claw, via=(), stem_only_to=N
     Vp = np.array([stem_r - math.tan(sp) * (H.gb - z_v), z_v])
     C = Centreline()
     knots = [np.asarray(root, float)] + [np.asarray(v, float) for v in via] + [Vp]
-    if np.linalg.norm(Vp - knots[0]) < 0.05 and not via:
+    if pa.get("rise") == "line" and not via and np.linalg.norm(Vp - knots[0]) >= 0.05:
+        # straight rise (Tiffany): a straight line from the root along rise_deg, turning into the stem on one arc
+        # (radius >= 0.6 x the section depth); fair claws smooth the joins to G2
+        r0 = np.asarray(root, float)
+        ra = math.radians(pa["rise_deg"])
+        dr = np.array([math.cos(ra), math.sin(ra)])
+        A2 = np.array([dr, -d1]).T
+        try:
+            t1, t2 = np.linalg.solve(A2, Vp - r0)
+        except np.linalg.LinAlgError:
+            t1 = t2 = -1
+        need = 0.6 * max(P["taper"]["base_d"] or w_claw, w_claw) * (1.0 if P["cross_section"]["shape"] == "round"
+                                                                    else P["cross_section"]["aspect"])
+        rt = max(need, pa.get("turn_radius") or 0.0)
+        if t1 <= 0 or t2 >= 0:
+            raise ProfileError("PRONG_RISE_LINE", "the straight rise does not meet the stem below the girdle",
+                               "change prongs.profile.path.rise_deg (or head.gallery_radius / gallery_drop)")
+        X = r0 + t1 * dr
+        arc, A0, B0 = _arc(X, dr, d1, rt, n=18)
+        if (A0 - r0) @ dr < 0.05 or (Vp - B0) @ d1 < -1e-6:
+            raise ProfileError("PRONG_RISE_LINE", f"the turn into the stem (radius {rt:.2f} mm) does not fit between the "
+                               "root and the stem start", "lower prongs.profile.path.stem_drop less / move the gallery")
+        C.add(r0)
+        C.add(np.linspace(r0, A0, 8)[1:])
+        C.add(arc)
+        if np.linalg.norm(Vp - C.P[-1]) > 1e-6:
+            C.add(Vp)
+        C.mark_here("stem_start")
+        C.rise_deg_effective = pa["rise_deg"]
+    elif np.linalg.norm(Vp - knots[0]) < 0.05 and not via:
         C.add(Vp, mark="stem_start")
     else:
         tans = [np.asarray(rise_dir, float)]
@@ -588,7 +627,18 @@ def _build_prong(H, P, phi, root, rise_dir, z_v, root_max, halo=False, via=()):
     if sp is None:
         C = centreline(H, P, root, rise_dir, stem_r, z_v, seat_w, via=via)
         check_pavilion(H, P, C, seat_w)
-        s, line, end = loft_claw(H, P, C, phi, seat_w)
+        if P.get("surface") == "fair":
+            from .fairclaw import fair_claw
+            try:
+                s, line, end = fair_claw(H, P, C, phi, seat_w)
+            except Exception as e:  # noqa: BLE001 - OCCT/scipy failure -> a builder error with a code
+                raise ProfileError("PRONG_FAIR_FAILED", f"the fair claw surface did not build ({e})",
+                                   "soften prongs.profile or use surface: loft")
+            if not s.isValid():
+                raise ProfileError("PRONG_FAIR_INVALID", "the fair claw is not a valid solid",
+                                   "soften prongs.profile (bend_radius up) or use surface: loft")
+        else:
+            s, line, end = loft_claw(H, P, C, phi, seat_w)
         s = _with_foot(s, C, P, phi, seat_w)
         if P["tip"]["style"] == "ball":
             E = _to3d(C.P[-1], phi, 0.0)

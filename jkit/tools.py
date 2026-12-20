@@ -567,7 +567,10 @@ def t_commit_design(a):
         return {"ok": False, "error": "gate FAILED - commit refused (the gate cannot be bypassed)",
                 "gate": _gate_summary(g), "hint": "fix the design and rebuild; never edit rules/"}
     d = design_dir(did)
-    paths = [rel(os.path.join(d, x)) for x in ("design.json", "gate.json", "out", "annotations")
+    # gate-v<n>.json: the recorded verdicts of earlier versions (RULES 5) belong to the design too; left untracked
+    # they made the design dir dirty and blocked tag_release (dogfood 2026-12-20 H1)
+    recorded = sorted(x for x in os.listdir(d) if re.fullmatch(r"gate-v\d+\.json", x))
+    paths = [rel(os.path.join(d, x)) for x in ("design.json", "gate.json", "out", "annotations", *recorded)
              if os.path.exists(os.path.join(d, x)) or x == "gate.json"]
     other = [x for x in _git("diff", "--cached", "--name-only").splitlines() if x and not x.startswith(rel(d) + "/")]
     if other:
