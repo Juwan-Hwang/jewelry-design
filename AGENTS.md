@@ -55,7 +55,8 @@ list_types → write_design (start from the example; leave out blocks you do not
 - Pavé geometry is coupled: moving `pave.end_deg` / `gap` / `d_end` changes stone count, bead positions and the openings
   between beads. Re-gate after every change; `openings.min_gap` and `stones.min_spacing` are the usual casualties.
 - The multi-stone rules were ratified 2026-12-20 (now in `rules/gate.json` → `rules`); only the warn-only `production.*` stay `pending`. Never edit `rules/`.
-- **ring-03-six-claw v5 is the current worked example** = v4 below with: `shank.cathedral.merge`
+- **ring-03-six-claw v6 is the current worked example** = v5 below with `shank.cathedral.merge` `{inset 0.02, rise 0.85, flare_top 0.9, lip 1.6}` and `head.gallery_skirt_taper` 0.05: the pedestal is one smooth trumpet, no terrace/crease rings (rise 0.95 drew a new crease at the collar top). A merged, narrower claw base (`root_flare.width` 0.65, `gallery_radius` 1.50) fails `openings.min_gap` (V notches 0.22-0.28 mm): do not retry it by spec alone.
+- **ring-03-six-claw v5** = v4 below with: `shank.cathedral.merge`
   `{inset 0.02, rise 0.75, flare_top 0.75}` (fair shank + collar only: under the head the shank flanks flare like a
   trumpet to the collar outline and their corners rise as plateau lips into the collar wall, so the band sweeps up into
   the head; `inset` < 0 left a scoop and −0.05 failed the body boolean), claws `cross_section.shape: crowned_ridge`
