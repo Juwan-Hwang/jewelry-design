@@ -1014,9 +1014,15 @@ def _ring_engagement_ext(spec):
         body = _clean(body.cut(cutters[0]), True)
         seated = [_seat(ps, cutters[:1]) for ps in prong_solids]
         _dbg("claws seated")
-        metal = _clean(body.fuse(*seated), True)
-        if len(cutters) > 1:
-            metal = _clean(metal.cut(*cutters[1:]), True)
+        # OCCT's fuse of many lofted claws (a split head: 12 twins + 6 stems) is occasionally invalid for no
+        # geometric reason; the same booleans with a small fuzzy tolerance (1e-5, 1e-4 mm: far below the STL's
+        # 0.01 mm deflection) are retried before giving up
+        for tol in (None, 1e-5, 1e-4):
+            metal = _clean(body.fuse(*seated, tol=tol), True)
+            if len(cutters) > 1:
+                metal = _clean(metal.cut(*cutters[1:], tol=tol), True)
+            if metal.isValid() and len(metal.Solids()) == 1:
+                break
     _dbg("stone cut")
     sol = metal.Solids()
     if len(sol) != 1 or not metal.isValid():

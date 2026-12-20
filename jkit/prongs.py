@@ -35,6 +35,9 @@ PROFILE_DEFAULTS = {
 SPLIT_DEFAULTS = {"gap": 0.6, "twin_d": None, "below_girdle": 0.3, "widen": 0.42}
 RAIL_DEFAULTS = {"style": "ring", "drop": 0.9, "wire_d": 0.8, "sag": 0.45}
 DIP_DEG = 5.0  # tongue dip relative to the crown (see centreline)
+SPLIT_INSET, SPLIT_PROUD = 0.04, 0.06  # split stem vs twins: no coincident surfaces at the fork (mm)
+FOOT_BLEND = 0.8  # mm over which a non-round stem grows out of its round knee
+POINT_CAP = 0.07  # the nose's last section, as a fraction of the claw end (~0.08 mm across: below casting resolution)
 NSEC = 32  # points per section (one periodic spline each: every section has the same topology)
 
 
@@ -435,7 +438,15 @@ def loft_claw(H, P, C, phi, seat_w, lateral=0.0, point=True, half_sep_fn=None, s
         sa_, sb_ = max(s - eps, 0.0), min(s + eps, C.s[-1])
         T, b, n = _frame(_to3d(C.at(sa_)[0], phi, lat_fn(sa_)), _to3d(C.at(sb_)[0], phi, lat_fn(sb_)), phi)
         ww, hh, lam = float(w(s)), float(h(s)), float(blend(s))
+        if P.get("_depth_add") is not None:
+            hh += float(P["_depth_add"](s))
         U = (1 - lam) * U_stem + lam * U_tip
+        if C.foot is not None and cs["shape"] != "round":
+            # out of a round knee the stem emerges round and takes its section over FOOT_BLEND mm (a non-round stem
+            # needed a knee sphere as large as its deepest dimension: a visible bulb at every prong base)
+            k = float(_smooth((s - C.S["stem_start"]) / FOOT_BLEND))
+            U = (1 - k) * unit_section("round", nsec=ns) + k * U
+            hh = (1 - k) * ww + k * hh
         sep = half_sep_fn(s) if half_sep_fn else 0.0
         Q = _stretch(U, ww, hh, sep)
         pts = [V(*(P3[i] + q[0] * b + q[1] * n)) for q in Q]
@@ -443,8 +454,7 @@ def loft_claw(H, P, C, phi, seat_w, lateral=0.0, point=True, half_sep_fn=None, s
         line.append(P3[i])
     end, tip_pts = None, []
     if point and P["tip"]["style"] in NOSE:
-        # rounded / pointed nose: sections keep shrinking past the claw end, then the loft closes in an apex
-        # (build._mesh drops the zero-area slivers an apex tessellates into)
+        # rounded / pointed nose: sections keep shrinking past the claw end down to a tiny capped section
         pa, _ = C.at(C.s[-1] - eps)
         T, b, n = _frame(_to3d(pa, phi, lat_fn(C.s[-1] - eps)), P3[-1], phi)
         we, he = float(w(C.s[-1])), float(h(C.s[-1]))
@@ -459,7 +469,18 @@ def loft_claw(H, P, C, phi, seat_w, lateral=0.0, point=True, half_sep_fn=None, s
             Q = _stretch(U, we * f, he * f, 0.0)
             wires.append(cq.Wire.assembleEdges([cq.Edge.makeSpline([V(*(c + q[0] * b + q[1] * n)) for q in Q], periodic=True)]))
             tip_pts.append(c)
-        end = P3[-1] + T * Ln - n * (he / 2) + n * _lift(1.0, P["tip"]["bite"])
+        # the nose ends in a tiny capped section (POINT_CAP x the claw end) rather than an apex vertex: an apex
+        # tessellates into a fan of zero-area slivers whose removal left open, non-manifold STL edges
+        lo_, hi_ = 0.9, 1.0
+        for _ in range(40):
+            mid = (lo_ + hi_) / 2
+            lo_, hi_ = (mid, hi_) if float(law(mid)) > POINT_CAP else (lo_, mid)
+        t = lo_
+        f = float(law(t))
+        c = P3[-1] + T * (t * Ln) - n * (he / 2) + n * _lift(t, P["tip"]["bite"]) + n * (he * f / 2)
+        Q = _stretch(U, we * f, he * f, 0.0)
+        wires.append(cq.Wire.assembleEdges([cq.Edge.makeSpline([V(*(c + q[0] * b + q[1] * n)) for q in Q], periodic=True)]))
+        end = c - n * (he * f / 2)
         tip_pts.append(end)
     # one loft through every section (OCCT ThruSections, approximated surface). The rise is either gentle (radius of
     # curvature >= 0.6 x section depth, see centreline) or replaced by a straight round foot, so the loft cannot fold.
@@ -468,10 +489,6 @@ def loft_claw(H, P, C, phi, seat_w, lateral=0.0, point=True, half_sep_fn=None, s
     mk.CheckCompatibility(False)
     for wi in wires:
         mk.AddWire(wi.wrapped)
-    if end is not None:
-        from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeVertex
-        from OCP.gp import gp_Pnt
-        mk.AddVertex(BRepBuilderAPI_MakeVertex(gp_Pnt(*end)).Vertex())
     mk.Build()
     if not mk.IsDone():
         raise ProfileError("PRONG_LOFT_FAILED", "the claw loft did not build",
@@ -491,7 +508,7 @@ def _with_foot(solid, C, P, phi, seat_w):
     from .parts import wire_path
     d = seat_w if P.get("_halo_zone") is not None else (P["taper"]["base_d"] or seat_w)
     a, k = (_to3d(q, phi, 0.0) for q in C.foot)
-    knee_d = d * (1.0 if P["cross_section"]["shape"] == "round" else max(1.0, P["cross_section"]["aspect"]))
+    knee_d = d  # the stem starts round (FOOT_BLEND), so the knee sphere matches the wire
     foot = wire_path([tuple(a), tuple(k)], d)
     foot = foot.fuse(cq.Solid.makeSphere(knee_d / 2, V(*k), angleDegrees1=-90, angleDegrees2=90))
     return solid.fuse(foot).clean()
@@ -585,8 +602,13 @@ def _build_prong(H, P, phi, root, rise_dir, z_v, root_max, halo=False, via=()):
 
     # fishtail: over `widen` mm the stem's two halves move apart until its flanks are the twins' outer flanks (a
     # stadium whose flat top between the twins is the bottom of the sawn slot)
+    # the stem's flanks stop SPLIT_INSET inside the twins' flanks and its depth grows by SPLIT_PROUD towards its top:
+    # with the stem's surfaces exactly on the twins' (same circle, same depth) the fuse left sliver bodies and an
+    # open STL at the junction
     def sep(s):
-        return float(_smooth((s - s_w0) / max(s_top - s_w0, 1e-9))) * (half - (tw - seat_w) / 2) if s > s_w0 else 0.0
+        return float(_smooth((s - s_w0) / max(s_top - s_w0, 1e-9))) * (half - (tw - seat_w) / 2 - SPLIT_INSET) if s > s_w0 else 0.0
+
+    Pst["_depth_add"] = lambda s: SPLIT_PROUD * float(_smooth((s - s_w0) / max(s_top - s_w0, 1e-9))) if s > s_w0 else 0.0
     extra = list(np.linspace(s_w0, s_top, 6))
     stem, sline, _ = loft_claw(H, Pst, Cs, phi, seat_w, point=False, half_sep_fn=sep, extra=extra)
     stem = _with_foot(stem, Cs, P, phi, seat_w)
