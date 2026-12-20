@@ -1015,7 +1015,7 @@
             "fair"
           ],
           "default": "loft",
-          "description": "loft: OCCT ThruSections through ~0.2 mm spaced sections (approximated; can ripple in close-ups). fair: one tensor-product B-spline interpolating a smooth section grid on a C4-smoothed centreline with C2 width/depth laws and a round-crested knife edge (jkit/fairclaw.py); no split claws."
+          "description": "loft: OCCT ThruSections through ~0.2 mm spaced sections (approximated; can ripple in close-ups). fair: one tensor-product B-spline interpolating a smooth section grid on a C4-smoothed centreline with C2 width/depth laws and a round-crested knife edge (jkit/fairclaw.py); split (double) claws keep the loft."
         },
         "root_flare": {
           "type": "object",

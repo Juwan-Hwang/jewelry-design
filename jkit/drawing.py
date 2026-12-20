@@ -89,6 +89,11 @@ def make(objects, meta, check, spec, out_pdf, out_png=None, size=1400):
     _d = spec["size"].get("declared") or spec["size"]
     size_txt = f"{str(_d.get('system', 'circ')).upper()} {_d.get('value', '')}"
     sett = f"{meta['prongs']} claw prongs Ø{meta['prong_d']:.2f} (tip Ø{(meta.get('tip_d') or meta['prong_d']):.2f}), seat {meta['seat_overlap']:.2f}"
+    _pf = ((spec.get("prongs") or {}).get("profile") or {})
+    if _pf.get("surface") == "fair":  # shaped fair claws: the section and the talon actually built (tip_d is unused)
+        _t = _pf.get("tip") or {}
+        sett = (f"{meta['prongs']} {(_pf.get('cross_section') or {}).get('shape', 'round')} claws {meta['prong_d']:.2f} at "
+                f"the seat, talon {_t.get('point_d', 0):.2f} x {_t.get('thickness', 0):.2f}, seat {meta['seat_overlap']:.2f}")
     rows = [
         ("Design", spec["id"]), ("Type", spec["type"]), ("Metal", m["name"]),
         ("Ring size", f"{size_txt}  (ID {meta['inner_diameter']:.2f} / circ {meta['inner_circumference']:.1f})"),

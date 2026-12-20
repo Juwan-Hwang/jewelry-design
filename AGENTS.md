@@ -55,17 +55,23 @@ list_types → write_design (start from the example; leave out blocks you do not
 - Pavé geometry is coupled: moving `pave.end_deg` / `gap` / `d_end` changes stone count, bead positions and the openings
   between beads. Re-gate after every change; `openings.min_gap` and `stones.min_spacing` are the usual casualties.
 - The multi-stone rules were ratified 2026-12-20 (now in `rules/gate.json` → `rules`); only the warn-only `production.*` stay `pending`. Never edit `rules/`.
-- **Fine six-claw head (Tiffany-style, no hidden halo):** `prongs.profile` with `path.stem_drop` ≈ 0.45 (claw sweeps up
-  from the gallery along the pavilion, only the last 0.45 mm under the girdle is straight), `path.rise_deg` ≈ 80 (leaves
-  the gallery almost vertical: tulip profile), a **collar gallery** `head.gallery_height` ≈ 1.2 with `gallery_wire_d`
-  ≈ 1.15 (≥ the claw root depth, else the root pokes out of the collar's side: 0.39 mm crevice), `gallery_radius` ≈ 2.05
-  for 6.5 mm (`GALLERY_HITS_PAVILION` below), `gallery_drop` ≈ 2.55, `shank.cathedral.crest_overlap` = wire/2 + 0.15
-  (the collar's lower rounding sinks into the crest: no wedge crevice), `head.prong_rotation_deg` 30,
-  `cross_section.shape: knife_edge` (aspect ≈ 1.08: deeper fails `PRONG_TIP_TOO_LOW` at the bend), and a blunt rounded
-  talon: `tip.style: claw`, `tip.section: round`, `point_d` ≈ 0.85, `thickness` ≈ 1.0 (≈ 1.15 × deeper), `length` ≈ 0.55,
-  `bite` 0.08 (0.04-0.06 gave invalid seat booleans). Pt950: `head.prong_d` 1.08 (seat section ≥ 1.05 warn).
+- **Fine six-claw head (Tiffany Setting, no hidden halo) — ring-03-six-claw v2 is the worked example:**
+  `prongs.profile.surface: fair` (one interpolating B-spline per claw: no loft ripple in close-ups), a **V basket**:
+  `path.rise: line` with `rise_deg` ≈ 41 (straight claws fanning out of a narrow base along the pavilion, turning upright
+  `stem_drop` ≈ 0.45 under the girdle; `rise_deg` must stay below the root→stem chord, else `PRONG_RISE_LINE`),
+  `cross_section.shape: cushion` (flat faces; aspect 1.0), `taper.base_d` 1.06, `head.prong_d` 1.10 in Pt950 (measured
+  seat 1.06 ≥ 1.05, shaft p10 1.03 ≥ 1.00), a small **flat collar** `gallery_radius` ≈ 1.58 for 6.5 mm,
+  `gallery_wire_d` 1.0 × `gallery_height` 0.85, `gallery_drop` 2.95 (collar bottom ≈ the bridge top), standing on a
+  **pedestal** `gallery_skirt` 0.55 / `gallery_skirt_taper` 0.35 (a collar hovering < 0.5 mm over the bridge is an
+  `openings.min_gap` crevice), `shank.cathedral.crest_overlap` ≈ ch/2 + 0.15, claws flowing into it through
+  `root_flare` {width 0.25, depth 0.15, length 0.6} (wider flares make neighbouring roots touch: `openings.min_gap`
+  0.23 mm at the collar top). Talon: `tip.style: claw`, `section: round`, `thickness` 0.93, `point_d` 0.95,
+  `taper.tip_d` 1.0, `length` 0.42, `bite` 0.07 — `o = thickness/2 − bite` must stay ≥ ≈ 0.395 or the bend starts below
+  the girdle middle (`PRONG_TIP_TOO_LOW`); tip p10 0.81 at 0.93 thick (0.90 fails at 0.79). Cathedral rise: thin the
+  shoulders (`shank.thickness_shoulder` 1.65) so the band sweeps up into the pedestal.
+  The v1 recipe (upright collar 1.15 × 1.2 at r 2.05, knife-edge loft, Hermite rise 82°) still builds unchanged.
   Pavé with 0.8-0.9 mm melee: `drill_frac` 0.65 (light holes ≥ 0.5 mm, else `openings.min_gap` reads the holes).
-  ring-03-six-claw is the worked example. Optional `prongs.profile.rail` (`ring` | `tulip`) adds an under-gallery rail.
+  Optional `prongs.profile.rail` (`ring` | `tulip`) adds an under-gallery rail.
 - **Production intent:** optional `production` block (`shrinkage_pct`, `cast_scaled_stl`, `polish_allowance_mm`);
   build reports `report.json → production` (shrinkage, cast scale, sprue site, longest flow path) and writes
   `out/<id>.cast.stl` when asked; the gate adds `production.*` checks (pending, severity warn). See
@@ -98,6 +104,8 @@ Size is stored as **inner circumference mm** (`size.inner_circumference_mm`) plu
 | `wall.band` at a pavé shoulder (note: facing ±y) | `shank.width_shoulder` up or `pave.d_start`/`d_end` down: keep (width − stone) / 2 ≳ 0.75 mm |
 | `wall.prong_tip_centre` with a shaped claw | `prongs.profile.tip.section: round` (no ridge on the tongue), `tip.style: claw` (domed nose, not a needle), `tip.point_d`, `tip.thickness` up; `production.pt_claw_seat_section` (warn) → `head.prong_d` ≥ 1.05 in Pt |
 | build `METAL_NOT_ONE_SOLID` with loose pieces | the message lists each loose piece's volume and centre: a claw-sized piece at the head = claw not fused to the gallery (move `head.gallery_radius`/`gallery_drop` or `shank.cathedral.crest_overlap` a little); bead-sized = floating bead |
+| build `PRONG_RISE_LINE` | `prongs.profile.path.rise_deg` down (below the root→stem chord angle) or `head.gallery_drop` up |
+| zebra / close-up shows wavy reflections on claws | `prongs.profile.surface: fair` |
 | build `BODY_BOOLEAN_FAILED` | OCCT failed shank + gallery: change `shank.cathedral.crest_overlap` or `shank.section_exponent` slightly |
 | `production.*` (warn) | `production.polish_allowance_mm`, thicker walls; `production.shrinkage_pct` / `cast_scaled_stl` to declare compensation |
 Rule details and measurement method: `docs/gate.md`.

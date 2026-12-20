@@ -63,9 +63,13 @@ default; omit `hidden_halo` / `pave` to leave them off). A block of another type
     "gallery_wire_d": 0.9,
     "gallery_radius": 2.6,         // lower gallery ring radius (sits on the arch crests)
     "gallery_drop": 2.25,          // gallery ring depth below the girdle
-    "gallery_height": null         // collar gallery: upright ring gallery_wire_d (radial) x gallery_height, fully
-                                   // rounded edges, bottom where the wire's bottom would be; shaped claws grow out of
-                                   // its top (GALLERY_COLLAR_LOW if < gallery_wire_d). null = round wire (torus)
+    "gallery_height": null,        // collar gallery: ring gallery_wire_d (radial) x gallery_height, fully rounded,
+                                   // bottom where the wire's bottom would be; upright when >= gallery_wire_d, flat
+                                   // (wider than tall) when lower (GALLERY_COLLAR_LOW if < 0.8, wall.gallery); shaped
+                                   // claws grow out of its top. null = round wire (torus)
+    "gallery_skirt": null,         // collar only: the collar continues straight down this many mm as a tube of the
+                                   // same wall (a pedestal standing in the shank) instead of hovering over the bridge
+    "gallery_skirt_taper": null    // skirt only: its outer wall narrows by this many mm on one smooth S (goblet foot)
   },
   "hidden_halo": {                 // melee ring on a short rail just under the centre girdle
     "stone_d": 1.35, "count": 12,  // count must be a multiple of head.prongs (HALO_COUNT)
@@ -142,6 +146,24 @@ bearing bite (measured on the inner face whatever the section depth), `head.pron
   (`point_d` × `thickness`) whatever the stem section — a knife-edge stem ending in a talon — and with `style: claw` the
   nose is a dome closing on the tongue's axis (no lift: the lifted nose folded into 0.02 mm crevices). A ridged tongue
   reads as thin chords near its ridge.
+- **surface** (`"loft"` default | `"fair"`): `fair` builds each claw as ONE tensor-product B-spline
+  (`jkit/fairclaw.py`) that interpolates a smooth section grid — centreline smoothed to C4 (quintic smoothing spline,
+  ≤ ~0.01 mm from the piecewise path), width / depth / section-shape laws smoothed to C2 (Gaussian, σ 0.16 mm), rows
+  every 0.07 mm, periodic cubic around and natural cubic along, two planar caps. The loft's approximation oscillates
+  between its ~0.2 mm sections and reads as wavy reflections on polished flanks; the fair surface does not (zebra
+  renders run continuous). With `fair` the `knife_edge` crest is round (an ogive, radius (1 − 0.8 (1 − ridge))² of the
+  half width) instead of a corner. Split claws keep the loft. Errors `PRONG_FAIR_FAILED`, `PRONG_FAIR_INVALID`.
+- **cross_section.shape `cushion`**: softly squared (superellipse exponent 3), outer face 8 % narrower than the inner —
+  a flat-faced Tiffany claw. Its flat flanks keep the ray-wall chords near the full width, so the shaft rule passes at
+  a smaller nominal than an elliptical section.
+- **path.rise `"line"`** (+ optional `path.turn_radius`): the claw rises from its root in a STRAIGHT line at `rise_deg`
+  and turns upright into the stem on one arc (radius ≥ 0.6 × section depth) just under the girdle — the Tiffany V
+  basket: straight claws fanning out of a narrow base along the pavilion. `rise_deg` must be below the root→stem chord
+  angle (`PRONG_RISE_LINE` otherwise). Default `"curve"` = the Hermite rise above.
+- **root_flare** `{width, depth, length}` (needs `surface: fair` and a collar gallery): width and depth grow by
+  (1 − y/length)³ × the amounts as the claw comes down to the collar top (y = height above it): a G2 fillet-like flare
+  into the collar (true OCCT fillets on the claw/collar intersection edges failed at every radius tried). Keep the
+  flared roots ≥ 0.5 mm apart (`openings.min_gap` reads the V between neighbours).
 - **split** (double claw): the stem widens over `widen` mm into a stadium and two parallel twins (`twin_d` wide, `gap`
   apart — a sawn slot) rise from `below_girdle` under the girdle, each with its own claw: parts `prong[2i]`, `prong[2i+1]`
   (each carries half of the shared stem). With a hidden halo the widening must stay above the halo rail

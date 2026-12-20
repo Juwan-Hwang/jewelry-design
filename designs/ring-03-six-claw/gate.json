@@ -26,8 +26,8 @@
    "id": "build.fresh",
    "status": "pass",
    "measured": {
-    "spec_sha1": "c97272b1c53174ade3448cadc95f6cb285cc9723",
-    "built_sha1": "c97272b1c53174ade3448cadc95f6cb285cc9723"
+    "spec_sha1": "b4a054eaf70f3dd3b1bf4329eed2c694ea2ac89a",
+    "built_sha1": "b4a054eaf70f3dd3b1bf4329eed2c694ea2ac89a"
    },
    "limit": "out/report.json spec_sha1 == sha1(design.json)",
    "cmp": null,
@@ -93,7 +93,7 @@
   {
    "id": "stl_step.volume_agree",
    "status": "pass",
-   "measured": 0.0039,
+   "measured": 0.0012,
    "limit": 0.01,
    "cmp": "<=",
    "unit": "relative",
@@ -104,7 +104,7 @@
   {
    "id": "weight.range_ext",
    "status": "pass",
-   "measured": 5.46,
+   "measured": 4.96,
    "limit": [
     2.0,
     20.0
@@ -118,7 +118,7 @@
   {
    "id": "size.matches_declared",
    "status": "pass",
-   "measured": 0.0016,
+   "measured": 0.0032,
    "limit": 0.5,
    "cmp": "<=",
    "unit": "fraction of local size step",
@@ -142,7 +142,7 @@
   {
    "id": "culet.finger_clearance",
    "status": "pass",
-   "measured": 2.1502,
+   "measured": 2.1505,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -154,7 +154,7 @@
   {
    "id": "culet.metal_clearance",
    "status": "pass",
-   "measured": 0.6415,
+   "measured": 0.6066,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -191,7 +191,7 @@
   {
    "id": "culet.finger_clearance",
    "status": "pass",
-   "measured": 1.9511,
+   "measured": 1.4539,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -215,7 +215,7 @@
   {
    "id": "culet.finger_clearance",
    "status": "pass",
-   "measured": 1.9511,
+   "measured": 1.4539,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -239,7 +239,7 @@
   {
    "id": "culet.finger_clearance",
    "status": "pass",
-   "measured": 1.7311,
+   "measured": 1.3281,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -263,7 +263,7 @@
   {
    "id": "culet.finger_clearance",
    "status": "pass",
-   "measured": 1.7311,
+   "measured": 1.3281,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -287,7 +287,7 @@
   {
    "id": "culet.finger_clearance",
    "status": "pass",
-   "measured": 1.5824,
+   "measured": 1.2465,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -311,7 +311,7 @@
   {
    "id": "culet.finger_clearance",
    "status": "pass",
-   "measured": 1.5824,
+   "measured": 1.2465,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -335,7 +335,7 @@
   {
    "id": "culet.finger_clearance",
    "status": "pass",
-   "measured": 1.4818,
+   "measured": 1.1968,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -359,7 +359,7 @@
   {
    "id": "culet.finger_clearance",
    "status": "pass",
-   "measured": 1.4818,
+   "measured": 1.1968,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -383,7 +383,7 @@
   {
    "id": "culet.finger_clearance",
    "status": "pass",
-   "measured": 1.4473,
+   "measured": 1.1833,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -407,7 +407,7 @@
   {
    "id": "culet.finger_clearance",
    "status": "pass",
-   "measured": 1.4473,
+   "measured": 1.1833,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -431,7 +431,7 @@
   {
    "id": "culet.finger_clearance",
    "status": "pass",
-   "measured": 1.4352,
+   "measured": 1.1818,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -455,7 +455,7 @@
   {
    "id": "culet.finger_clearance",
    "status": "pass",
-   "measured": 1.4352,
+   "measured": 1.1818,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -467,7 +467,7 @@
   {
    "id": "wall.band",
    "status": "pass",
-   "measured": 1.031,
+   "measured": 1.131,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -476,12 +476,12 @@
     "https://www.3dwerk.com.au/design-for-casting-guide"
    ],
    "part": "shank",
-   "note": "thinnest local region (1.0 mm cell, facing -y, 20 rays, 10th percentile) at [-7.37, -1.23, 6.21]; part-wide p10 1.700 mm"
+   "note": "thinnest local region (1.0 mm cell, facing -y, 40 rays, 10th percentile) at [-6.64, -1.27, 5.62]; part-wide p10 1.600 mm"
   },
   {
    "id": "wall.cathedral",
    "status": "pass",
-   "measured": 0.873,
+   "measured": 0.884,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -491,12 +491,12 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "cathedral[0]",
-   "note": "thinnest local region (1.0 mm cell, facing +y, 152 rays, 10th percentile) at [2.45, 1.15, 9.5]; part-wide p10 1.511 mm"
+   "note": "thinnest local region (1.0 mm cell, facing +y, 97 rays, 10th percentile) at [2.48, 1.12, 9.36]; part-wide p10 1.527 mm"
   },
   {
    "id": "wall.cathedral",
    "status": "pass",
-   "measured": 0.867,
+   "measured": 0.878,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -506,12 +506,12 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "cathedral[1]",
-   "note": "thinnest local region (1.0 mm cell, facing +y, 148 rays, 10th percentile) at [-2.51, 1.14, 9.5]; part-wide p10 1.518 mm"
+   "note": "thinnest local region (1.0 mm cell, facing -y, 98 rays, 10th percentile) at [-2.45, -1.12, 9.38]; part-wide p10 1.530 mm"
   },
   {
    "id": "wall.prong_shaft",
    "status": "pass",
-   "measured": 1.015,
+   "measured": 1.036,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -524,7 +524,7 @@
   {
    "id": "wall.prong_tip",
    "status": "pass",
-   "measured": 0.853,
+   "measured": 0.821,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -537,7 +537,7 @@
   {
    "id": "wall.prong_seat",
    "status": "pass",
-   "measured": 1.025,
+   "measured": 0.912,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -550,7 +550,7 @@
   {
    "id": "wall.prong_shaft_centre",
    "status": "pass",
-   "measured": 1.015,
+   "measured": 1.036,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -564,7 +564,7 @@
   {
    "id": "wall.prong_tip_centre",
    "status": "pass",
-   "measured": 0.853,
+   "measured": 0.821,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -578,7 +578,7 @@
   {
    "id": "seat.depth_fraction",
    "status": "pass",
-   "measured": 0.0426,
+   "measured": 0.1382,
    "limit": 0.25,
    "cmp": "<=",
    "unit": "fraction of prong",
@@ -586,12 +586,12 @@
     "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
    ],
    "part": "prong[0]",
-   "note": "nominal prong width (seat flank median, 50 rays) 1.071 mm"
+   "note": "nominal prong width (seat flank median, 67 rays) 1.058 mm"
   },
   {
    "id": "wall.prong_seat_section_centre",
    "status": "pass",
-   "measured": 1.0706,
+   "measured": 1.0583,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -601,12 +601,12 @@
     "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
    ],
    "part": "prong[0].seat",
-   "note": "uncut claw width at the seat (seat flank median, 50 rays)"
+   "note": "uncut claw width at the seat (seat flank median, 67 rays)"
   },
   {
    "id": "production.pt_claw_seat_section",
    "status": "pass",
-   "measured": 1.0706,
+   "measured": 1.0583,
    "limit": 1.05,
    "cmp": ">=",
    "unit": "mm",
@@ -616,13 +616,13 @@
     "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
    ],
    "part": "prong[0].seat",
-   "note": "Pt950: CAD claw section at the seat (seat flank median, 50 rays)"
+   "note": "Pt950: CAD claw section at the seat (seat flank median, 67 rays)"
   },
   {
    "id": "retention.tip_above_girdle",
    "status": "pass",
    "measured": {
-    "z_max": 14.343,
+    "z_max": 14.219,
     "girdle_top": 13.247
    },
    "limit": "each retaining prong has metal above the measured girdle top",
@@ -636,7 +636,7 @@
   {
    "id": "retention.girdle_overlap",
    "status": "pass",
-   "measured": 0.692,
+   "measured": 0.6597,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "mm",
@@ -649,7 +649,7 @@
   {
    "id": "wall.prong_shaft",
    "status": "pass",
-   "measured": 1.015,
+   "measured": 1.037,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -662,7 +662,7 @@
   {
    "id": "wall.prong_tip",
    "status": "pass",
-   "measured": 0.853,
+   "measured": 0.828,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -675,7 +675,7 @@
   {
    "id": "wall.prong_seat",
    "status": "pass",
-   "measured": 0.971,
+   "measured": 0.919,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -688,7 +688,7 @@
   {
    "id": "wall.prong_shaft_centre",
    "status": "pass",
-   "measured": 1.015,
+   "measured": 1.037,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -702,7 +702,7 @@
   {
    "id": "wall.prong_tip_centre",
    "status": "pass",
-   "measured": 0.853,
+   "measured": 0.828,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -716,7 +716,7 @@
   {
    "id": "seat.depth_fraction",
    "status": "pass",
-   "measured": 0.09,
+   "measured": 0.1318,
    "limit": 0.25,
    "cmp": "<=",
    "unit": "fraction of prong",
@@ -724,12 +724,12 @@
     "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
    ],
    "part": "prong[1]",
-   "note": "nominal prong width (seat flank median, 42 rays) 1.067 mm"
+   "note": "nominal prong width (seat flank median, 68 rays) 1.059 mm"
   },
   {
    "id": "wall.prong_seat_section_centre",
    "status": "pass",
-   "measured": 1.0671,
+   "measured": 1.0586,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -739,12 +739,12 @@
     "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
    ],
    "part": "prong[1].seat",
-   "note": "uncut claw width at the seat (seat flank median, 42 rays)"
+   "note": "uncut claw width at the seat (seat flank median, 68 rays)"
   },
   {
    "id": "production.pt_claw_seat_section",
    "status": "pass",
-   "measured": 1.0671,
+   "measured": 1.0586,
    "limit": 1.05,
    "cmp": ">=",
    "unit": "mm",
@@ -754,13 +754,13 @@
     "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
    ],
    "part": "prong[1].seat",
-   "note": "Pt950: CAD claw section at the seat (seat flank median, 42 rays)"
+   "note": "Pt950: CAD claw section at the seat (seat flank median, 68 rays)"
   },
   {
    "id": "retention.tip_above_girdle",
    "status": "pass",
    "measured": {
-    "z_max": 14.341,
+    "z_max": 14.22,
     "girdle_top": 13.247
    },
    "limit": "each retaining prong has metal above the measured girdle top",
@@ -774,7 +774,7 @@
   {
    "id": "retention.girdle_overlap",
    "status": "pass",
-   "measured": 0.6881,
+   "measured": 0.6613,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "mm",
@@ -787,7 +787,7 @@
   {
    "id": "wall.prong_shaft",
    "status": "pass",
-   "measured": 1.013,
+   "measured": 1.037,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -800,7 +800,7 @@
   {
    "id": "wall.prong_tip",
    "status": "pass",
-   "measured": 0.847,
+   "measured": 0.809,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -813,7 +813,7 @@
   {
    "id": "wall.prong_seat",
    "status": "pass",
-   "measured": 0.976,
+   "measured": 0.911,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -826,7 +826,7 @@
   {
    "id": "wall.prong_shaft_centre",
    "status": "pass",
-   "measured": 1.013,
+   "measured": 1.037,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -840,7 +840,7 @@
   {
    "id": "wall.prong_tip_centre",
    "status": "pass",
-   "measured": 0.847,
+   "measured": 0.809,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -854,7 +854,7 @@
   {
    "id": "seat.depth_fraction",
    "status": "pass",
-   "measured": 0.0878,
+   "measured": 0.1394,
    "limit": 0.25,
    "cmp": "<=",
    "unit": "fraction of prong",
@@ -862,12 +862,12 @@
     "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
    ],
    "part": "prong[2]",
-   "note": "nominal prong width (seat flank median, 41 rays) 1.070 mm"
+   "note": "nominal prong width (seat flank median, 56 rays) 1.059 mm"
   },
   {
    "id": "wall.prong_seat_section_centre",
    "status": "pass",
-   "measured": 1.0699,
+   "measured": 1.0586,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -877,12 +877,12 @@
     "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
    ],
    "part": "prong[2].seat",
-   "note": "uncut claw width at the seat (seat flank median, 41 rays)"
+   "note": "uncut claw width at the seat (seat flank median, 56 rays)"
   },
   {
    "id": "production.pt_claw_seat_section",
    "status": "pass",
-   "measured": 1.0699,
+   "measured": 1.0586,
    "limit": 1.05,
    "cmp": ">=",
    "unit": "mm",
@@ -892,13 +892,13 @@
     "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
    ],
    "part": "prong[2].seat",
-   "note": "Pt950: CAD claw section at the seat (seat flank median, 41 rays)"
+   "note": "Pt950: CAD claw section at the seat (seat flank median, 56 rays)"
   },
   {
    "id": "retention.tip_above_girdle",
    "status": "pass",
    "measured": {
-    "z_max": 14.344,
+    "z_max": 14.22,
     "girdle_top": 13.247
    },
    "limit": "each retaining prong has metal above the measured girdle top",
@@ -912,7 +912,7 @@
   {
    "id": "retention.girdle_overlap",
    "status": "pass",
-   "measured": 0.6921,
+   "measured": 0.6656,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "mm",
@@ -925,7 +925,7 @@
   {
    "id": "wall.prong_shaft",
    "status": "pass",
-   "measured": 1.013,
+   "measured": 1.034,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -938,7 +938,7 @@
   {
    "id": "wall.prong_tip",
    "status": "pass",
-   "measured": 0.848,
+   "measured": 0.815,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -951,7 +951,7 @@
   {
    "id": "wall.prong_seat",
    "status": "pass",
-   "measured": 0.921,
+   "measured": 0.909,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -964,7 +964,7 @@
   {
    "id": "wall.prong_shaft_centre",
    "status": "pass",
-   "measured": 1.013,
+   "measured": 1.034,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -978,7 +978,7 @@
   {
    "id": "wall.prong_tip_centre",
    "status": "pass",
-   "measured": 0.848,
+   "measured": 0.815,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -992,7 +992,7 @@
   {
    "id": "seat.depth_fraction",
    "status": "pass",
-   "measured": 0.1399,
+   "measured": 0.1414,
    "limit": 0.25,
    "cmp": "<=",
    "unit": "fraction of prong",
@@ -1000,12 +1000,12 @@
     "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
    ],
    "part": "prong[3]",
-   "note": "nominal prong width (seat flank median, 45 rays) 1.071 mm"
+   "note": "nominal prong width (seat flank median, 58 rays) 1.059 mm"
   },
   {
    "id": "wall.prong_seat_section_centre",
    "status": "pass",
-   "measured": 1.0708,
+   "measured": 1.0587,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -1015,12 +1015,12 @@
     "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
    ],
    "part": "prong[3].seat",
-   "note": "uncut claw width at the seat (seat flank median, 45 rays)"
+   "note": "uncut claw width at the seat (seat flank median, 58 rays)"
   },
   {
    "id": "production.pt_claw_seat_section",
    "status": "pass",
-   "measured": 1.0708,
+   "measured": 1.0587,
    "limit": 1.05,
    "cmp": ">=",
    "unit": "mm",
@@ -1030,13 +1030,13 @@
     "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
    ],
    "part": "prong[3].seat",
-   "note": "Pt950: CAD claw section at the seat (seat flank median, 45 rays)"
+   "note": "Pt950: CAD claw section at the seat (seat flank median, 58 rays)"
   },
   {
    "id": "retention.tip_above_girdle",
    "status": "pass",
    "measured": {
-    "z_max": 14.341,
+    "z_max": 14.22,
     "girdle_top": 13.247
    },
    "limit": "each retaining prong has metal above the measured girdle top",
@@ -1050,7 +1050,7 @@
   {
    "id": "retention.girdle_overlap",
    "status": "pass",
-   "measured": 0.6869,
+   "measured": 0.6487,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "mm",
@@ -1063,7 +1063,7 @@
   {
    "id": "wall.prong_shaft",
    "status": "pass",
-   "measured": 1.013,
+   "measured": 1.038,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -1076,7 +1076,7 @@
   {
    "id": "wall.prong_tip",
    "status": "pass",
-   "measured": 0.853,
+   "measured": 0.813,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -1089,7 +1089,7 @@
   {
    "id": "wall.prong_seat",
    "status": "pass",
-   "measured": 0.973,
+   "measured": 0.909,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -1102,7 +1102,7 @@
   {
    "id": "wall.prong_shaft_centre",
    "status": "pass",
-   "measured": 1.013,
+   "measured": 1.038,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -1116,7 +1116,7 @@
   {
    "id": "wall.prong_tip_centre",
    "status": "pass",
-   "measured": 0.853,
+   "measured": 0.813,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -1130,7 +1130,7 @@
   {
    "id": "seat.depth_fraction",
    "status": "pass",
-   "measured": 0.0877,
+   "measured": 0.1418,
    "limit": 0.25,
    "cmp": "<=",
    "unit": "fraction of prong",
@@ -1138,12 +1138,12 @@
     "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
    ],
    "part": "prong[4]",
-   "note": "nominal prong width (seat flank median, 43 rays) 1.066 mm"
+   "note": "nominal prong width (seat flank median, 64 rays) 1.059 mm"
   },
   {
    "id": "wall.prong_seat_section_centre",
    "status": "pass",
-   "measured": 1.0665,
+   "measured": 1.0592,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -1153,12 +1153,12 @@
     "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
    ],
    "part": "prong[4].seat",
-   "note": "uncut claw width at the seat (seat flank median, 43 rays)"
+   "note": "uncut claw width at the seat (seat flank median, 64 rays)"
   },
   {
    "id": "production.pt_claw_seat_section",
    "status": "pass",
-   "measured": 1.0665,
+   "measured": 1.0592,
    "limit": 1.05,
    "cmp": ">=",
    "unit": "mm",
@@ -1168,13 +1168,13 @@
     "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
    ],
    "part": "prong[4].seat",
-   "note": "Pt950: CAD claw section at the seat (seat flank median, 43 rays)"
+   "note": "Pt950: CAD claw section at the seat (seat flank median, 64 rays)"
   },
   {
    "id": "retention.tip_above_girdle",
    "status": "pass",
    "measured": {
-    "z_max": 14.343,
+    "z_max": 14.219,
     "girdle_top": 13.247
    },
    "limit": "each retaining prong has metal above the measured girdle top",
@@ -1188,7 +1188,7 @@
   {
    "id": "retention.girdle_overlap",
    "status": "pass",
-   "measured": 0.6853,
+   "measured": 0.6616,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "mm",
@@ -1201,7 +1201,7 @@
   {
    "id": "wall.prong_shaft",
    "status": "pass",
-   "measured": 1.016,
+   "measured": 1.034,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -1214,7 +1214,7 @@
   {
    "id": "wall.prong_tip",
    "status": "pass",
-   "measured": 0.856,
+   "measured": 0.818,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -1227,7 +1227,7 @@
   {
    "id": "wall.prong_seat",
    "status": "pass",
-   "measured": 0.989,
+   "measured": 0.909,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -1240,7 +1240,7 @@
   {
    "id": "wall.prong_shaft_centre",
    "status": "pass",
-   "measured": 1.016,
+   "measured": 1.034,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -1254,7 +1254,7 @@
   {
    "id": "wall.prong_tip_centre",
    "status": "pass",
-   "measured": 0.856,
+   "measured": 0.818,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -1268,7 +1268,7 @@
   {
    "id": "seat.depth_fraction",
    "status": "pass",
-   "measured": 0.074,
+   "measured": 0.141,
    "limit": 0.25,
    "cmp": "<=",
    "unit": "fraction of prong",
@@ -1276,12 +1276,12 @@
     "https://assets.stullercloud.com/web/apps/images/kbpdfs/stu7283-cadcamproductionstandards.pdf"
    ],
    "part": "prong[5]",
-   "note": "nominal prong width (seat flank median, 47 rays) 1.068 mm"
+   "note": "nominal prong width (seat flank median, 59 rays) 1.058 mm"
   },
   {
    "id": "wall.prong_seat_section_centre",
    "status": "pass",
-   "measured": 1.068,
+   "measured": 1.0582,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -1291,12 +1291,12 @@
     "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
    ],
    "part": "prong[5].seat",
-   "note": "uncut claw width at the seat (seat flank median, 47 rays)"
+   "note": "uncut claw width at the seat (seat flank median, 59 rays)"
   },
   {
    "id": "production.pt_claw_seat_section",
    "status": "pass",
-   "measured": 1.068,
+   "measured": 1.0582,
    "limit": 1.05,
    "cmp": ">=",
    "unit": "mm",
@@ -1306,13 +1306,13 @@
     "https://ecadcam.com/how-to-prepare-a-jewelry-cad-model-for-wax-printing-and-casting-wall-thickness-prongs-and-shrinkage"
    ],
    "part": "prong[5].seat",
-   "note": "Pt950: CAD claw section at the seat (seat flank median, 47 rays)"
+   "note": "Pt950: CAD claw section at the seat (seat flank median, 59 rays)"
   },
   {
    "id": "retention.tip_above_girdle",
    "status": "pass",
    "measured": {
-    "z_max": 14.342,
+    "z_max": 14.219,
     "girdle_top": 13.247
    },
    "limit": "each retaining prong has metal above the measured girdle top",
@@ -1326,7 +1326,7 @@
   {
    "id": "retention.girdle_overlap",
    "status": "pass",
-   "measured": 0.6926,
+   "measured": 0.6619,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "mm",
@@ -1339,7 +1339,7 @@
   {
    "id": "wall.gallery",
    "status": "pass",
-   "measured": 1.15,
+   "measured": 0.813,
    "limit": 0.8,
    "cmp": ">=",
    "unit": "mm",
@@ -1349,7 +1349,7 @@
     "https://www.cooksongold.com/precious-metal-casting/design-guidelines"
    ],
    "part": "gallery",
-   "note": "thinnest local region (1.0 mm cell, facing +x, 52 rays, 10th percentile) at [2.53, 0.59, 10.59]; part-wide p10 1.151 mm"
+   "note": "thinnest local region (1.0 mm cell, facing +y, 60 rays, 10th percentile) at [-0.67, 1.87, 9.6]; part-wide p10 1.000 mm"
   },
   {
    "id": "retention.min_prongs",
@@ -1374,12 +1374,12 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[0]",
-   "note": "sphere fit on 287 local samples"
+   "note": "sphere fit on 288 local samples"
   },
   {
    "id": "bead.min_diameter",
    "status": "pass",
-   "measured": 0.4998,
+   "measured": 0.4997,
    "limit": 0.35,
    "cmp": ">=",
    "unit": "mm",
@@ -1387,7 +1387,7 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[1]",
-   "note": "sphere fit on 279 local samples"
+   "note": "sphere fit on 298 local samples"
   },
   {
    "id": "bead.min_diameter",
@@ -1400,7 +1400,7 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[2]",
-   "note": "sphere fit on 342 local samples"
+   "note": "sphere fit on 327 local samples"
   },
   {
    "id": "bead.min_diameter",
@@ -1413,12 +1413,12 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[3]",
-   "note": "sphere fit on 351 local samples"
+   "note": "sphere fit on 307 local samples"
   },
   {
    "id": "bead.min_diameter",
    "status": "pass",
-   "measured": 0.4998,
+   "measured": 0.4997,
    "limit": 0.35,
    "cmp": ">=",
    "unit": "mm",
@@ -1426,7 +1426,7 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[4]",
-   "note": "sphere fit on 333 local samples"
+   "note": "sphere fit on 336 local samples"
   },
   {
    "id": "bead.min_diameter",
@@ -1439,7 +1439,7 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[5]",
-   "note": "sphere fit on 317 local samples"
+   "note": "sphere fit on 320 local samples"
   },
   {
    "id": "bead.min_diameter",
@@ -1452,7 +1452,7 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[6]",
-   "note": "sphere fit on 329 local samples"
+   "note": "sphere fit on 309 local samples"
   },
   {
    "id": "bead.min_diameter",
@@ -1465,7 +1465,7 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[7]",
-   "note": "sphere fit on 311 local samples"
+   "note": "sphere fit on 287 local samples"
   },
   {
    "id": "bead.min_diameter",
@@ -1478,7 +1478,7 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[8]",
-   "note": "sphere fit on 325 local samples"
+   "note": "sphere fit on 318 local samples"
   },
   {
    "id": "bead.min_diameter",
@@ -1504,12 +1504,12 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[10]",
-   "note": "sphere fit on 327 local samples"
+   "note": "sphere fit on 317 local samples"
   },
   {
    "id": "bead.min_diameter",
    "status": "pass",
-   "measured": 0.4997,
+   "measured": 0.4998,
    "limit": 0.35,
    "cmp": ">=",
    "unit": "mm",
@@ -1517,12 +1517,12 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[11]",
-   "note": "sphere fit on 328 local samples"
+   "note": "sphere fit on 300 local samples"
   },
   {
    "id": "bead.min_diameter",
    "status": "pass",
-   "measured": 0.4997,
+   "measured": 0.4998,
    "limit": 0.35,
    "cmp": ">=",
    "unit": "mm",
@@ -1530,12 +1530,12 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[12]",
-   "note": "sphere fit on 327 local samples"
+   "note": "sphere fit on 372 local samples"
   },
   {
    "id": "bead.min_diameter",
    "status": "pass",
-   "measured": 0.4997,
+   "measured": 0.4998,
    "limit": 0.35,
    "cmp": ">=",
    "unit": "mm",
@@ -1543,7 +1543,7 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[13]",
-   "note": "sphere fit on 326 local samples"
+   "note": "sphere fit on 343 local samples"
   },
   {
    "id": "bead.min_diameter",
@@ -1556,7 +1556,7 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[14]",
-   "note": "sphere fit on 278 local samples"
+   "note": "sphere fit on 284 local samples"
   },
   {
    "id": "bead.min_diameter",
@@ -1569,7 +1569,7 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[15]",
-   "note": "sphere fit on 288 local samples"
+   "note": "sphere fit on 291 local samples"
   },
   {
    "id": "bead.min_diameter",
@@ -1582,32 +1582,6 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[16]",
-   "note": "sphere fit on 348 local samples"
-  },
-  {
-   "id": "bead.min_diameter",
-   "status": "pass",
-   "measured": 0.4997,
-   "limit": 0.35,
-   "cmp": ">=",
-   "unit": "mm",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "bead[17]",
-   "note": "sphere fit on 336 local samples"
-  },
-  {
-   "id": "bead.min_diameter",
-   "status": "pass",
-   "measured": 0.4997,
-   "limit": 0.35,
-   "cmp": ">=",
-   "unit": "mm",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "bead[18]",
    "note": "sphere fit on 326 local samples"
   },
   {
@@ -1620,59 +1594,7 @@
    "source": [
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
-   "part": "bead[19]",
-   "note": "sphere fit on 314 local samples"
-  },
-  {
-   "id": "bead.min_diameter",
-   "status": "pass",
-   "measured": 0.4997,
-   "limit": 0.35,
-   "cmp": ">=",
-   "unit": "mm",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "bead[20]",
-   "note": "sphere fit on 319 local samples"
-  },
-  {
-   "id": "bead.min_diameter",
-   "status": "pass",
-   "measured": 0.4998,
-   "limit": 0.35,
-   "cmp": ">=",
-   "unit": "mm",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "bead[21]",
-   "note": "sphere fit on 285 local samples"
-  },
-  {
-   "id": "bead.min_diameter",
-   "status": "pass",
-   "measured": 0.4997,
-   "limit": 0.35,
-   "cmp": ">=",
-   "unit": "mm",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "bead[22]",
-   "note": "sphere fit on 327 local samples"
-  },
-  {
-   "id": "bead.min_diameter",
-   "status": "pass",
-   "measured": 0.4998,
-   "limit": 0.35,
-   "cmp": ">=",
-   "unit": "mm",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "bead[23]",
+   "part": "bead[17]",
    "note": "sphere fit on 289 local samples"
   },
   {
@@ -1685,20 +1607,33 @@
    "source": [
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
-   "part": "bead[24]",
-   "note": "sphere fit on 346 local samples"
+   "part": "bead[18]",
+   "note": "sphere fit on 321 local samples"
   },
   {
    "id": "bead.min_diameter",
    "status": "pass",
-   "measured": 0.4998,
+   "measured": 0.4997,
    "limit": 0.35,
    "cmp": ">=",
    "unit": "mm",
    "source": [
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
-   "part": "bead[25]",
+   "part": "bead[19]",
+   "note": "sphere fit on 300 local samples"
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.4997,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[20]",
    "note": "sphere fit on 306 local samples"
   },
   {
@@ -1711,8 +1646,73 @@
    "source": [
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
+   "part": "bead[21]",
+   "note": "sphere fit on 289 local samples"
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.4997,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[22]",
+   "note": "sphere fit on 316 local samples"
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.4997,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[23]",
+   "note": "sphere fit on 307 local samples"
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.4998,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[24]",
+   "note": "sphere fit on 319 local samples"
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.4997,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "bead[25]",
+   "note": "sphere fit on 308 local samples"
+  },
+  {
+   "id": "bead.min_diameter",
+   "status": "pass",
+   "measured": 0.4997,
+   "limit": 0.35,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
    "part": "bead[26]",
-   "note": "sphere fit on 352 local samples"
+   "note": "sphere fit on 371 local samples"
   },
   {
    "id": "bead.min_diameter",
@@ -1725,48 +1725,12 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "bead[27]",
-   "note": "sphere fit on 320 local samples"
+   "note": "sphere fit on 325 local samples"
   },
   {
    "id": "stones.min_spacing",
    "status": "pass",
-   "measured": 0.2487,
-   "limit": 0.15,
-   "cmp": ">=",
-   "unit": "mm",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "pave_stone[4]|pave_stone[5]"
-  },
-  {
-   "id": "stones.min_spacing",
-   "status": "pass",
-   "measured": 0.2487,
-   "limit": 0.15,
-   "cmp": ">=",
-   "unit": "mm",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "pave_stone[10]|pave_stone[11]"
-  },
-  {
-   "id": "stones.min_spacing",
-   "status": "pass",
-   "measured": 0.252,
-   "limit": 0.15,
-   "cmp": ">=",
-   "unit": "mm",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "pave_stone[9]|pave_stone[10]"
-  },
-  {
-   "id": "stones.min_spacing",
-   "status": "pass",
-   "measured": 0.252,
+   "measured": 0.2482,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "mm",
@@ -1778,31 +1742,43 @@
   {
    "id": "stones.min_spacing",
    "status": "pass",
-   "measured": 0.2527,
+   "measured": 0.2482,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "mm",
    "source": [
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
-   "part": "pave_stone[8]|pave_stone[9]"
+   "part": "pave_stone[9]|pave_stone[10]"
   },
   {
    "id": "stones.min_spacing",
    "status": "pass",
-   "measured": 0.2527,
+   "measured": 0.2485,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "mm",
    "source": [
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
-   "part": "pave_stone[2]|pave_stone[3]"
+   "part": "pave_stone[10]|pave_stone[11]"
   },
   {
    "id": "stones.min_spacing",
    "status": "pass",
-   "measured": 0.2531,
+   "measured": 0.2485,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[4]|pave_stone[5]"
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.2494,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "mm",
@@ -1814,7 +1790,7 @@
   {
    "id": "stones.min_spacing",
    "status": "pass",
-   "measured": 0.2531,
+   "measured": 0.2494,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "mm",
@@ -1826,19 +1802,7 @@
   {
    "id": "stones.min_spacing",
    "status": "pass",
-   "measured": 0.2564,
-   "limit": 0.15,
-   "cmp": ">=",
-   "unit": "mm",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "pave_stone[0]|pave_stone[1]"
-  },
-  {
-   "id": "stones.min_spacing",
-   "status": "pass",
-   "measured": 0.2564,
+   "measured": 0.2501,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "mm",
@@ -1850,19 +1814,43 @@
   {
    "id": "stones.min_spacing",
    "status": "pass",
-   "measured": 1.7884,
+   "measured": 0.2501,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "mm",
    "source": [
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
-   "part": "stone[0]|pave_stone[0]"
+   "part": "pave_stone[0]|pave_stone[1]"
   },
   {
    "id": "stones.min_spacing",
    "status": "pass",
-   "measured": 1.7884,
+   "measured": 0.2513,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[8]|pave_stone[9]"
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 0.2513,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[2]|pave_stone[3]"
+  },
+  {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 2.1049,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "mm",
@@ -1872,9 +1860,21 @@
    "part": "stone[0]|pave_stone[6]"
   },
   {
+   "id": "stones.min_spacing",
+   "status": "pass",
+   "measured": 2.1049,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "stone[0]|pave_stone[0]"
+  },
+  {
    "id": "melee.girdle_below_surface",
    "status": "pass",
-   "measured": 0.0971,
+   "measured": 0.0956,
    "limit": 0.0,
    "cmp": ">=",
    "unit": "mm",
@@ -1887,7 +1887,7 @@
   {
    "id": "melee.seat_floor",
    "status": "pass",
-   "measured": 1.7046,
+   "measured": 1.1507,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -1899,7 +1899,7 @@
   {
    "id": "melee.girdle_overlap",
    "status": "pass",
-   "measured": 0.1747,
+   "measured": 0.1732,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "fraction of claw diameter",
@@ -1908,7 +1908,7 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "pave_stone[0]",
-   "note": "claws: {bead[0]: 0.188 mm, bead[1]: 0.188 mm, bead[2]: 0.087 mm, bead[3]: 0.087 mm}"
+   "note": "claws: {bead[0]: 0.183 mm, bead[1]: 0.183 mm, bead[2]: 0.087 mm, bead[3]: 0.087 mm}"
   },
   {
    "id": "retention.min_prongs",
@@ -1926,7 +1926,7 @@
   {
    "id": "melee.outside_wall",
    "status": "pass",
-   "measured": 0.5759,
+   "measured": 0.6055,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -1938,7 +1938,7 @@
   {
    "id": "melee.girdle_below_surface",
    "status": "pass",
-   "measured": 0.0971,
+   "measured": 0.0956,
    "limit": 0.0,
    "cmp": ">=",
    "unit": "mm",
@@ -1951,7 +1951,7 @@
   {
    "id": "melee.seat_floor",
    "status": "pass",
-   "measured": 1.7046,
+   "measured": 1.1507,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -1963,7 +1963,7 @@
   {
    "id": "melee.girdle_overlap",
    "status": "pass",
-   "measured": 0.1746,
+   "measured": 0.1732,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "fraction of claw diameter",
@@ -1972,7 +1972,7 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "pave_stone[6]",
-   "note": "claws: {bead[14]: 0.188 mm, bead[15]: 0.188 mm, bead[16]: 0.087 mm, bead[17]: 0.087 mm}"
+   "note": "claws: {bead[14]: 0.183 mm, bead[15]: 0.183 mm, bead[16]: 0.087 mm, bead[17]: 0.087 mm}"
   },
   {
    "id": "retention.min_prongs",
@@ -1990,7 +1990,7 @@
   {
    "id": "melee.outside_wall",
    "status": "pass",
-   "measured": 0.5759,
+   "measured": 0.6055,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2002,7 +2002,7 @@
   {
    "id": "melee.girdle_below_surface",
    "status": "pass",
-   "measured": 0.0873,
+   "measured": 0.089,
    "limit": 0.0,
    "cmp": ">=",
    "unit": "mm",
@@ -2015,7 +2015,7 @@
   {
    "id": "melee.seat_floor",
    "status": "pass",
-   "measured": 1.4415,
+   "measured": 1.0203,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2027,7 +2027,7 @@
   {
    "id": "melee.girdle_overlap",
    "status": "pass",
-   "measured": 0.1714,
+   "measured": 0.1723,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "fraction of claw diameter",
@@ -2054,7 +2054,7 @@
   {
    "id": "melee.outside_wall",
    "status": "pass",
-   "measured": 0.617,
+   "measured": 0.6625,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2066,7 +2066,7 @@
   {
    "id": "melee.girdle_below_surface",
    "status": "pass",
-   "measured": 0.0873,
+   "measured": 0.089,
    "limit": 0.0,
    "cmp": ">=",
    "unit": "mm",
@@ -2079,7 +2079,7 @@
   {
    "id": "melee.seat_floor",
    "status": "pass",
-   "measured": 1.4415,
+   "measured": 1.0203,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2091,7 +2091,7 @@
   {
    "id": "melee.girdle_overlap",
    "status": "pass",
-   "measured": 0.1713,
+   "measured": 0.1724,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "fraction of claw diameter",
@@ -2118,7 +2118,7 @@
   {
    "id": "melee.outside_wall",
    "status": "pass",
-   "measured": 0.617,
+   "measured": 0.6625,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2130,71 +2130,7 @@
   {
    "id": "melee.girdle_below_surface",
    "status": "pass",
-   "measured": 0.0878,
-   "limit": 0.0,
-   "cmp": ">=",
-   "unit": "mm",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "pave_stone[8]",
-   "note": "32/32 rays hit metal"
-  },
-  {
-   "id": "melee.seat_floor",
-   "status": "pass",
-   "measured": 1.2793,
-   "limit": 0.4,
-   "cmp": ">=",
-   "unit": "mm",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "pave_stone[8]"
-  },
-  {
-   "id": "melee.girdle_overlap",
-   "status": "pass",
-   "measured": 0.171,
-   "limit": 0.15,
-   "cmp": ">=",
-   "unit": "fraction of claw diameter",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf",
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "pave_stone[8]",
-   "note": "claws: {bead[18]: 0.085 mm, bead[19]: 0.085 mm, bead[20]: 0.086 mm, bead[21]: 0.086 mm}"
-  },
-  {
-   "id": "retention.min_prongs",
-   "status": "pass",
-   "measured": 4.0,
-   "limit": 3,
-   "cmp": ">=",
-   "unit": "prongs",
-   "source": [
-    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
-   ],
-   "part": "pave_stone[8]",
-   "note": "retaining: ['bead[18]', 'bead[19]', 'bead[20]', 'bead[21]']"
-  },
-  {
-   "id": "melee.outside_wall",
-   "status": "pass",
-   "measured": 0.6748,
-   "limit": 0.4,
-   "cmp": ">=",
-   "unit": "mm",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "pave_stone[8]"
-  },
-  {
-   "id": "melee.girdle_below_surface",
-   "status": "pass",
-   "measured": 0.0878,
+   "measured": 0.0896,
    "limit": 0.0,
    "cmp": ">=",
    "unit": "mm",
@@ -2207,7 +2143,7 @@
   {
    "id": "melee.seat_floor",
    "status": "pass",
-   "measured": 1.2793,
+   "measured": 0.9365,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2219,7 +2155,7 @@
   {
    "id": "melee.girdle_overlap",
    "status": "pass",
-   "measured": 0.1711,
+   "measured": 0.1715,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "fraction of claw diameter",
@@ -2228,7 +2164,7 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "pave_stone[2]",
-   "note": "claws: {bead[4]: 0.085 mm, bead[5]: 0.085 mm, bead[6]: 0.086 mm, bead[7]: 0.086 mm}"
+   "note": "claws: {bead[4]: 0.086 mm, bead[5]: 0.086 mm, bead[6]: 0.086 mm, bead[7]: 0.086 mm}"
   },
   {
    "id": "retention.min_prongs",
@@ -2246,7 +2182,7 @@
   {
    "id": "melee.outside_wall",
    "status": "pass",
-   "measured": 0.6748,
+   "measured": 0.7159,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2258,7 +2194,71 @@
   {
    "id": "melee.girdle_below_surface",
    "status": "pass",
-   "measured": 0.0935,
+   "measured": 0.0896,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[8]",
+   "note": "32/32 rays hit metal"
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 0.9365,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[8]"
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.1715,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[8]",
+   "note": "claws: {bead[18]: 0.086 mm, bead[19]: 0.086 mm, bead[20]: 0.086 mm, bead[21]: 0.086 mm}"
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 4.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "pave_stone[8]",
+   "note": "retaining: ['bead[18]', 'bead[19]', 'bead[20]', 'bead[21]']"
+  },
+  {
+   "id": "melee.outside_wall",
+   "status": "pass",
+   "measured": 0.7158,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[8]"
+  },
+  {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.092,
    "limit": 0.0,
    "cmp": ">=",
    "unit": "mm",
@@ -2271,7 +2271,7 @@
   {
    "id": "melee.seat_floor",
    "status": "pass",
-   "measured": 1.171,
+   "measured": 0.8864,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2283,7 +2283,7 @@
   {
    "id": "melee.girdle_overlap",
    "status": "pass",
-   "measured": 0.1702,
+   "measured": 0.1706,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "fraction of claw diameter",
@@ -2292,7 +2292,7 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "pave_stone[9]",
-   "note": "claws: {bead[20]: 0.085 mm, bead[21]: 0.085 mm, bead[22]: 0.085 mm, bead[23]: 0.085 mm}"
+   "note": "claws: {bead[20]: 0.085 mm, bead[21]: 0.085 mm, bead[22]: 0.086 mm, bead[23]: 0.086 mm}"
   },
   {
    "id": "retention.min_prongs",
@@ -2310,7 +2310,7 @@
   {
    "id": "melee.outside_wall",
    "status": "pass",
-   "measured": 0.736,
+   "measured": 0.7593,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2322,7 +2322,7 @@
   {
    "id": "melee.girdle_below_surface",
    "status": "pass",
-   "measured": 0.0935,
+   "measured": 0.092,
    "limit": 0.0,
    "cmp": ">=",
    "unit": "mm",
@@ -2335,7 +2335,7 @@
   {
    "id": "melee.seat_floor",
    "status": "pass",
-   "measured": 1.171,
+   "measured": 0.8864,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2347,7 +2347,7 @@
   {
    "id": "melee.girdle_overlap",
    "status": "pass",
-   "measured": 0.1703,
+   "measured": 0.1706,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "fraction of claw diameter",
@@ -2356,7 +2356,7 @@
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
    "part": "pave_stone[3]",
-   "note": "claws: {bead[6]: 0.085 mm, bead[7]: 0.085 mm, bead[8]: 0.085 mm, bead[9]: 0.085 mm}"
+   "note": "claws: {bead[6]: 0.085 mm, bead[7]: 0.085 mm, bead[8]: 0.086 mm, bead[9]: 0.086 mm}"
   },
   {
    "id": "retention.min_prongs",
@@ -2374,7 +2374,7 @@
   {
    "id": "melee.outside_wall",
    "status": "pass",
-   "measured": 0.7269,
+   "measured": 0.7427,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2386,7 +2386,7 @@
   {
    "id": "melee.girdle_below_surface",
    "status": "pass",
-   "measured": 0.0842,
+   "measured": 0.0874,
    "limit": 0.0,
    "cmp": ">=",
    "unit": "mm",
@@ -2399,7 +2399,7 @@
   {
    "id": "melee.seat_floor",
    "status": "pass",
-   "measured": 1.1486,
+   "measured": 0.871,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2411,7 +2411,7 @@
   {
    "id": "melee.girdle_overlap",
    "status": "pass",
-   "measured": 0.17,
+   "measured": 0.1702,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "fraction of claw diameter",
@@ -2438,7 +2438,7 @@
   {
    "id": "melee.outside_wall",
    "status": "pass",
-   "measured": 0.7654,
+   "measured": 0.7927,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2450,7 +2450,7 @@
   {
    "id": "melee.girdle_below_surface",
    "status": "pass",
-   "measured": 0.0842,
+   "measured": 0.0863,
    "limit": 0.0,
    "cmp": ">=",
    "unit": "mm",
@@ -2463,7 +2463,7 @@
   {
    "id": "melee.seat_floor",
    "status": "pass",
-   "measured": 1.1486,
+   "measured": 0.871,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2475,7 +2475,7 @@
   {
    "id": "melee.girdle_overlap",
    "status": "pass",
-   "measured": 0.1701,
+   "measured": 0.1702,
    "limit": 0.15,
    "cmp": ">=",
    "unit": "fraction of claw diameter",
@@ -2502,7 +2502,7 @@
   {
    "id": "melee.outside_wall",
    "status": "pass",
-   "measured": 0.7654,
+   "measured": 0.7927,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2514,71 +2514,7 @@
   {
    "id": "melee.girdle_below_surface",
    "status": "pass",
-   "measured": 0.0834,
-   "limit": 0.0,
-   "cmp": ">=",
-   "unit": "mm",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "pave_stone[11]",
-   "note": "32/32 rays hit metal"
-  },
-  {
-   "id": "melee.seat_floor",
-   "status": "pass",
-   "measured": 1.133,
-   "limit": 0.4,
-   "cmp": ">=",
-   "unit": "mm",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "pave_stone[11]"
-  },
-  {
-   "id": "melee.girdle_overlap",
-   "status": "pass",
-   "measured": 0.1692,
-   "limit": 0.15,
-   "cmp": ">=",
-   "unit": "fraction of claw diameter",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf",
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "pave_stone[11]",
-   "note": "claws: {bead[24]: 0.085 mm, bead[25]: 0.085 mm, bead[26]: 0.085 mm, bead[27]: 0.085 mm}"
-  },
-  {
-   "id": "retention.min_prongs",
-   "status": "pass",
-   "measured": 4.0,
-   "limit": 3,
-   "cmp": ">=",
-   "unit": "prongs",
-   "source": [
-    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
-   ],
-   "part": "pave_stone[11]",
-   "note": "retaining: ['bead[24]', 'bead[25]', 'bead[26]', 'bead[27]']"
-  },
-  {
-   "id": "melee.outside_wall",
-   "status": "pass",
-   "measured": 0.7915,
-   "limit": 0.4,
-   "cmp": ">=",
-   "unit": "mm",
-   "source": [
-    "https://assets.stullercloud.com/das/118331137.pdf"
-   ],
-   "part": "pave_stone[11]"
-  },
-  {
-   "id": "melee.girdle_below_surface",
-   "status": "pass",
-   "measured": 0.0834,
+   "measured": 0.0877,
    "limit": 0.0,
    "cmp": ">=",
    "unit": "mm",
@@ -2591,7 +2527,7 @@
   {
    "id": "melee.seat_floor",
    "status": "pass",
-   "measured": 1.133,
+   "measured": 0.8684,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2630,7 +2566,7 @@
   {
    "id": "melee.outside_wall",
    "status": "pass",
-   "measured": 0.7784,
+   "measured": 0.8077,
    "limit": 0.4,
    "cmp": ">=",
    "unit": "mm",
@@ -2640,9 +2576,73 @@
    "part": "pave_stone[5]"
   },
   {
+   "id": "melee.girdle_below_surface",
+   "status": "pass",
+   "measured": 0.0877,
+   "limit": 0.0,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[11]",
+   "note": "32/32 rays hit metal"
+  },
+  {
+   "id": "melee.seat_floor",
+   "status": "pass",
+   "measured": 0.8684,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[11]"
+  },
+  {
+   "id": "melee.girdle_overlap",
+   "status": "pass",
+   "measured": 0.1693,
+   "limit": 0.15,
+   "cmp": ">=",
+   "unit": "fraction of claw diameter",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf",
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[11]",
+   "note": "claws: {bead[24]: 0.085 mm, bead[25]: 0.085 mm, bead[26]: 0.085 mm, bead[27]: 0.085 mm}"
+  },
+  {
+   "id": "retention.min_prongs",
+   "status": "pass",
+   "measured": 4.0,
+   "limit": 3,
+   "cmp": ">=",
+   "unit": "prongs",
+   "source": [
+    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+   ],
+   "part": "pave_stone[11]",
+   "note": "retaining: ['bead[24]', 'bead[25]', 'bead[26]', 'bead[27]']"
+  },
+  {
+   "id": "melee.outside_wall",
+   "status": "pass",
+   "measured": 0.8077,
+   "limit": 0.4,
+   "cmp": ">=",
+   "unit": "mm",
+   "source": [
+    "https://assets.stullercloud.com/das/118331137.pdf"
+   ],
+   "part": "pave_stone[11]"
+  },
+  {
    "id": "shank.min_width",
    "status": "pass",
-   "measured": 1.8027,
+   "measured": 1.803,
    "limit": 1.5,
    "cmp": ">=",
    "unit": "mm",
@@ -2666,7 +2666,7 @@
   {
    "id": "shank.bridge_height",
    "status": "pass",
-   "measured": 1.5167,
+   "measured": 1.5171,
    "limit": 1.0,
    "cmp": ">=",
    "unit": "mm",
@@ -2685,12 +2685,12 @@
    "source": [
     "https://assets.stullercloud.com/das/118331137.pdf"
    ],
-   "note": "narrowest: 0.519 mm from shank at [7.4, 0.11, 6.27]; 0.519 mm from shank at [-7.11, -0.1, 6.01]; 0.519 mm from cathedral[0] at [6.97, 0.05, 6.54]"
+   "note": "narrowest: 0.0 mm from gallery at [0.08, 1.08, 9.43]; 0.011 mm from gallery at [0.22, 1.06, 9.46]; 0.498 mm from prong[2] at [-2.16, 0.65, 10.11]"
   },
   {
    "id": "production.post_polish_wall",
    "status": "pass",
-   "measured": 0.647,
+   "measured": 0.609,
    "limit": 0.5,
    "cmp": ">=",
    "unit": "mm",
@@ -2700,7 +2700,7 @@
     "https://www.materialise.com/en/academy/industrial/design-am/gold"
    ],
    "part": "prong[2].tip",
-   "note": "thinnest measured wall 0.847 mm (wall.prong_tip) minus 0.1 mm polished off each face",
+   "note": "thinnest measured wall 0.809 mm (wall.prong_tip) minus 0.1 mm polished off each face",
    "pending_ratification": true
   },
   {
@@ -2732,8 +2732,8 @@
   }
  ],
  "measured": {
-  "volume_mm3": 255.06,
-  "weight_g": 5.46,
+  "volume_mm3": 231.93,
+  "weight_g": 4.96,
   "metal_density": 21.4,
   "inner_diameter_mm": 16.201,
   "inner_circumference_mm": 50.9,
@@ -2788,1194 +2788,1326 @@
    "method": "nearest exposed part surface",
    "spacing_mm": 0.05,
    "exposed_fraction": {
-    "shank": 0.929,
-    "cathedral[0]": 0.801,
-    "cathedral[1]": 0.799,
-    "prong[0]": 0.904,
-    "prong[1]": 0.904,
-    "prong[2]": 0.905,
-    "prong[3]": 0.902,
-    "prong[4]": 0.905,
-    "prong[5]": 0.906,
-    "gallery": 0.744,
-    "bead[0]": 0.321,
-    "bead[1]": 0.292,
-    "bead[2]": 0.397,
+    "shank": 0.938,
+    "cathedral[0]": 0.772,
+    "cathedral[1]": 0.774,
+    "prong[0]": 0.925,
+    "prong[1]": 0.929,
+    "prong[2]": 0.925,
+    "prong[3]": 0.925,
+    "prong[4]": 0.928,
+    "prong[5]": 0.925,
+    "gallery": 0.497,
+    "bead[0]": 0.359,
+    "bead[1]": 0.285,
+    "bead[2]": 0.394,
     "bead[3]": 0.349,
     "bead[4]": 0.391,
-    "bead[5]": 0.343,
+    "bead[5]": 0.349,
     "bead[6]": 0.381,
     "bead[7]": 0.333,
-    "bead[8]": 0.381,
-    "bead[9]": 0.343,
-    "bead[10]": 0.397,
-    "bead[11]": 0.356,
-    "bead[12]": 0.378,
-    "bead[13]": 0.324,
-    "bead[14]": 0.324,
-    "bead[15]": 0.295,
-    "bead[16]": 0.401,
-    "bead[17]": 0.362,
-    "bead[18]": 0.388,
-    "bead[19]": 0.356,
-    "bead[20]": 0.388,
-    "bead[21]": 0.349,
-    "bead[22]": 0.381,
+    "bead[8]": 0.378,
+    "bead[9]": 0.356,
+    "bead[10]": 0.388,
+    "bead[11]": 0.353,
+    "bead[12]": 0.362,
+    "bead[13]": 0.321,
+    "bead[14]": 0.356,
+    "bead[15]": 0.308,
+    "bead[16]": 0.397,
+    "bead[17]": 0.34,
+    "bead[18]": 0.394,
+    "bead[19]": 0.353,
+    "bead[20]": 0.378,
+    "bead[21]": 0.346,
+    "bead[22]": 0.385,
     "bead[23]": 0.362,
     "bead[24]": 0.385,
-    "bead[25]": 0.365,
-    "bead[26]": 0.378,
-    "bead[27]": 0.321
+    "bead[25]": 0.343,
+    "bead[26]": 0.385,
+    "bead[27]": 0.317
    }
   },
   "prong_sections": {
    "prong[0]": {
-    "tip_min_width": 0.827,
-    "seat_min_width": 1.008,
-    "shaft_min_width": 1.016,
-    "base_width": 1.024,
-    "point_width": 0.789,
-    "length_mm": 4.706,
+    "tip_min_width": 0.809,
+    "seat_min_width": 0.929,
+    "shaft_min_width": 1.027,
+    "base_width": 1.162,
+    "point_width": 0.756,
+    "length_mm": 5.37,
     "stations": [
      [
-      0.25,
-      10.924,
-      1.084,
-      2.787
-     ],
-     [
       0.4,
-      11.044,
-      1.065,
-      1.48
+      10.396,
+      1.162,
+      1.334
      ],
      [
       0.55,
-      11.16,
-      1.022,
-      1.136
+      10.491,
+      1.172,
+      1.335
      ],
      [
       0.7,
-      11.261,
-      1.024,
-      1.138
+      10.589,
+      1.128,
+      1.267
      ],
      [
       0.85,
-      11.359,
-      1.025,
-      1.137
+      10.688,
+      1.078,
+      1.217
      ],
      [
       1.0,
-      11.449,
-      1.016,
-      1.136
+      10.789,
+      1.045,
+      1.188
      ],
      [
       1.15,
-      11.538,
-      1.028,
-      1.139
-     ],
-     [
-      1.3,
-      11.625,
-      1.03,
-      1.142
-     ],
-     [
-      1.45,
-      11.712,
-      1.032,
-      1.144
-     ],
-     [
-      1.6,
-      11.804,
-      1.026,
-      1.146
-     ],
-     [
-      1.75,
-      11.898,
-      1.035,
-      1.15
-     ],
-     [
-      1.9,
-      12.002,
-      1.033,
-      1.151
-     ],
-     [
-      2.05,
-      12.113,
-      1.042,
-      1.162
-     ],
-     [
-      2.2,
-      12.239,
-      1.044,
-      1.158
-     ],
-     [
-      2.35,
-      12.372,
-      1.051,
+      10.889,
+      1.031,
       1.176
      ],
      [
+      1.3,
+      10.99,
+      1.027,
+      1.173
+     ],
+     [
+      1.45,
+      11.088,
+      1.028,
+      1.174
+     ],
+     [
+      1.6,
+      11.184,
+      1.03,
+      1.176
+     ],
+     [
+      1.75,
+      11.279,
+      1.032,
+      1.179
+     ],
+     [
+      1.9,
+      11.374,
+      1.034,
+      1.181
+     ],
+     [
+      2.05,
+      11.469,
+      1.037,
+      1.184
+     ],
+     [
+      2.2,
+      11.568,
+      1.039,
+      1.186
+     ],
+     [
+      2.35,
+      11.672,
+      1.042,
+      1.189
+     ],
+     [
       2.5,
-      12.519,
-      1.049,
-      1.165
+      11.783,
+      1.044,
+      1.192
      ],
      [
       2.65,
-      12.667,
-      1.05,
-      1.166
+      11.905,
+      1.047,
+      1.195
      ],
      [
       2.8,
-      12.817,
-      1.052,
-      1.165
+      12.039,
+      1.049,
+      1.198
      ],
      [
       2.95,
-      12.967,
+      12.183,
       1.052,
-      1.124
+      1.201
      ],
      [
       3.1,
-      13.117,
-      1.008,
-      1.081
+      12.333,
+      1.054,
+      1.204
      ],
      [
       3.25,
-      13.266,
-      0.99,
-      1.071
+      12.482,
+      1.056,
+      1.206
      ],
      [
       3.4,
-      13.41,
-      0.966,
-      1.039
+      12.632,
+      1.058,
+      1.208
      ],
      [
       3.55,
-      13.54,
-      0.95,
-      0.996
+      12.782,
+      1.059,
+      1.209
      ],
      [
       3.7,
-      13.65,
-      0.943,
-      0.99
+      12.932,
+      1.058,
+      1.209
      ],
      [
       3.85,
-      13.736,
-      0.936,
-      0.989
+      13.082,
+      0.944,
+      1.197
      ],
      [
       4.0,
-      13.812,
-      0.899,
-      0.944
+      13.232,
+      0.929,
+      1.172
      ],
      [
       4.15,
-      13.888,
-      0.827,
-      0.861
+      13.378,
+      0.899,
+      1.112
      ],
      [
       4.3,
-      13.963,
-      0.789,
-      0.824
+      13.51,
+      0.889,
+      1.05
      ],
      [
       4.45,
-      14.039,
-      0.703,
-      0.73
+      13.621,
+      0.875,
+      1.01
      ],
      [
       4.6,
-      14.114,
-      0.486,
-      0.504
+      13.71,
+      0.853,
+      0.99
+     ],
+     [
+      4.75,
+      13.78,
+      0.809,
+      0.971
+     ],
+     [
+      4.9,
+      13.829,
+      0.756,
+      0.947
+     ],
+     [
+      5.05,
+      13.876,
+      0.675,
+      0.862
+     ],
+     [
+      5.2,
+      13.922,
+      0.551,
+      0.684
      ]
     ]
    },
    "prong[1]": {
-    "tip_min_width": 0.827,
-    "seat_min_width": 1.008,
-    "shaft_min_width": 1.02,
-    "base_width": 1.022,
-    "point_width": 0.789,
-    "length_mm": 4.706,
+    "tip_min_width": 0.809,
+    "seat_min_width": 0.927,
+    "shaft_min_width": 1.027,
+    "base_width": 1.162,
+    "point_width": 0.756,
+    "length_mm": 5.37,
     "stations": [
      [
+      0.1,
+      10.199,
+      1.124,
+      2.453
+     ],
+     [
       0.25,
-      10.924,
-      1.084,
-      2.787
+      10.299,
+      1.092,
+      1.803
      ],
      [
       0.4,
-      11.044,
-      1.065,
-      1.48
+      10.396,
+      1.162,
+      1.334
      ],
      [
       0.55,
-      11.16,
-      1.02,
-      1.137
+      10.491,
+      1.172,
+      1.335
      ],
      [
       0.7,
-      11.261,
-      1.022,
-      1.139
+      10.589,
+      1.128,
+      1.267
      ],
      [
       0.85,
-      11.359,
-      1.026,
-      1.136
+      10.688,
+      1.078,
+      1.217
      ],
      [
       1.0,
-      11.449,
-      1.022,
-      1.137
+      10.789,
+      1.045,
+      1.188
      ],
      [
       1.15,
-      11.538,
-      1.028,
-      1.139
-     ],
-     [
-      1.3,
-      11.625,
-      1.03,
-      1.142
-     ],
-     [
-      1.45,
-      11.712,
-      1.032,
-      1.144
-     ],
-     [
-      1.6,
-      11.804,
-      1.03,
-      1.146
-     ],
-     [
-      1.75,
-      11.898,
-      1.033,
-      1.15
-     ],
-     [
-      1.9,
-      12.002,
-      1.033,
-      1.151
-     ],
-     [
-      2.05,
-      12.113,
-      1.042,
-      1.162
-     ],
-     [
-      2.2,
-      12.239,
-      1.044,
-      1.158
-     ],
-     [
-      2.35,
-      12.372,
-      1.052,
+      10.889,
+      1.031,
       1.176
      ],
      [
+      1.3,
+      10.99,
+      1.027,
+      1.173
+     ],
+     [
+      1.45,
+      11.088,
+      1.028,
+      1.174
+     ],
+     [
+      1.6,
+      11.184,
+      1.03,
+      1.176
+     ],
+     [
+      1.75,
+      11.279,
+      1.032,
+      1.179
+     ],
+     [
+      1.9,
+      11.374,
+      1.034,
+      1.181
+     ],
+     [
+      2.05,
+      11.469,
+      1.037,
+      1.184
+     ],
+     [
+      2.2,
+      11.568,
+      1.039,
+      1.186
+     ],
+     [
+      2.35,
+      11.672,
+      1.042,
+      1.189
+     ],
+     [
       2.5,
-      12.519,
-      1.049,
-      1.165
+      11.783,
+      1.044,
+      1.192
      ],
      [
       2.65,
-      12.667,
-      1.05,
-      1.166
+      11.905,
+      1.047,
+      1.195
      ],
      [
       2.8,
-      12.817,
-      1.052,
-      1.165
+      12.039,
+      1.049,
+      1.198
      ],
      [
       2.95,
-      12.967,
+      12.183,
       1.052,
-      1.124
+      1.201
      ],
      [
       3.1,
-      13.117,
-      1.008,
-      1.081
+      12.333,
+      1.054,
+      1.204
      ],
      [
       3.25,
-      13.266,
-      0.989,
-      1.071
+      12.482,
+      1.056,
+      1.206
      ],
      [
       3.4,
-      13.41,
-      0.963,
-      1.039
+      12.632,
+      1.058,
+      1.208
      ],
      [
       3.55,
-      13.54,
-      0.95,
-      0.996
+      12.782,
+      1.059,
+      1.209
      ],
      [
       3.7,
-      13.65,
-      0.942,
-      0.99
+      12.932,
+      1.058,
+      1.209
      ],
      [
       3.85,
-      13.736,
-      0.936,
-      0.989
+      13.082,
+      0.944,
+      1.197
      ],
      [
       4.0,
-      13.812,
-      0.899,
-      0.944
+      13.232,
+      0.927,
+      1.172
      ],
      [
       4.15,
-      13.888,
-      0.827,
-      0.861
+      13.378,
+      0.895,
+      1.112
      ],
      [
       4.3,
-      13.963,
-      0.789,
-      0.824
+      13.51,
+      0.889,
+      1.05
      ],
      [
       4.45,
-      14.039,
-      0.703,
-      0.73
+      13.621,
+      0.875,
+      1.01
      ],
      [
       4.6,
-      14.114,
-      0.486,
-      0.504
+      13.71,
+      0.853,
+      0.99
+     ],
+     [
+      4.75,
+      13.78,
+      0.809,
+      0.971
+     ],
+     [
+      4.9,
+      13.829,
+      0.756,
+      0.947
+     ],
+     [
+      5.05,
+      13.876,
+      0.675,
+      0.862
+     ],
+     [
+      5.2,
+      13.922,
+      0.551,
+      0.684
      ]
     ]
    },
    "prong[2]": {
-    "tip_min_width": 0.83,
-    "seat_min_width": 1.008,
-    "shaft_min_width": 1.016,
-    "base_width": 1.023,
-    "point_width": 0.789,
-    "length_mm": 4.706,
+    "tip_min_width": 0.809,
+    "seat_min_width": 0.929,
+    "shaft_min_width": 1.027,
+    "base_width": 1.162,
+    "point_width": 0.756,
+    "length_mm": 5.37,
     "stations": [
      [
-      0.25,
-      10.924,
-      1.084,
-      2.787
-     ],
-     [
       0.4,
-      11.044,
-      1.065,
-      1.48
+      10.396,
+      1.162,
+      1.334
      ],
      [
       0.55,
-      11.16,
-      1.021,
-      1.137
+      10.491,
+      1.172,
+      1.335
      ],
      [
       0.7,
-      11.261,
-      1.023,
-      1.139
+      10.589,
+      1.128,
+      1.267
      ],
      [
       0.85,
-      11.359,
-      1.025,
-      1.136
+      10.688,
+      1.078,
+      1.217
      ],
      [
       1.0,
-      11.449,
-      1.016,
-      1.136
+      10.789,
+      1.045,
+      1.188
      ],
      [
       1.15,
-      11.538,
-      1.028,
-      1.139
-     ],
-     [
-      1.3,
-      11.625,
-      1.03,
-      1.142
-     ],
-     [
-      1.45,
-      11.712,
-      1.032,
-      1.144
-     ],
-     [
-      1.6,
-      11.804,
-      1.026,
-      1.146
-     ],
-     [
-      1.75,
-      11.898,
-      1.034,
-      1.15
-     ],
-     [
-      1.9,
-      12.002,
-      1.033,
-      1.151
-     ],
-     [
-      2.05,
-      12.113,
-      1.042,
-      1.162
-     ],
-     [
-      2.2,
-      12.239,
-      1.044,
-      1.158
-     ],
-     [
-      2.35,
-      12.372,
-      1.052,
+      10.889,
+      1.031,
       1.176
      ],
      [
+      1.3,
+      10.99,
+      1.027,
+      1.173
+     ],
+     [
+      1.45,
+      11.088,
+      1.028,
+      1.174
+     ],
+     [
+      1.6,
+      11.184,
+      1.03,
+      1.176
+     ],
+     [
+      1.75,
+      11.279,
+      1.032,
+      1.179
+     ],
+     [
+      1.9,
+      11.374,
+      1.034,
+      1.181
+     ],
+     [
+      2.05,
+      11.469,
+      1.037,
+      1.184
+     ],
+     [
+      2.2,
+      11.568,
+      1.039,
+      1.186
+     ],
+     [
+      2.35,
+      11.672,
+      1.042,
+      1.189
+     ],
+     [
       2.5,
-      12.519,
-      1.049,
-      1.165
+      11.783,
+      1.044,
+      1.192
      ],
      [
       2.65,
-      12.667,
-      1.05,
-      1.166
+      11.905,
+      1.047,
+      1.195
      ],
      [
       2.8,
-      12.817,
-      1.052,
-      1.165
+      12.039,
+      1.049,
+      1.198
      ],
      [
       2.95,
-      12.967,
+      12.183,
       1.052,
-      1.124
+      1.201
      ],
      [
       3.1,
-      13.117,
-      1.008,
-      1.081
+      12.333,
+      1.054,
+      1.204
      ],
      [
       3.25,
-      13.266,
-      0.99,
-      1.071
+      12.482,
+      1.056,
+      1.206
      ],
      [
       3.4,
-      13.41,
-      0.966,
-      1.039
+      12.632,
+      1.058,
+      1.208
      ],
      [
       3.55,
-      13.54,
-      0.95,
-      0.996
+      12.782,
+      1.059,
+      1.209
      ],
      [
       3.7,
-      13.65,
-      0.943,
-      0.99
+      12.932,
+      1.058,
+      1.209
      ],
      [
       3.85,
-      13.736,
-      0.936,
-      0.989
+      13.082,
+      0.944,
+      1.197
      ],
      [
       4.0,
-      13.812,
-      0.898,
-      0.943
+      13.232,
+      0.929,
+      1.172
      ],
      [
       4.15,
-      13.888,
-      0.83,
-      0.861
+      13.378,
+      0.899,
+      1.112
      ],
      [
       4.3,
-      13.963,
-      0.789,
-      0.824
+      13.51,
+      0.889,
+      1.05
      ],
      [
       4.45,
-      14.039,
-      0.703,
-      0.73
+      13.621,
+      0.875,
+      1.01
      ],
      [
       4.6,
-      14.114,
-      0.486,
-      0.504
+      13.71,
+      0.853,
+      0.99
+     ],
+     [
+      4.75,
+      13.78,
+      0.809,
+      0.971
+     ],
+     [
+      4.9,
+      13.829,
+      0.756,
+      0.947
+     ],
+     [
+      5.05,
+      13.876,
+      0.675,
+      0.862
+     ],
+     [
+      5.2,
+      13.922,
+      0.551,
+      0.683
      ]
     ]
    },
    "prong[3]": {
-    "tip_min_width": 0.827,
-    "seat_min_width": 1.008,
-    "shaft_min_width": 1.016,
-    "base_width": 1.022,
-    "point_width": 0.789,
-    "length_mm": 4.706,
+    "tip_min_width": 0.809,
+    "seat_min_width": 0.929,
+    "shaft_min_width": 1.027,
+    "base_width": 1.162,
+    "point_width": 0.756,
+    "length_mm": 5.37,
     "stations": [
      [
-      0.25,
-      10.924,
-      1.084,
-      2.787
-     ],
-     [
       0.4,
-      11.044,
-      1.065,
-      1.48
+      10.396,
+      1.162,
+      1.334
      ],
      [
       0.55,
-      11.16,
-      1.02,
-      1.137
+      10.491,
+      1.172,
+      1.335
      ],
      [
       0.7,
-      11.261,
-      1.022,
-      1.139
+      10.589,
+      1.128,
+      1.267
      ],
      [
       0.85,
-      11.359,
-      1.026,
-      1.136
+      10.688,
+      1.078,
+      1.217
      ],
      [
       1.0,
-      11.449,
-      1.016,
-      1.136
+      10.789,
+      1.045,
+      1.188
      ],
      [
       1.15,
-      11.538,
-      1.028,
-      1.139
-     ],
-     [
-      1.3,
-      11.625,
-      1.03,
-      1.142
-     ],
-     [
-      1.45,
-      11.712,
+      10.889,
       1.031,
-      1.144
-     ],
-     [
-      1.6,
-      11.804,
-      1.03,
-      1.146
-     ],
-     [
-      1.75,
-      11.898,
-      1.034,
-      1.15
-     ],
-     [
-      1.9,
-      12.002,
-      1.034,
-      1.151
-     ],
-     [
-      2.05,
-      12.113,
-      1.042,
-      1.162
-     ],
-     [
-      2.2,
-      12.239,
-      1.044,
-      1.158
-     ],
-     [
-      2.35,
-      12.372,
-      1.051,
       1.176
      ],
      [
+      1.3,
+      10.99,
+      1.027,
+      1.173
+     ],
+     [
+      1.45,
+      11.088,
+      1.028,
+      1.174
+     ],
+     [
+      1.6,
+      11.184,
+      1.03,
+      1.176
+     ],
+     [
+      1.75,
+      11.279,
+      1.032,
+      1.179
+     ],
+     [
+      1.9,
+      11.374,
+      1.034,
+      1.181
+     ],
+     [
+      2.05,
+      11.469,
+      1.037,
+      1.184
+     ],
+     [
+      2.2,
+      11.568,
+      1.039,
+      1.186
+     ],
+     [
+      2.35,
+      11.672,
+      1.042,
+      1.189
+     ],
+     [
       2.5,
-      12.519,
-      1.049,
-      1.165
+      11.783,
+      1.044,
+      1.192
      ],
      [
       2.65,
-      12.667,
-      1.05,
-      1.166
+      11.905,
+      1.047,
+      1.195
      ],
      [
       2.8,
-      12.817,
-      1.052,
-      1.165
+      12.039,
+      1.049,
+      1.198
      ],
      [
       2.95,
-      12.967,
+      12.183,
       1.052,
-      1.124
+      1.201
      ],
      [
       3.1,
-      13.117,
-      1.008,
-      1.081
+      12.333,
+      1.054,
+      1.204
      ],
      [
       3.25,
-      13.266,
-      0.99,
-      1.071
+      12.482,
+      1.056,
+      1.206
      ],
      [
       3.4,
-      13.41,
-      0.966,
-      1.039
+      12.632,
+      1.058,
+      1.208
      ],
      [
       3.55,
-      13.54,
-      0.95,
-      0.996
+      12.782,
+      1.059,
+      1.209
      ],
      [
       3.7,
-      13.65,
-      0.943,
-      0.99
+      12.932,
+      1.058,
+      1.209
      ],
      [
       3.85,
-      13.736,
-      0.936,
-      0.989
+      13.082,
+      0.944,
+      1.197
      ],
      [
       4.0,
-      13.812,
-      0.899,
-      0.944
+      13.232,
+      0.929,
+      1.172
      ],
      [
       4.15,
-      13.888,
-      0.827,
-      0.861
+      13.378,
+      0.899,
+      1.112
      ],
      [
       4.3,
-      13.963,
-      0.789,
-      0.824
+      13.51,
+      0.889,
+      1.05
      ],
      [
       4.45,
-      14.039,
-      0.703,
-      0.73
+      13.621,
+      0.875,
+      1.01
      ],
      [
       4.6,
-      14.114,
-      0.486,
-      0.504
+      13.71,
+      0.853,
+      0.99
+     ],
+     [
+      4.75,
+      13.78,
+      0.809,
+      0.971
+     ],
+     [
+      4.9,
+      13.829,
+      0.756,
+      0.947
+     ],
+     [
+      5.05,
+      13.876,
+      0.675,
+      0.862
+     ],
+     [
+      5.2,
+      13.922,
+      0.551,
+      0.684
      ]
     ]
    },
    "prong[4]": {
-    "tip_min_width": 0.827,
-    "seat_min_width": 1.008,
-    "shaft_min_width": 1.016,
-    "base_width": 1.023,
-    "point_width": 0.789,
-    "length_mm": 4.706,
+    "tip_min_width": 0.809,
+    "seat_min_width": 0.927,
+    "shaft_min_width": 1.027,
+    "base_width": 1.162,
+    "point_width": 0.756,
+    "length_mm": 5.37,
     "stations": [
      [
+      0.1,
+      10.199,
+      1.124,
+      2.453
+     ],
+     [
       0.25,
-      10.924,
-      1.084,
-      2.787
+      10.299,
+      1.092,
+      1.803
      ],
      [
       0.4,
-      11.044,
-      1.065,
-      1.48
+      10.396,
+      1.162,
+      1.334
      ],
      [
       0.55,
-      11.16,
-      1.021,
-      1.137
+      10.491,
+      1.172,
+      1.335
      ],
      [
       0.7,
-      11.261,
-      1.023,
-      1.139
+      10.589,
+      1.128,
+      1.267
      ],
      [
       0.85,
-      11.359,
-      1.026,
-      1.136
+      10.688,
+      1.078,
+      1.217
      ],
      [
       1.0,
-      11.449,
-      1.016,
-      1.136
+      10.789,
+      1.045,
+      1.188
      ],
      [
       1.15,
-      11.538,
-      1.028,
-      1.139
-     ],
-     [
-      1.3,
-      11.625,
-      1.03,
-      1.142
-     ],
-     [
-      1.45,
-      11.712,
-      1.032,
-      1.144
-     ],
-     [
-      1.6,
-      11.804,
-      1.026,
-      1.146
-     ],
-     [
-      1.75,
-      11.898,
-      1.034,
-      1.15
-     ],
-     [
-      1.9,
-      12.002,
-      1.033,
-      1.151
-     ],
-     [
-      2.05,
-      12.113,
-      1.042,
-      1.161
-     ],
-     [
-      2.2,
-      12.239,
-      1.044,
-      1.158
-     ],
-     [
-      2.35,
-      12.372,
-      1.052,
+      10.889,
+      1.031,
       1.176
      ],
      [
+      1.3,
+      10.99,
+      1.027,
+      1.173
+     ],
+     [
+      1.45,
+      11.088,
+      1.028,
+      1.174
+     ],
+     [
+      1.6,
+      11.184,
+      1.03,
+      1.176
+     ],
+     [
+      1.75,
+      11.279,
+      1.032,
+      1.179
+     ],
+     [
+      1.9,
+      11.374,
+      1.034,
+      1.181
+     ],
+     [
+      2.05,
+      11.469,
+      1.037,
+      1.184
+     ],
+     [
+      2.2,
+      11.568,
+      1.039,
+      1.186
+     ],
+     [
+      2.35,
+      11.672,
+      1.042,
+      1.189
+     ],
+     [
       2.5,
-      12.519,
-      1.049,
-      1.165
+      11.783,
+      1.044,
+      1.192
      ],
      [
       2.65,
-      12.667,
-      1.05,
-      1.166
+      11.905,
+      1.047,
+      1.195
      ],
      [
       2.8,
-      12.817,
-      1.052,
-      1.165
+      12.039,
+      1.049,
+      1.198
      ],
      [
       2.95,
-      12.967,
+      12.183,
       1.052,
-      1.124
+      1.201
      ],
      [
       3.1,
-      13.117,
-      1.008,
-      1.081
+      12.333,
+      1.054,
+      1.204
      ],
      [
       3.25,
-      13.266,
-      0.989,
-      1.071
+      12.482,
+      1.056,
+      1.206
      ],
      [
       3.4,
-      13.41,
-      0.963,
-      1.039
+      12.632,
+      1.058,
+      1.208
      ],
      [
       3.55,
-      13.54,
-      0.95,
-      0.996
+      12.782,
+      1.059,
+      1.209
      ],
      [
       3.7,
-      13.65,
-      0.942,
-      0.99
+      12.932,
+      1.058,
+      1.209
      ],
      [
       3.85,
-      13.736,
-      0.936,
-      0.989
+      13.082,
+      0.944,
+      1.197
      ],
      [
       4.0,
-      13.812,
-      0.899,
-      0.944
+      13.232,
+      0.927,
+      1.172
      ],
      [
       4.15,
-      13.888,
-      0.827,
-      0.861
+      13.378,
+      0.895,
+      1.112
      ],
      [
       4.3,
-      13.963,
-      0.789,
-      0.824
+      13.51,
+      0.889,
+      1.05
      ],
      [
       4.45,
-      14.039,
-      0.703,
-      0.73
+      13.621,
+      0.875,
+      1.01
      ],
      [
       4.6,
-      14.114,
-      0.486,
-      0.504
+      13.71,
+      0.853,
+      0.99
+     ],
+     [
+      4.75,
+      13.78,
+      0.809,
+      0.971
+     ],
+     [
+      4.9,
+      13.829,
+      0.756,
+      0.947
+     ],
+     [
+      5.05,
+      13.876,
+      0.675,
+      0.862
+     ],
+     [
+      5.2,
+      13.922,
+      0.551,
+      0.684
      ]
     ]
    },
    "prong[5]": {
-    "tip_min_width": 0.827,
-    "seat_min_width": 1.008,
-    "shaft_min_width": 1.021,
-    "base_width": 1.022,
-    "point_width": 0.789,
-    "length_mm": 4.706,
+    "tip_min_width": 0.809,
+    "seat_min_width": 0.929,
+    "shaft_min_width": 1.027,
+    "base_width": 1.162,
+    "point_width": 0.756,
+    "length_mm": 5.37,
     "stations": [
      [
-      0.25,
-      10.924,
-      1.084,
-      2.787
-     ],
-     [
       0.4,
-      11.044,
-      1.065,
-      1.48
+      10.396,
+      1.162,
+      1.334
      ],
      [
       0.55,
-      11.16,
-      1.022,
-      1.137
+      10.491,
+      1.172,
+      1.335
      ],
      [
       0.7,
-      11.261,
-      1.022,
-      1.139
+      10.589,
+      1.128,
+      1.267
      ],
      [
       0.85,
-      11.359,
-      1.026,
-      1.137
+      10.688,
+      1.078,
+      1.217
      ],
      [
       1.0,
-      11.449,
-      1.021,
-      1.136
+      10.789,
+      1.045,
+      1.188
      ],
      [
       1.15,
-      11.538,
-      1.028,
-      1.139
-     ],
-     [
-      1.3,
-      11.625,
-      1.03,
-      1.142
-     ],
-     [
-      1.45,
-      11.712,
-      1.032,
-      1.144
-     ],
-     [
-      1.6,
-      11.804,
-      1.026,
-      1.146
-     ],
-     [
-      1.75,
-      11.898,
-      1.034,
-      1.15
-     ],
-     [
-      1.9,
-      12.002,
-      1.033,
-      1.151
-     ],
-     [
-      2.05,
-      12.113,
-      1.042,
-      1.161
-     ],
-     [
-      2.2,
-      12.239,
-      1.044,
-      1.158
-     ],
-     [
-      2.35,
-      12.372,
-      1.052,
+      10.889,
+      1.031,
       1.176
      ],
      [
+      1.3,
+      10.99,
+      1.027,
+      1.173
+     ],
+     [
+      1.45,
+      11.088,
+      1.028,
+      1.174
+     ],
+     [
+      1.6,
+      11.184,
+      1.03,
+      1.176
+     ],
+     [
+      1.75,
+      11.279,
+      1.032,
+      1.179
+     ],
+     [
+      1.9,
+      11.374,
+      1.034,
+      1.181
+     ],
+     [
+      2.05,
+      11.469,
+      1.037,
+      1.184
+     ],
+     [
+      2.2,
+      11.568,
+      1.039,
+      1.186
+     ],
+     [
+      2.35,
+      11.672,
+      1.042,
+      1.189
+     ],
+     [
       2.5,
-      12.519,
-      1.049,
-      1.165
+      11.783,
+      1.044,
+      1.192
      ],
      [
       2.65,
-      12.667,
-      1.05,
-      1.166
+      11.905,
+      1.047,
+      1.195
      ],
      [
       2.8,
-      12.817,
-      1.052,
-      1.165
+      12.039,
+      1.049,
+      1.198
      ],
      [
       2.95,
-      12.967,
+      12.183,
       1.052,
-      1.124
+      1.201
      ],
      [
       3.1,
-      13.117,
-      1.008,
-      1.081
+      12.333,
+      1.054,
+      1.204
      ],
      [
       3.25,
-      13.266,
-      0.99,
-      1.071
+      12.482,
+      1.056,
+      1.206
      ],
      [
       3.4,
-      13.41,
-      0.966,
-      1.039
+      12.632,
+      1.058,
+      1.208
      ],
      [
       3.55,
-      13.54,
-      0.95,
-      0.996
+      12.782,
+      1.059,
+      1.209
      ],
      [
       3.7,
-      13.65,
-      0.943,
-      0.99
+      12.932,
+      1.058,
+      1.209
      ],
      [
       3.85,
-      13.736,
-      0.936,
-      0.989
+      13.082,
+      0.944,
+      1.197
      ],
      [
       4.0,
-      13.812,
-      0.899,
-      0.944
+      13.232,
+      0.929,
+      1.172
      ],
      [
       4.15,
-      13.888,
-      0.827,
-      0.861
+      13.378,
+      0.899,
+      1.112
      ],
      [
       4.3,
-      13.963,
-      0.789,
-      0.824
+      13.51,
+      0.889,
+      1.05
      ],
      [
       4.45,
-      14.039,
-      0.703,
-      0.73
+      13.621,
+      0.875,
+      1.01
      ],
      [
       4.6,
-      14.114,
-      0.486,
-      0.504
+      13.71,
+      0.853,
+      0.99
+     ],
+     [
+      4.75,
+      13.78,
+      0.809,
+      0.971
+     ],
+     [
+      4.9,
+      13.829,
+      0.756,
+      0.947
+     ],
+     [
+      5.05,
+      13.876,
+      0.675,
+      0.862
+     ],
+     [
+      5.2,
+      13.922,
+      0.551,
+      0.683
      ]
     ]
    }
   },
   "stone_spacing": {
    "pairs": 12,
-   "min": 0.249,
+   "min": 0.248,
    "min_pair": [
-    "pave_stone[4]",
-    "pave_stone[5]"
+    "pave_stone[3]",
+    "pave_stone[4]"
    ]
   },
   "melee": [
@@ -3983,96 +4115,96 @@
     "name": "pave_stone[0]",
     "d": 0.9,
     "carat": 0.0027,
-    "girdle_depth": 0.097,
-    "seat_floor": 1.705,
+    "girdle_depth": 0.096,
+    "seat_floor": 1.151,
     "claws": 4
    },
    {
     "name": "pave_stone[6]",
     "d": 0.9,
     "carat": 0.0027,
-    "girdle_depth": 0.097,
-    "seat_floor": 1.705,
+    "girdle_depth": 0.096,
+    "seat_floor": 1.151,
     "claws": 4
    },
    {
     "name": "pave_stone[7]",
     "d": 0.88,
     "carat": 0.0025,
-    "girdle_depth": 0.087,
-    "seat_floor": 1.441,
+    "girdle_depth": 0.089,
+    "seat_floor": 1.02,
     "claws": 4
    },
    {
     "name": "pave_stone[1]",
     "d": 0.88,
     "carat": 0.0025,
-    "girdle_depth": 0.087,
-    "seat_floor": 1.441,
-    "claws": 4
-   },
-   {
-    "name": "pave_stone[8]",
-    "d": 0.86,
-    "carat": 0.0024,
-    "girdle_depth": 0.088,
-    "seat_floor": 1.279,
+    "girdle_depth": 0.089,
+    "seat_floor": 1.02,
     "claws": 4
    },
    {
     "name": "pave_stone[2]",
     "d": 0.86,
     "carat": 0.0024,
-    "girdle_depth": 0.088,
-    "seat_floor": 1.279,
+    "girdle_depth": 0.09,
+    "seat_floor": 0.937,
+    "claws": 4
+   },
+   {
+    "name": "pave_stone[8]",
+    "d": 0.86,
+    "carat": 0.0024,
+    "girdle_depth": 0.09,
+    "seat_floor": 0.937,
     "claws": 4
    },
    {
     "name": "pave_stone[9]",
     "d": 0.84,
     "carat": 0.0022,
-    "girdle_depth": 0.093,
-    "seat_floor": 1.171,
+    "girdle_depth": 0.092,
+    "seat_floor": 0.886,
     "claws": 4
    },
    {
     "name": "pave_stone[3]",
     "d": 0.84,
     "carat": 0.0022,
-    "girdle_depth": 0.093,
-    "seat_floor": 1.171,
+    "girdle_depth": 0.092,
+    "seat_floor": 0.886,
     "claws": 4
    },
    {
     "name": "pave_stone[10]",
     "d": 0.82,
     "carat": 0.0021,
-    "girdle_depth": 0.084,
-    "seat_floor": 1.149,
+    "girdle_depth": 0.087,
+    "seat_floor": 0.871,
     "claws": 4
    },
    {
     "name": "pave_stone[4]",
     "d": 0.82,
     "carat": 0.0021,
-    "girdle_depth": 0.084,
-    "seat_floor": 1.149,
-    "claws": 4
-   },
-   {
-    "name": "pave_stone[11]",
-    "d": 0.8,
-    "carat": 0.0019,
-    "girdle_depth": 0.083,
-    "seat_floor": 1.133,
+    "girdle_depth": 0.086,
+    "seat_floor": 0.871,
     "claws": 4
    },
    {
     "name": "pave_stone[5]",
     "d": 0.8,
     "carat": 0.0019,
-    "girdle_depth": 0.083,
-    "seat_floor": 1.133,
+    "girdle_depth": 0.088,
+    "seat_floor": 0.868,
+    "claws": 4
+   },
+   {
+    "name": "pave_stone[11]",
+    "d": 0.8,
+    "carat": 0.0019,
+    "girdle_depth": 0.088,
+    "seat_floor": 0.868,
     "claws": 4
    }
   ],
@@ -4081,15 +4213,42 @@
    "min_thickness": 1.614
   },
   "gaps": {
-   "n": 918,
-   "min": 0.519,
+   "n": 799,
+   "min": 0.0,
    "p01": 0.519,
    "narrowest": [
     {
-     "part": "shank",
+     "part": "gallery",
      "at": [
-      7.4,
-      0.11,
+      0.08,
+      1.08,
+      9.43
+     ],
+     "gap": 0.0
+    },
+    {
+     "part": "gallery",
+     "at": [
+      0.22,
+      1.06,
+      9.46
+     ],
+     "gap": 0.011
+    },
+    {
+     "part": "prong[2]",
+     "at": [
+      -2.16,
+      0.65,
+      10.11
+     ],
+     "gap": 0.498
+    },
+    {
+     "part": "cathedral[1]",
+     "at": [
+      -7.01,
+      0.04,
       6.27
      ],
      "gap": 0.519
@@ -4097,36 +4256,9 @@
     {
      "part": "shank",
      "at": [
-      -7.11,
-      -0.1,
-      6.01
-     ],
-     "gap": 0.519
-    },
-    {
-     "part": "cathedral[0]",
-     "at": [
-      6.97,
-      0.05,
-      6.54
-     ],
-     "gap": 0.519
-    },
-    {
-     "part": "shank",
-     "at": [
-      -7.37,
-      -0.21,
-      6.36
-     ],
-     "gap": 0.519
-    },
-    {
-     "part": "cathedral[1]",
-     "at": [
-      -7.16,
-      0.22,
-      6.56
+      6.85,
+      0.12,
+      6.1
      ],
      "gap": 0.519
     }
@@ -4135,23 +4267,23 @@
   "walls": {
    "shank": {
     "all": {
-     "n": 1448,
-     "stat": 1.7,
-     "min": 1.034,
-     "median": 1.901,
-     "excluded_in_seats": 32,
+     "n": 1417,
+     "stat": 1.6,
+     "min": 1.04,
+     "median": 1.658,
+     "excluded_in_seats": 37,
      "local": {
-      "regions": 335,
+      "regions": 332,
       "worst": {
-       "stat": 1.031,
+       "stat": 1.131,
        "at": [
-        -7.37,
-        -1.23,
-        6.21
+        -6.64,
+        -1.27,
+        5.62
        ],
-       "n": 20,
+       "n": 40,
        "facing": "-y",
-       "min": 1.015
+       "min": 1.038
       },
       "samples": 20000
      }
@@ -4159,204 +4291,204 @@
    },
    "cathedral[0]": {
     "all": {
-     "n": 978,
-     "stat": 1.511,
-     "min": 0.834,
-     "median": 2.32,
-     "excluded_in_seats": 336,
+     "n": 950,
+     "stat": 1.527,
+     "min": 0.862,
+     "median": 2.149,
+     "excluded_in_seats": 392,
      "local": {
-      "regions": 66,
+      "regions": 60,
       "worst": {
-       "stat": 0.873,
+       "stat": 0.884,
        "at": [
-        2.45,
-        1.15,
-        9.5
+        2.48,
+        1.12,
+        9.36
        ],
-       "n": 152,
+       "n": 97,
        "facing": "+y",
-       "min": 0.849
+       "min": 0.86
       },
-      "samples": 9025
+      "samples": 8061
      }
     }
    },
    "cathedral[1]": {
     "all": {
-     "n": 965,
-     "stat": 1.518,
-     "min": 0.853,
-     "median": 2.323,
-     "excluded_in_seats": 349,
+     "n": 915,
+     "stat": 1.53,
+     "min": 0.865,
+     "median": 2.127,
+     "excluded_in_seats": 407,
      "local": {
-      "regions": 67,
+      "regions": 58,
       "worst": {
-       "stat": 0.867,
+       "stat": 0.878,
        "at": [
-        -2.51,
-        1.14,
-        9.5
+        -2.45,
+        -1.12,
+        9.38
        ],
-       "n": 148,
-       "facing": "+y",
-       "min": 0.849
+       "n": 98,
+       "facing": "-y",
+       "min": 0.866
       },
-      "samples": 9029
+      "samples": 8064
      }
     }
    },
    "prong[0]": {
     "tip": {
-     "n": 265,
-     "stat": 0.853,
-     "min": 0.801,
-     "median": 0.962
+     "n": 254,
+     "stat": 0.821,
+     "min": 0.651,
+     "median": 0.933
     },
     "seat": {
-     "n": 124,
-     "stat": 1.025,
-     "min": 0.741,
-     "median": 1.057,
-     "nominal": 1.071,
-     "nominal_from": "seat flank median, 50 rays"
+     "n": 121,
+     "stat": 0.912,
+     "min": 0.822,
+     "median": 1.069,
+     "nominal": 1.058,
+     "nominal_from": "seat flank median, 67 rays"
     },
     "shaft": {
-     "n": 569,
-     "stat": 1.015,
-     "min": 0.867,
-     "median": 1.04
+     "n": 914,
+     "stat": 1.036,
+     "min": 1.012,
+     "median": 1.092
     }
    },
    "prong[1]": {
     "tip": {
-     "n": 271,
-     "stat": 0.853,
-     "min": 0.803,
-     "median": 0.962
+     "n": 266,
+     "stat": 0.828,
+     "min": 0.633,
+     "median": 0.946
     },
     "seat": {
-     "n": 110,
-     "stat": 0.971,
-     "min": 0.726,
-     "median": 1.056,
-     "nominal": 1.067,
-     "nominal_from": "seat flank median, 42 rays"
+     "n": 125,
+     "stat": 0.919,
+     "min": 0.794,
+     "median": 1.065,
+     "nominal": 1.059,
+     "nominal_from": "seat flank median, 68 rays"
     },
     "shaft": {
-     "n": 605,
-     "stat": 1.015,
-     "min": 0.925,
-     "median": 1.041
+     "n": 899,
+     "stat": 1.037,
+     "min": 1.0,
+     "median": 1.091
     }
    },
    "prong[2]": {
     "tip": {
-     "n": 253,
-     "stat": 0.847,
-     "min": 0.799,
-     "median": 0.96
+     "n": 251,
+     "stat": 0.809,
+     "min": 0.64,
+     "median": 0.943
     },
     "seat": {
-     "n": 113,
-     "stat": 0.976,
-     "min": 0.716,
-     "median": 1.055,
-     "nominal": 1.07,
-     "nominal_from": "seat flank median, 41 rays"
+     "n": 111,
+     "stat": 0.911,
+     "min": 0.821,
+     "median": 1.074,
+     "nominal": 1.059,
+     "nominal_from": "seat flank median, 56 rays"
     },
     "shaft": {
-     "n": 592,
-     "stat": 1.013,
-     "min": 0.912,
-     "median": 1.042
+     "n": 913,
+     "stat": 1.037,
+     "min": 1.011,
+     "median": 1.094
     }
    },
    "prong[3]": {
     "tip": {
-     "n": 265,
-     "stat": 0.848,
-     "min": 0.804,
-     "median": 0.958
+     "n": 236,
+     "stat": 0.815,
+     "min": 0.631,
+     "median": 0.93
     },
     "seat": {
-     "n": 113,
-     "stat": 0.921,
-     "min": 0.683,
-     "median": 1.057,
-     "nominal": 1.071,
-     "nominal_from": "seat flank median, 45 rays"
+     "n": 108,
+     "stat": 0.909,
+     "min": 0.803,
+     "median": 1.062,
+     "nominal": 1.059,
+     "nominal_from": "seat flank median, 58 rays"
     },
     "shaft": {
-     "n": 580,
-     "stat": 1.013,
-     "min": 0.919,
-     "median": 1.042
+     "n": 890,
+     "stat": 1.034,
+     "min": 1.0,
+     "median": 1.092
     }
    },
    "prong[4]": {
     "tip": {
-     "n": 271,
-     "stat": 0.853,
-     "min": 0.803,
-     "median": 0.963
+     "n": 268,
+     "stat": 0.813,
+     "min": 0.661,
+     "median": 0.934
     },
     "seat": {
-     "n": 118,
-     "stat": 0.973,
-     "min": 0.705,
-     "median": 1.056,
-     "nominal": 1.066,
-     "nominal_from": "seat flank median, 43 rays"
+     "n": 120,
+     "stat": 0.909,
+     "min": 0.809,
+     "median": 1.072,
+     "nominal": 1.059,
+     "nominal_from": "seat flank median, 64 rays"
     },
     "shaft": {
-     "n": 566,
-     "stat": 1.013,
-     "min": 0.865,
-     "median": 1.041
+     "n": 886,
+     "stat": 1.038,
+     "min": 1.013,
+     "median": 1.091
     }
    },
    "prong[5]": {
     "tip": {
-     "n": 274,
-     "stat": 0.856,
-     "min": 0.802,
-     "median": 0.96
+     "n": 257,
+     "stat": 0.818,
+     "min": 0.646,
+     "median": 0.918
     },
     "seat": {
-     "n": 133,
-     "stat": 0.989,
-     "min": 0.697,
-     "median": 1.055,
-     "nominal": 1.068,
-     "nominal_from": "seat flank median, 47 rays"
+     "n": 115,
+     "stat": 0.909,
+     "min": 0.783,
+     "median": 1.07,
+     "nominal": 1.058,
+     "nominal_from": "seat flank median, 59 rays"
     },
     "shaft": {
-     "n": 604,
-     "stat": 1.016,
-     "min": 0.883,
-     "median": 1.041
+     "n": 871,
+     "stat": 1.034,
+     "min": 1.013,
+     "median": 1.09
     }
    },
    "gallery": {
     "all": {
-     "n": 1326,
-     "stat": 1.151,
-     "min": 0.999,
-     "median": 1.177,
+     "n": 1180,
+     "stat": 1.0,
+     "min": 0.761,
+     "median": 1.084,
      "local": {
-      "regions": 73,
+      "regions": 46,
       "worst": {
-       "stat": 1.15,
+       "stat": 0.813,
        "at": [
-        2.53,
-        0.59,
-        10.59
+        -0.67,
+        1.87,
+        9.6
        ],
-       "n": 52,
-       "facing": "+x",
-       "min": 1.149
+       "n": 60,
+       "facing": "+y",
+       "min": 0.72
       },
-      "samples": 5302
+      "samples": 3024
      }
     }
    },
@@ -4364,8 +4496,8 @@
     "all": {
      "n": 8,
      "stat": null,
-     "min": 0.233,
-     "median": 2.149,
+     "min": 0.206,
+     "median": 2.219,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4375,10 +4507,10 @@
    },
    "bead[1]": {
     "all": {
-     "n": 11,
+     "n": 8,
      "stat": null,
-     "min": 0.247,
-     "median": 1.625,
+     "min": 2.109,
+     "median": 2.242,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4388,10 +4520,10 @@
    },
    "bead[2]": {
     "all": {
-     "n": 9,
+     "n": 16,
      "stat": null,
-     "min": 0.41,
-     "median": 2.567,
+     "min": 0.404,
+     "median": 2.035,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4401,10 +4533,10 @@
    },
    "bead[3]": {
     "all": {
-     "n": 9,
+     "n": 6,
      "stat": null,
-     "min": 0.428,
-     "median": 1.907,
+     "min": 1.981,
+     "median": 2.104,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4414,10 +4546,10 @@
    },
    "bead[4]": {
     "all": {
-     "n": 7,
+     "n": 10,
      "stat": null,
-     "min": 2.026,
-     "median": 2.292,
+     "min": 0.404,
+     "median": 1.974,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4427,10 +4559,10 @@
    },
    "bead[5]": {
     "all": {
-     "n": 13,
+     "n": 11,
      "stat": null,
      "min": 0.406,
-     "median": 2.242,
+     "median": 2.037,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4440,10 +4572,10 @@
    },
    "bead[6]": {
     "all": {
-     "n": 8,
+     "n": 16,
      "stat": null,
-     "min": 0.5,
-     "median": 2.189,
+     "min": 0.407,
+     "median": 1.916,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4453,10 +4585,10 @@
    },
    "bead[7]": {
     "all": {
-     "n": 12,
+     "n": 13,
      "stat": null,
-     "min": 0.415,
-     "median": 2.207,
+     "min": 0.414,
+     "median": 1.933,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4466,10 +4598,10 @@
    },
    "bead[8]": {
     "all": {
-     "n": 10,
+     "n": 7,
      "stat": null,
-     "min": 0.407,
-     "median": 2.117,
+     "min": 0.639,
+     "median": 1.876,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4479,10 +4611,10 @@
    },
    "bead[9]": {
     "all": {
-     "n": 10,
+     "n": 12,
      "stat": null,
-     "min": 0.649,
-     "median": 2.254,
+     "min": 0.406,
+     "median": 1.94,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4492,10 +4624,10 @@
    },
    "bead[10]": {
     "all": {
-     "n": 9,
+     "n": 10,
      "stat": null,
-     "min": 0.618,
-     "median": 2.109,
+     "min": 0.27,
+     "median": 1.926,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4505,10 +4637,10 @@
    },
    "bead[11]": {
     "all": {
-     "n": 8,
+     "n": 10,
      "stat": null,
-     "min": 0.626,
-     "median": 2.04,
+     "min": 1.835,
+     "median": 1.946,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4518,10 +4650,10 @@
    },
    "bead[12]": {
     "all": {
-     "n": 15,
+     "n": 18,
      "stat": null,
-     "min": 1.809,
-     "median": 2.14,
+     "min": 0.274,
+     "median": 1.882,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4531,10 +4663,10 @@
    },
    "bead[13]": {
     "all": {
-     "n": 16,
+     "n": 11,
      "stat": null,
-     "min": 1.73,
-     "median": 2.23,
+     "min": 0.274,
+     "median": 1.893,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4546,8 +4678,8 @@
     "all": {
      "n": 11,
      "stat": null,
-     "min": 0.303,
-     "median": 1.895,
+     "min": 0.202,
+     "median": 2.193,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4557,10 +4689,10 @@
    },
    "bead[15]": {
     "all": {
-     "n": 10,
+     "n": 13,
      "stat": null,
-     "min": 0.232,
-     "median": 2.03,
+     "min": 0.217,
+     "median": 2.271,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4570,10 +4702,10 @@
    },
    "bead[16]": {
     "all": {
-     "n": 8,
+     "n": 11,
      "stat": null,
-     "min": 0.682,
-     "median": 2.35,
+     "min": 1.58,
+     "median": 2.037,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4583,10 +4715,10 @@
    },
    "bead[17]": {
     "all": {
-     "n": 12,
+     "n": 9,
      "stat": null,
-     "min": 0.411,
-     "median": 2.516,
+     "min": 0.265,
+     "median": 2.167,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4596,10 +4728,10 @@
    },
    "bead[18]": {
     "all": {
-     "n": 8,
+     "n": 11,
      "stat": null,
-     "min": 0.629,
-     "median": 2.303,
+     "min": 0.404,
+     "median": 2.032,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4609,10 +4741,10 @@
    },
    "bead[19]": {
     "all": {
-     "n": 9,
+     "n": 10,
      "stat": null,
-     "min": 0.63,
-     "median": 2.21,
+     "min": 0.661,
+     "median": 2.05,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4622,10 +4754,10 @@
    },
    "bead[20]": {
     "all": {
-     "n": 10,
+     "n": 15,
      "stat": null,
-     "min": 0.432,
-     "median": 2.174,
+     "min": 0.615,
+     "median": 1.942,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4635,10 +4767,10 @@
    },
    "bead[21]": {
     "all": {
-     "n": 11,
+     "n": 12,
      "stat": null,
-     "min": 0.414,
-     "median": 2.213,
+     "min": 0.404,
+     "median": 1.94,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4648,10 +4780,10 @@
    },
    "bead[22]": {
     "all": {
-     "n": 10,
+     "n": 14,
      "stat": null,
-     "min": 0.646,
-     "median": 2.175,
+     "min": 0.597,
+     "median": 1.903,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4661,10 +4793,10 @@
    },
    "bead[23]": {
     "all": {
-     "n": 10,
+     "n": 13,
      "stat": null,
-     "min": 0.414,
-     "median": 2.129,
+     "min": 0.407,
+     "median": 1.976,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4674,10 +4806,10 @@
    },
    "bead[24]": {
     "all": {
-     "n": 10,
+     "n": 12,
      "stat": null,
-     "min": 0.426,
-     "median": 2.112,
+     "min": 0.406,
+     "median": 1.942,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4689,8 +4821,8 @@
     "all": {
      "n": 11,
      "stat": null,
-     "min": 0.412,
-     "median": 2.218,
+     "min": 0.405,
+     "median": 1.958,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4700,10 +4832,10 @@
    },
    "bead[26]": {
     "all": {
-     "n": 14,
+     "n": 12,
      "stat": null,
-     "min": 0.619,
-     "median": 2.219,
+     "min": 1.611,
+     "median": 1.823,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4713,10 +4845,10 @@
    },
    "bead[27]": {
     "all": {
-     "n": 11,
+     "n": 13,
      "stat": null,
-     "min": 1.91,
-     "median": 2.191,
+     "min": 0.603,
+     "median": 1.968,
      "local": {
       "regions": 0,
       "worst": null,
@@ -4734,13 +4866,13 @@
    "post_polish_min_wall": {
     "part": "prong[2].tip",
     "rule": "wall.prong_tip",
-    "as_built": 0.847,
-    "after_polish": 0.647
+    "as_built": 0.809,
+    "after_polish": 0.609
    }
   }
  },
- "seconds": 50.7,
- "spec_sha1": "c97272b1c53174ade3448cadc95f6cb285cc9723",
- "fingerprint": "bacdd17d25af0f960c3846cb96f814b145c6b313b7dd56b89e4c1174dac551ef",
- "ts": 1797772994.290288
+ "seconds": 44.2,
+ "spec_sha1": "b4a054eaf70f3dd3b1bf4329eed2c694ea2ac89a",
+ "fingerprint": "3b3d3735757f53b509ad74c65555e66e79173043a03962e8233b14f5295b0524",
+ "ts": 1797774158.5109468
 }

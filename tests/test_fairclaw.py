@@ -65,3 +65,42 @@ def test_merged_keeps_optional_keys_only_when_given():
                    "path": {"rise": "line", "turn_radius": 0.7}})
     assert p["surface"] == "fair" and p["root_flare"]["width"] == 0.2
     assert p["path"]["rise"] == "line" and p["path"]["turn_radius"] == 0.7
+
+
+def _head(prong_d=1.1, ov=0.15):
+    from jkit import parts
+    _, gd = parts.gem_round_brilliant(6.5, 0.0)
+    return PR.Head(gd, prong_d, ov, None, None, 0.45, parts.pavilion_radius_at, parts.crown_radius_at)
+
+
+def test_line_rise_fair_claw_with_root_flare_is_valid_and_smooth():
+    H = _head()
+    P = PR.merged({"surface": "fair", "taper": {"base_d": 1.06, "tip_d": 1.0},
+                   "path": {"rise": "line", "rise_deg": 41, "stem_drop": 0.45},
+                   "cross_section": {"shape": "cushion"},
+                   "tip": {"style": "claw", "section": "round", "length": 0.42, "thickness": 0.93,
+                           "point_d": 0.95, "bite": 0.07},
+                   "root_flare": {"width": 0.25, "depth": 0.15, "length": 0.6}})
+    root = (1.58, H.gb - 2.95 - 0.5 + 0.85 - 3 * 0.85 / 8)
+    P["_root_flare"] = dict(P["root_flare"], z=root[1] + 3 * 0.85 / 8)
+    stem_r = H.R + H.pd / 2 - H.ov
+    C = PR.centreline(H, P, root, np.array([0.0, 1.0]), stem_r, H.gb - 0.45, H.pd)
+    assert C.rise_deg_effective == 41
+    # the straight rise: the first part of the centreline is a line at 41 deg
+    d = C.P[3] - C.P[0]
+    assert math.degrees(math.atan2(d[1], d[0])) == pytest.approx(41, abs=0.01)
+    rows, line, end = F.claw_rows(H, P, C, 0.5, H.pd)
+    s = F.solid_from_rows(rows)
+    assert s.isValid() and s.Volume() > 2.0
+    assert end[2] > H.gt
+    # fairness: the section centres' turning angle per row changes gradually (no curvature jumps from the joins)
+    L = np.array(line[:-9])
+    T = np.diff(L, axis=0)
+    T /= np.linalg.norm(T, axis=1)[:, None]
+    turn = np.degrees(np.arccos(np.clip((T[1:] * T[:-1]).sum(1), -1, 1)))
+    assert np.abs(np.diff(turn)).max() < 1.5
+    # the flare widens the claw only near the collar
+    w0 = np.ptp(rows[0] @ np.array([-math.sin(0.5), math.cos(0.5), 0]))
+    wm = np.ptp(rows[len(rows) // 2] @ np.array([-math.sin(0.5), math.cos(0.5), 0]))
+    assert w0 > wm + 0.15
+
