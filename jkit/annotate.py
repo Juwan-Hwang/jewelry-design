@@ -52,7 +52,7 @@ def _limits(path, metal_key, params):
     if path == "band.thickness":
         return {"min": _rule("wall.band")["limit"], "why": "gate wall.band (measured band wall)"}
     if path == "head.prong_d":
-        return {"min": _rule("wall.prong_tip_ge_1ct")["limit"], "why": "gate wall.prong_tip / wall.prong_tip_ge_1ct (measured; seat & tip cuts reduce it)"}
+        return {"min": _rule("wall.prong_seat_section_centre")["limit"], "why": "gate wall.prong_shaft_centre / wall.prong_seat_section_centre (1.0 mm) and wall.prong_tip / wall.prong_tip_centre (0.8 mm) (measured; seat & tip cuts reduce it)"}
     if path == "head.gallery_wire_d":
         return {"min": _rule("wall.gallery")["limit"], "why": "gate wall.gallery"}
     if path == "head.seat_overlap":

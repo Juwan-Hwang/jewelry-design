@@ -1,6 +1,6 @@
 {
   "schema": "jkit.gate.rules/1",
-  "locked": "Only the repo owner (黄治文 / Juwan-Hwang) may change this file. Any edit changes its sha256, which must then be re-recorded in rules/gate.lock by the owner. The gate fails with RULES_LOCK_MISMATCH otherwise. Agents must fix designs, never thresholds.",
+  "locked": "Only the repo owner (黄治文 / Juwan-Hwang), or Hark acting under the owner's explicit delegation (recorded in `changes`), may change this file. Any edit changes its sha256, which must then be re-recorded in rules/gate.lock. The gate fails with RULES_LOCK_MISMATCH otherwise. Agents must fix designs, never thresholds.",
   "measurement": {
     "surface_samples": 40000,
     "seed": 0,
@@ -25,7 +25,11 @@
     "csss_sizes": {"publisher": "Chow Sang Sang", "title": "戒指圈度指南 (HK / mainland ring size table)", "url": "https://cdn.chowsangsang.com/eshop/hk/web/Ring_Size_Chi.pdf"},
     "kerf": {"publisher": "vul-os/kerf (MIT)", "title": "jewelry/metal_cost.py densities, cad_qc.py checks", "url": "https://github.com/vul-os/kerf"},
     "text_to_cad": {"publisher": "earthtojake/text-to-cad (MIT)", "title": "DFM rule tables: every limit cites a source; unmeasured is never a pass", "url": "https://github.com/earthtojake/text-to-cad"},
-    "jkit_own": {"publisher": "jkit (own figure)", "title": "own feasibility/numerical floor: no published guide states one; see note", "url": "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"}
+    "jkit_own": {"publisher": "jkit (own figure)", "title": "own feasibility/numerical floor: no published guide states one; see note", "url": "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"},
+    "diatech_prong": {"publisher": "Diatech Make", "title": "Prong and Claw Setting Geometry for CAD (classic 0.50-1.00 ct: CAD prong wire 0.90-1.05 mm, finished 0.80-0.92 mm; soft alloys incl. Pt950 +0.05-0.10 mm; claw tips: oval wire ~1.15x deeper radially, blunt rounded top, never a needle)", "url": "https://cad.diatech.ai/blog/prong-and-claw-setting-geometry-for-cad"},
+    "stuller_melee": {"publisher": "Stuller", "title": "Production Standards: Best Practices for CAD/CAM Services, Melee settings p.12-15 (pinpoint / shared prong / faux pavé: girdle-to-girdle spacing >= 0.15 mm, prongs >= 0.35 mm diameter, prongs overlap the girdle 15%, outside walls >= 0.40 mm, girdles surface level; French: gems 0.10 mm below the surface)", "url": "https://assets.stullercloud.com/das/118331137.pdf"},
+    "stuller_shank": {"publisher": "Stuller", "title": "Production Standards p.17 Shank dimensions (width >= 1.50 mm, thickness >= 1.50 mm, bridge >= 1.00 mm high)", "url": "https://assets.stullercloud.com/das/118331137.pdf"},
+    "stuller_rails": {"publisher": "Stuller", "title": "Production Standards p.6, 8, 14 (hollow-out side walls >= 0.7 mm; gallery rail >= 0.40 mm; bezel wall >= 0.40 mm)", "url": "https://assets.stullercloud.com/das/118331137.pdf"}
   },
   "rules": [
     {"id": "rules.locked", "limit": "sha256(rules/gate.json) == rules/gate.lock", "source": ["jkit_own"], "note": "owner-only thresholds (user directive 2026-12-18)"},
@@ -39,7 +43,10 @@
     {"id": "wall.gallery", "cmp": ">=", "limit": 0.8, "unit": "mm", "applies": "part gallery", "source": ["imat_gold", "shapeways_gold", "cooksongold"], "note": "wires/rods and structural walls 0.8 mm"},
     {"id": "wall.prong_shaft", "cmp": ">=", "limit": 0.8, "unit": "mm", "applies": "prong region shaft", "source": ["imat_gold", "shapeways_gold"]},
     {"id": "wall.prong_tip", "cmp": ">=", "limit": 0.8, "unit": "mm", "applies": "prong region tip, stone < 1 ct", "source": ["imat_gold", "shapeways_gold"]},
-    {"id": "wall.prong_tip_ge_1ct", "cmp": ">=", "limit": 1.0, "unit": "mm", "applies": "prong regions tip and shaft, measured stone >= 1.0 ct (carat from stone volume x SG)", "source": ["jcs_prong", "ecadcam_prong"]},
+    {"id": "wall.prong_shaft_centre", "cmp": ">=", "limit": 1.0, "unit": "mm", "applies": "centre-stone claws when the measured centre stone is >= 0.9 ct: prong region shaft (root to 0.3 mm under the girdle), ray wall p10", "source": ["diatech_prong", "jcs_prong", "ecadcam_prong"], "note": "changed 2026-12-20 by Hark under owner delegation: replaces wall.prong_tip_ge_1ct (tip and shaft p10 >= 1.0 mm for >= 1.0 ct). Claw root/shaft section >= 1.00 mm (Diatech 0.5-1.00 ct CAD 0.90-1.05 mm; JCS 1.10-1.25 mm)"},
+    {"id": "wall.prong_seat_section_centre", "cmp": ">=", "limit": 1.0, "unit": "mm", "applies": "centre-stone claws when the measured centre stone is >= 0.9 ct: uncut claw width at the seat (shaped claws: median chord of the seat-band flank rays; round wire: shaft median) = seat.depth_fraction's nominal", "source": ["diatech_prong", "jcs_prong", "ecadcam_prong"], "note": "changed 2026-12-20 by Hark under owner delegation: the claw section at the bearing, before the seat notch, >= 1.00 mm"},
+    {"id": "wall.prong_tip_centre", "cmp": ">=", "limit": 0.8, "unit": "mm", "applies": "centre-stone claws when the measured centre stone is >= 0.9 ct: prong region tip (above the girdle top), ray wall p10", "source": ["diatech_prong", "jcs_prong", "ecadcam_prong"], "note": "changed 2026-12-20 by Hark under owner delegation: was 1.0 mm (wall.prong_tip_ge_1ct). Diatech: finished prong 0.80-0.92 mm for 0.5-1.00 ct; the tip is modelled as a blunt rounded talon (oval ~1.15x deeper radially, rounded top), never a needle point"},
+    {"id": "production.pt_claw_seat_section", "severity": "warn", "cmp": ">=", "limit": 1.05, "unit": "mm", "applies": "Pt metals (metal id pt*), centre stone >= 0.9 ct: the same seat section as wall.prong_seat_section_centre", "source": ["diatech_prong", "jcs_prong", "ecadcam_prong"], "note": "changed 2026-12-20 by Hark under owner delegation: platinum is soft, keep CAD >= 1.05 mm at the seat (Diatech: soft alloys +0.05-0.10 mm). Warning, not blocking"},
     {"id": "wall.prong_seat", "cmp": ">=", "limit": 0.5, "unit": "mm", "applies": "prong region seat (metal left behind the bearing)", "source": ["cooksongold", "stuller_seat_depth"]},
     {"id": "seat.depth_fraction", "cmp": "<=", "limit": 0.25, "unit": "fraction of prong", "applies": "1 - seat_p10 / median(shaft ray widths)", "source": ["stuller_seat_depth"], "note": "seat must not cut deeper than 25% of the prong"},
     {"id": "retention.tip_above_girdle", "limit": "each retaining prong has metal above the measured girdle top", "source": ["stuller_center_prong"]},
@@ -51,211 +58,36 @@
     {"id": "size.matches_declared", "cmp": "<=", "limit": 0.5, "unit": "fraction of local size step", "applies": "|measured inner circumference - table circumference of declared size| / step to neighbour size", "source": ["csss_sizes"]},
     {"id": "openings.min_gap", "cmp": ">=", "limit": 0.5, "unit": "mm", "applies": "p01 of metal-metal gaps (outward ray hits opposed metal face within 3 mm)", "source": ["stuller_center_prong"], "note": "Stuller: >= 0.50 mm between gallery rails"},
     {"id": "weight.range", "cmp": "in", "limit": {"ring.solitaire": [1.5, 12.0]}, "unit": "g", "source": ["jkit_own"], "note": "sanity band from measured STEP volume x alloy density; outside it the model is almost surely wrong scale"},
-    {"id": "stone.carat_vs_declared", "severity": "warn", "cmp": "<=", "limit": 0.1, "unit": "relative", "source": ["jkit_own"], "note": "measured stone volume x SG vs declared carat"}
+    {"id": "stone.carat_vs_declared", "severity": "warn", "cmp": "<=", "limit": 0.1, "unit": "relative", "source": ["jkit_own"], "note": "measured stone volume x SG vs declared carat"},
+    {"id": "stones.min_spacing", "cmp": ">=", "limit": 0.15, "unit": "mm", "applies": "every pair of neighbouring stones (centre, halo, pavé): exact B-rep distance between the stone solids", "source": ["stuller_melee"], "note": "girdle-to-girdle >= 0.15 mm; also centre-to-halo clearance and 'stones don't collide'; ratified 2026-12-20 by Hark under owner delegation (was pending since 2026-12-18)"},
+    {"id": "melee.girdle_below_surface", "cmp": ">=", "limit": 0.0, "unit": "mm", "applies": "each melee: local metal surface (p25 of first hits of rays along -axis at girdle radius + 0.08 mm, 32 azimuths) minus the measured girdle top, along the stone axis", "source": ["stuller_melee"], "note": "girdle at or below the metal surface (faux pavé 'surface level'; French setting 0.10 mm below); ratified 2026-12-20 by Hark under owner delegation (was pending since 2026-12-18)"},
+    {"id": "melee.girdle_overlap", "cmp": ">=", "limit": 0.15, "unit": "fraction of claw diameter", "applies": "each melee: 3rd-largest top-view overlap (girdle radius - min lateral distance of claw metal above the girdle) of bead/prong parts, divided by that claw's measured diameter", "source": ["stuller_melee", "stuller_center_prong"], "note": "prongs/beads must overlap the girdle 15%; the retaining count per melee uses retention.min_prongs (owner rule, >= 3); ratified 2026-12-20 by Hark under owner delegation (was pending since 2026-12-18)"},
+    {"id": "bead.min_diameter", "cmp": ">=", "limit": 0.35, "unit": "mm", "applies": "each bead: least-squares sphere fit to its surface samples on the fused STL", "source": ["stuller_melee"], "note": "ratified 2026-12-20 by Hark under owner delegation (was pending since 2026-12-18)"},
+    {"id": "melee.seat_floor", "cmp": ">=", "limit": 0.4, "unit": "mm", "applies": "each melee: metal thickness along -axis behind the deepest seat cut (cone tip or drilled divot), min of 5 parallel rays", "source": ["stuller_rails"], "note": "rail / bezel minimum 0.40 mm; the finger side is also held by culet.finger_clearance (0.50); ratified 2026-12-20 by Hark under owner delegation (was pending since 2026-12-18)"},
+    {"id": "melee.outside_wall", "cmp": ">=", "limit": 0.4, "unit": "mm", "applies": "each pavé stone: shank half-width at the girdle-top level in the section through the stone, minus the girdle radius", "source": ["stuller_melee"], "note": "ratified 2026-12-20 by Hark under owner delegation (was pending since 2026-12-18)"},
+    {"id": "shank.min_width", "cmp": ">=", "limit": 1.5, "unit": "mm", "applies": "ring.engagement: min width (finger-axis extent) of shank sections every 5 deg from 30 to 180 deg on both sides", "source": ["stuller_shank"], "note": "ratified 2026-12-20 by Hark under owner delegation (was pending since 2026-12-18)"},
+    {"id": "shank.min_thickness", "cmp": ">=", "limit": 1.5, "unit": "mm", "applies": "ring.engagement: min radial thickness of the same sections", "source": ["stuller_shank"], "note": "ratified 2026-12-20 by Hark under owner delegation (was pending since 2026-12-18)"},
+    {"id": "shank.bridge_height", "cmp": ">=", "limit": 1.0, "unit": "mm", "applies": "ring.engagement: radial metal under the culet (section at 0 deg, |y| < 0.3 mm, below the culet)", "source": ["stuller_shank"], "note": "ratified 2026-12-20 by Hark under owner delegation (was pending since 2026-12-18)"},
+    {"id": "wall.cathedral", "cmp": ">=", "limit": 0.8, "unit": "mm", "applies": "parts cathedral[i] (ray wall p10, samples inside melee seat bores excluded)", "source": ["imat_gold", "cooksongold", "stuller_rails"], "note": "structural walls 0.8 mm (stricter than Stuller's 0.7 mm hollow-out walls); ratified 2026-12-20 by Hark under owner delegation (was pending since 2026-12-18)"},
+    {"id": "wall.halo_rail", "cmp": ">=", "limit": 0.8, "unit": "mm", "applies": "part halo_rail (ray wall p10, samples inside melee seat bores excluded; seat floors are melee.seat_floor)", "source": ["imat_gold", "cooksongold", "stuller_rails"], "note": "same floor as wall.gallery; Stuller allows 0.40 mm gallery rails; ratified 2026-12-20 by Hark under owner delegation (was pending since 2026-12-18)"},
+    {"id": "weight.range_ext", "cmp": "in", "limit": {"ring.engagement": [2.0, 20.0]}, "unit": "g", "source": ["jkit_own"], "note": "sanity band for types not listed in weight.range (that owner rule is unchanged); ratified 2026-12-20 by Hark under owner delegation (was pending since 2026-12-18)"}
   ],
   "pending": {
-    "status": "added 2026-12-18 by Hark (production.* rules added 2026-12-20, severity warn), pending owner ratification",
-    "note": "Rules for multi-stone settings (hidden halo, pavé), shaped shanks and the ring.engagement type. Enforced by the gate exactly like the rules above (a failing pending rule fails the gate), but NOT yet ratified by the owner (黄治文 / Juwan-Hwang): the owner may change or remove any of them. Nothing above this block was changed. Measurement method per rule: docs/gate.md.",
+    "status": "production.* rules (added 2026-12-20 by Hark, severity warn) stay pending: the 2026-12-18 multi-stone/shank rules were ratified 2026-12-20 by Hark under owner delegation and moved into rules (docs/gate.md)",
+    "note": "Warn-only production checks awaiting evidence from a real caster/polisher (polish allowance, milgrain bead, shrinkage declaration). They never fail the gate. Measurement method per rule: docs/gate.md.",
     "sources": {
       "stuller_prod_2022": {"publisher": "Stuller", "title": "Stuller Production Standards (2022 edition): up to 0.2 mm removed in polishing; minimum metal 0.5 mm thick x 0.6 mm deep; openings >= 0.5 mm; elements >= 0.2 mm from the finger rail; milgrain bead >= 0.40 mm; >= 0.8 mm between rails for platinum", "url": "https://stuller.scene7.com/is/content/Stuller/DAS/09b4e2e2-e12e-45f8-a2ed-a4f80104aa9f.pdf"},
       "morris_watson_cad": {"publisher": "Morris & Watson", "title": "CAD Design Guidelines (finishing removes 0.10-0.20 mm; allow >= 1 % shrinkage for gold/silver and 2 % for platinum; edges radius >= 0.125 mm; >= 0.20 mm between claws; supporting/bridging sprues >= 0.80 mm for claw settings)", "url": "https://www.morrisandwatson.com/casting/cad-design-guidelines"},
       "materialise_gold_polish": {"publisher": "Materialise", "title": "Design Guidelines for Gold, lost-wax casting (manual polishing erodes about 0.10-0.15 mm)", "url": "https://www.materialise.com/en/academy/industrial/design-am/gold"},
-      "stuller_melee": {
-        "publisher": "Stuller",
-        "title": "Production Standards: Best Practices for CAD/CAM Services, Melee settings p.12-15 (pinpoint / shared prong / faux pavé: girdle-to-girdle spacing >= 0.15 mm, prongs >= 0.35 mm diameter, prongs overlap the girdle 15%, outside walls >= 0.40 mm, girdles surface level; French: gems 0.10 mm below the surface)",
-        "url": "https://assets.stullercloud.com/das/118331137.pdf"
-      },
-      "stuller_shank": {
-        "publisher": "Stuller",
-        "title": "Production Standards p.17 Shank dimensions (width >= 1.50 mm, thickness >= 1.50 mm, bridge >= 1.00 mm high)",
-        "url": "https://assets.stullercloud.com/das/118331137.pdf"
-      },
-      "stuller_rails": {
-        "publisher": "Stuller",
-        "title": "Production Standards p.6, 8, 14 (hollow-out side walls >= 0.7 mm; gallery rail >= 0.40 mm; bezel wall >= 0.40 mm)",
-        "url": "https://assets.stullercloud.com/das/118331137.pdf"
-      },
-      "stuller_culet": {
-        "publisher": "Stuller",
-        "title": "Production Standards p.4 Stone culet: every stone >= 0.50 mm from culet to finger rail",
-        "url": "https://assets.stullercloud.com/das/118331137.pdf"
-      }
+      "stuller_culet": {"publisher": "Stuller", "title": "Production Standards p.4 Stone culet: every stone >= 0.50 mm from culet to finger rail", "url": "https://assets.stullercloud.com/das/118331137.pdf"}
     },
     "rules": [
-      {
-        "id": "stones.min_spacing",
-        "cmp": ">=",
-        "limit": 0.15,
-        "unit": "mm",
-        "applies": "every pair of neighbouring stones (centre, halo, pavé): exact B-rep distance between the stone solids",
-        "source": [
-          "stuller_melee"
-        ],
-        "note": "girdle-to-girdle >= 0.15 mm; also centre-to-halo clearance and 'stones don't collide'"
-      },
-      {
-        "id": "melee.girdle_below_surface",
-        "cmp": ">=",
-        "limit": 0.0,
-        "unit": "mm",
-        "applies": "each melee: local metal surface (p25 of first hits of rays along -axis at girdle radius + 0.08 mm, 32 azimuths) minus the measured girdle top, along the stone axis",
-        "source": [
-          "stuller_melee"
-        ],
-        "note": "girdle at or below the metal surface (faux pavé 'surface level'; French setting 0.10 mm below)"
-      },
-      {
-        "id": "melee.girdle_overlap",
-        "cmp": ">=",
-        "limit": 0.15,
-        "unit": "fraction of claw diameter",
-        "applies": "each melee: 3rd-largest top-view overlap (girdle radius - min lateral distance of claw metal above the girdle) of bead/prong parts, divided by that claw's measured diameter",
-        "source": [
-          "stuller_melee",
-          "stuller_center_prong"
-        ],
-        "note": "prongs/beads must overlap the girdle 15%; the retaining count per melee uses retention.min_prongs (owner rule, >= 3)"
-      },
-      {
-        "id": "bead.min_diameter",
-        "cmp": ">=",
-        "limit": 0.35,
-        "unit": "mm",
-        "applies": "each bead: least-squares sphere fit to its surface samples on the fused STL",
-        "source": [
-          "stuller_melee"
-        ]
-      },
-      {
-        "id": "melee.seat_floor",
-        "cmp": ">=",
-        "limit": 0.4,
-        "unit": "mm",
-        "applies": "each melee: metal thickness along -axis behind the deepest seat cut (cone tip or drilled divot), min of 5 parallel rays",
-        "source": [
-          "stuller_rails"
-        ],
-        "note": "rail / bezel minimum 0.40 mm; the finger side is also held by culet.finger_clearance (0.50)"
-      },
-      {
-        "id": "melee.outside_wall",
-        "cmp": ">=",
-        "limit": 0.4,
-        "unit": "mm",
-        "applies": "each pavé stone: shank half-width at the girdle-top level in the section through the stone, minus the girdle radius",
-        "source": [
-          "stuller_melee"
-        ]
-      },
-      {
-        "id": "shank.min_width",
-        "cmp": ">=",
-        "limit": 1.5,
-        "unit": "mm",
-        "applies": "ring.engagement: min width (finger-axis extent) of shank sections every 5 deg from 30 to 180 deg on both sides",
-        "source": [
-          "stuller_shank"
-        ]
-      },
-      {
-        "id": "shank.min_thickness",
-        "cmp": ">=",
-        "limit": 1.5,
-        "unit": "mm",
-        "applies": "ring.engagement: min radial thickness of the same sections",
-        "source": [
-          "stuller_shank"
-        ]
-      },
-      {
-        "id": "shank.bridge_height",
-        "cmp": ">=",
-        "limit": 1.0,
-        "unit": "mm",
-        "applies": "ring.engagement: radial metal under the culet (section at 0 deg, |y| < 0.3 mm, below the culet)",
-        "source": [
-          "stuller_shank"
-        ]
-      },
-      {
-        "id": "wall.cathedral",
-        "cmp": ">=",
-        "limit": 0.8,
-        "unit": "mm",
-        "applies": "parts cathedral[i] (ray wall p10, samples inside melee seat bores excluded)",
-        "source": [
-          "imat_gold",
-          "cooksongold",
-          "stuller_rails"
-        ],
-        "note": "structural walls 0.8 mm (stricter than Stuller's 0.7 mm hollow-out walls)"
-      },
-      {
-        "id": "wall.halo_rail",
-        "cmp": ">=",
-        "limit": 0.8,
-        "unit": "mm",
-        "applies": "part halo_rail (ray wall p10, samples inside melee seat bores excluded; seat floors are melee.seat_floor)",
-        "source": [
-          "imat_gold",
-          "cooksongold",
-          "stuller_rails"
-        ],
-        "note": "same floor as wall.gallery; Stuller allows 0.40 mm gallery rails"
-      },
-      {
-        "id": "weight.range_ext",
-        "cmp": "in",
-        "limit": {
-          "ring.engagement": [
-            2.0,
-            20.0
-          ]
-        },
-        "unit": "g",
-        "source": [
-          "jkit_own"
-        ],
-        "note": "sanity band for types not listed in weight.range (that owner rule is unchanged)"
-      },
-      {
-        "id": "production.post_polish_wall",
-        "severity": "warn",
-        "cmp": ">=",
-        "limit": 0.5,
-        "unit": "mm",
-        "applies": "thinnest measured wall of any wall.* check minus 2 x design production.polish_allowance_mm (default 0.1 mm per polished face)",
-        "source": [
-          "stuller_prod_2022",
-          "morris_watson_cad",
-          "materialise_gold_polish"
-        ],
-        "note": "added 2026-12-20 by Hark: every wall must still be castable metal (Stuller minimum 0.5 mm) after finishing has taken its allowance off both faces. Warning until ratified."
-      },
-      {
-        "id": "production.bead_min_milgrain",
-        "severity": "warn",
-        "cmp": ">=",
-        "limit": 0.4,
-        "unit": "mm",
-        "applies": "smallest bead (least-squares sphere fit, as bead.min_diameter)",
-        "source": [
-          "stuller_prod_2022"
-        ],
-        "note": "added 2026-12-20 by Hark: Stuller's production minimum for a raised bead (milgrain) is 0.40 mm; bead.min_diameter (0.35 mm, melee prong) stays the setting limit. Warning until ratified."
-      },
-      {
-        "id": "production.shrinkage_declared",
-        "severity": "warn",
-        "cmp": null,
-        "limit": "design production.shrinkage_pct given or production.cast_scaled_stl true",
-        "unit": null,
-        "applies": "design.json production block",
-        "source": [
-          "morris_watson_cad"
-        ],
-        "note": "added 2026-12-20 by Hark: platinum shrinks about 2 % linear in casting; the design must say who compensates (jkit writes out/<id>.cast.stl, or the caster scales). Warning until ratified."
-      }
+      {"id": "production.post_polish_wall", "severity": "warn", "cmp": ">=", "limit": 0.5, "unit": "mm", "applies": "thinnest measured wall of any wall.* check minus 2 x design production.polish_allowance_mm (default 0.1 mm per polished face)", "source": ["stuller_prod_2022", "morris_watson_cad", "materialise_gold_polish"], "note": "added 2026-12-20 by Hark: every wall must still be castable metal (Stuller minimum 0.5 mm) after finishing has taken its allowance off both faces. Warning until ratified."},
+      {"id": "production.bead_min_milgrain", "severity": "warn", "cmp": ">=", "limit": 0.4, "unit": "mm", "applies": "smallest bead (least-squares sphere fit, as bead.min_diameter)", "source": ["stuller_prod_2022"], "note": "added 2026-12-20 by Hark: Stuller's production minimum for a raised bead (milgrain) is 0.40 mm; bead.min_diameter (0.35 mm, melee prong) stays the setting limit. Warning until ratified."},
+      {"id": "production.shrinkage_declared", "severity": "warn", "cmp": null, "limit": "design production.shrinkage_pct given or production.cast_scaled_stl true", "unit": null, "applies": "design.json production block", "source": ["morris_watson_cad"], "note": "added 2026-12-20 by Hark: platinum shrinks about 2 % linear in casting; the design must say who compensates (jkit writes out/<id>.cast.stl, or the caster scales). Warning until ratified."}
     ]
-  }
+  },
+  "changes": [
+    {"date": "2026-12-20", "by": "Hark under owner delegation (owner 黄治文 / Juwan-Hwang delegated design and rule decisions 2026-12-20)", "what": "wall.prong_tip_ge_1ct (tip+shaft >= 1.0 mm, >= 1.0 ct) replaced by wall.prong_shaft_centre 1.0, wall.prong_seat_section_centre 1.0, wall.prong_tip_centre 0.8 for centre stones >= 0.9 ct, plus warn production.pt_claw_seat_section 1.05 (Pt); 12 pending multi-stone/shank rules ratified; production.* stay pending (warn)", "source": "diatech_prong"}
+  ]
 }

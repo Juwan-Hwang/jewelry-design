@@ -7,7 +7,8 @@ A design is **commercial-grade** in jkit when all of the following hold on the *
    ray casting against its threshold (local 1 mm regions, not only part-wide percentiles), retention (≥ 3 claws over
    the girdle, ≥ 0.15 mm overlap), seat depth ≤ 25 % of the claw, culet ≥ 0.5 mm from the finger and from metal,
    openings ≥ 0.5 mm, size within half a size step of the declared HK / mainland / US size, measured carat vs declared.
-   Multi-stone rules (pavé, hidden halo) are in `pending`: enforced, awaiting the owner's ratification.
+   Multi-stone rules (pavé, hidden halo, shank) were ratified 2026-12-20. Centre claws (≥ 0.9 ct): shaft and seat section
+   ≥ 1.00 mm, tip ≥ 0.80 mm p10 as a blunt rounded talon (Diatech Make), Pt warning at 1.05 mm on the seat section.
 2. **Production allowances are explicit** (gate `pending` → `production.*`, severity *warn* until ratified):
    - `production.post_polish_wall` — the thinnest measured wall minus the polish allowance on both faces
      (`production.polish_allowance_mm`, default 0.1 mm) is still ≥ 0.5 mm of castable metal (Stuller 2022: up to
@@ -31,11 +32,11 @@ A design is **commercial-grade** in jkit when all of the following hold on the *
 ## House proportions jkit defaults draw on
 | element | jkit default / ring-03 value | reference |
 |---|---|---|
-| centre claw, 1 ct | ≥ 1.0 mm measured everywhere above and below the girdle (owner rule) | Jewellery CAD Studios 1.10–1.25 mm; eCadCam 0.9–1.1 mm (rules/gate.json) |
+| centre claw, ≥ 0.9 ct | shaft and uncut seat section ≥ 1.00 mm, tip ≥ 0.80 mm p10 (rule changed 2026-12-20); Pt950 seat ≥ 1.05 mm (warn) | Diatech Make: CAD 0.90–1.05, finished 0.80–0.92 mm, Pt +0.05–0.10; Jewellery CAD Studios 1.10–1.25 mm |
 | claw shape | tapered, angled against the bezel facets, knife-edge section, V tip | Tiffany & Co., *Engagement ring settings & styles* (“each prong is carefully tapered and angled against the diamond's bezel facets”); The National 2016 (“six prongs … with V-shaped scoops”) |
 | claw seat | 0.15 mm / 15 % into the girdle, ≤ 25 % of the claw | Stuller production standards |
 | knife-edge solitaire shank | 2.6 mm at the head → 2.1 mm at the back; 3 → 1.5 mm thick | Brian Gavin, Tiffany-style knife-edge solitaire (2009) |
-| shank minimum | ≥ 1.5 mm wide, ≥ 1.5 mm thick, bridge ≥ 1.0 mm | Stuller (pending rules) |
+| shank minimum | ≥ 1.5 mm wide, ≥ 1.5 mm thick, bridge ≥ 1.0 mm | Stuller (ratified 2026-12-20) |
 | pavé | girdle-to-girdle ≥ 0.15 mm, beads ≥ 0.35 mm (setting) / ≥ 0.40 mm (production), outside wall ≥ 0.40 mm | Stuller |
 | gallery rails | ≥ 0.8 mm wire; ≥ 0.8 mm between rails in platinum | Stuller 2022 |
 

@@ -134,7 +134,7 @@ bearing bite (measured on the inner face whatever the section depth), `head.pron
 - **tip**: claw-type tips lie on the crown: the tongue runs `length` mm along the crown from the girdle edge, dipping
   5° towards its point (it bites `bite` mm at its end; the stone cutter seats it), then a nose (round for `claw`, pointed
   ogive for `v_tip`, blunt for `flat_tab`) lifts 0.15 mm off the crown to an apex. `thickness` is normal to the crown
-  before the notch; for ≥ 1 ct the gate wants ≥ 1.0 mm measured in tip and shaft (`wall.prong_tip_ge_1ct`), so keep
+  before the notch; for a centre stone ≥ 0.9 ct the gate wants ≥ 1.0 mm measured in the shaft and the uncut seat section and ≥ 0.8 mm in the tip (`wall.prong_shaft_centre`, `wall.prong_seat_section_centre`, `wall.prong_tip_centre`), so keep
   `thickness` ≥ 1.1 and `point_d` ≥ 1.0 there — that, not the CAD, is what limits how fine a 1 ct claw can be.
 - **split** (double claw): the stem widens over `widen` mm into a stadium and two parallel twins (`twin_d` wide, `gap`
   apart — a sawn slot) rise from `below_girdle` under the girdle, each with its own claw: parts `prong[2i]`, `prong[2i+1]`

@@ -75,7 +75,7 @@ def test_ring02_v1_builds_and_gate_finds_halo_rail_skins(repo):
                 "melee.seat_floor", "melee.outside_wall", "shank.min_width", "shank.min_thickness",
                 "shank.bridge_height", "wall.cathedral", "wall.halo_rail", "weight.range_ext"):
         assert rid in ids, rid
-    assert all(c.get("pending_ratification") for c in rep["checks"] if c["id"] == "stones.min_spacing")
+    assert not any(c.get("pending_ratification") for c in rep["checks"] if c["id"] == "stones.min_spacing")  # ratified 2026-12-20
 
 
 @pytest.mark.slow

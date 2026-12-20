@@ -28,7 +28,7 @@ PROFILE_DEFAULTS = {
     "taper": {"base_d": None, "tip_d": None, "ease": 1.6},
     "path": {"rise_deg": 45.0, "splay_deg": 0.0, "bend_radius": 0.45, "pavilion_clearance": 0.2, "stem_drop": None},
     "cross_section": {"shape": "round", "aspect": 1.0, "ridge": 0.5},
-    "tip": {"style": "ball", "length": 1.0, "thickness": 1.1, "point_d": 0.7, "bite": 0.05},
+    "tip": {"style": "ball", "length": 1.0, "thickness": 1.1, "point_d": 0.7, "bite": 0.05, "section": "auto"},
     "split": None,
     "rail": None,
 }
@@ -427,6 +427,11 @@ def loft_claw(H, P, C, phi, seat_w, lateral=0.0, point=True, half_sep_fn=None, s
     tshape = TIP_SHAPE[P["tip"]["style"]]
     U_tip = unit_section(tshape or cs["shape"], cs["ridge"] if tshape is None else 0.75, ns)
     if P["tip"]["style"] == "claw" and cs["shape"] in ("round", "oval"):
+        U_tip = unit_section("round", nsec=ns)
+    if P["tip"].get("section", "auto") in ("round", "oval"):
+        # tip.section round: the stem keeps its (e.g. knife-edge) section and the claw over the crown turns round /
+        # elliptical across the bend -- full chords everywhere on the tongue and a domed nose (a ridged tongue reads
+        # as thin chords near its ridge: ring-03 r3k tip p10 0.81 mm with a 1.2 mm thick knife-edge V tip)
         U_tip = unit_section("round", nsec=ns)
     ss = stations(C, H, extra)
     ss = ss[ss >= start_s - 1e-9]

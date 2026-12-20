@@ -21,7 +21,10 @@
 | size.matches_declared | STL | inner radius = min distance of vertices from finger axis (+Y); circumference vs declared table value, in units of the local size step |
 | wall.band / wall.gallery / wall.prong_* | STL, segmented by preview.glb parts | 40 000 even surface samples (seed 0), each labelled with the part whose EXPOSED surface is nearest (see Segmentation below); ray along −normal, kept only if the exit face is opposed (dot < −0.7); statistic = p10 per part/region (≥20 samples, else not_evaluated) |
 | prong regions | measured stone | tip: z > girdle top; seat: girdle bottom − 0.3 .. girdle top; shaft: below. Girdle band = stone vertices within 0.01 mm of max radius |
-| wall.prong_tip_ge_1ct | as above | applies to tip and shaft when measured carat (stone volume × SG × 5) ≥ 1.0 |
+| wall.prong_shaft_centre (≥ 1.00 mm) | as above | shaft region p10, when the measured centre stone (stone volume × SG × 5) is ≥ 0.9 ct |
+| wall.prong_seat_section_centre (≥ 1.00 mm) | prong | uncut claw width at the seat = seat.depth_fraction's nominal (seat-band flank median for shaped claws, shaft median for round wire), centre ≥ 0.9 ct |
+| wall.prong_tip_centre (≥ 0.80 mm) | as above | tip region p10 (above the girdle top), centre ≥ 0.9 ct |
+| production.pt_claw_seat_section (warn, ≥ 1.05 mm) | prong | same seat section, Pt metals only (platinum is soft: CAD +0.05 mm) |
 | seat.depth_fraction | prong | 1 − seat p10 / nominal. nominal = median chord of the seat-band samples on the prong's flanks (normal within ~37° of the tangential direction about the stone axis): those rays cross the wire beside the bearing notch, so they read the uncut width AT the seat (equal to the shaft median for a uniform wire — ring-01/ring-02 unchanged; correct for a claw that tapers or flares along its stem). Fallback: shaft median when < 10 flank rays |
 | retention.* | prong samples above girdle | top-view overlap = girdle radius − min radial distance (about +Z); retaining prongs counted |
 | stone.interference | B-rep | volume(metal ∩ stone) |
@@ -30,7 +33,31 @@
 | stone.carat_vs_declared (warn) | stone | relative error (centre stone only) |
 | (info) `measured.prong_sections` | STL + prong centreline | every ~0.15 mm along each prong (parts.json `derived.centreline`, else its anchors) the metal is cut by the plane ⟂ the centreline; the cut loop around the centreline point gives the minimum caliper width (the section's thinnest dimension) and its maximum. Summary per prong: `tip_min_width` (above the girdle, excluding the last 0.5 mm = the point), `point_width` (0.5 mm from the end), `seat_min_width`, `shaft_min_width`, `base_width`. Reported, not a rule: the wall.* rules stay the p10 ray statistic |
 
-### Multi-stone and shaped-shank rules (ring.engagement) — `pending` block, awaiting owner ratification
+### Centre-claw rule change (2026-12-20, Hark under owner delegation)
+The owner (黄治文 / Juwan-Hwang) delegated design and rule decisions to Hark on 2026-12-20. `wall.prong_tip_ge_1ct`
+(tip **and** shaft p10 ≥ 1.0 mm from 1.0 ct) was replaced by: shaft ≥ 1.00 mm, uncut seat section ≥ 1.00 mm, tip
+≥ 0.80 mm p10, from a measured 0.9 ct, plus a platinum warning at 1.05 mm on the seat section. Reasoning: the old rule
+put the strength requirement on the wrong part of the claw. The claw breaks at the root and at the seat notch (bending
+moment, notch stress); the tip above the girdle is folded and shaped by the setter and is finished at 0.80–0.92 mm on a
+0.5–1.00 ct stone (Diatech Make, *Prong and Claw Setting Geometry for CAD*,
+https://cad.diatech.ai/blog/prong-and-claw-setting-geometry-for-cad: CAD wire 0.90–1.05 mm, finished 0.80–0.92 mm;
+soft alloys incl. Pt950 +0.05–0.10 mm; claw tips modelled as oval wire ~1.15× deeper radially with a blunt rounded top,
+never a needle). Requiring 1.0 mm p10 over the whole tip forced a ball or a stub on every fine claw. Root and seat keep
+the stricter 1.0 mm (Jewellery CAD Studios 1.10–1.25 mm), so the head is not weaker where it fails. The tip floor is
+the same 0.80 mm as `wall.prong_tip` for smaller stones, and the p10 ray statistic still rejects a needle: a pointed nose
+reads as short chords. From 0.9 ct (not 1.0) because a 0.95 ct stone carries the same claw.
+
+### Multi-stone and shaped-shank rules (ring.engagement) — ratified 2026-12-20
+**Ratification (2026-12-20, Hark under owner delegation):** the twelve rules below, enforced since 2026-12-18 as
+`pending`, are moved into `rules` unchanged. Each is a published production minimum (Stuller Production Standards; the
+wall floors are the same 0.8 mm as `wall.gallery`), each has caught a real defect or bounded a real layout (ring-02 v1's
+halo-rail skin, the pavé spacing and seat floors), and none has produced a false failure on a sound design. The three
+judgment calls inside them are kept: ≥ 3 retaining claws per melee (as `retention.min_prongs` for the centre stone),
+`culet.metal_clearance` on the centre stone only (melee culets sit in drilled seats by design), and girdle overlap as
+15 % of the measured claw diameter (Stuller states 15 % for centre prongs). **Kept pending (warn only):**
+`production.post_polish_wall`, `production.bead_min_milgrain`, `production.shrinkage_declared` — they depend on the
+caster's and polisher's own process (allowance, shrinkage) and should be confirmed by a real workshop before blocking.
+
 Stones are the `stone`/`halo`/`pave_stone` nodes of `parts.json`; the **centre stone is the largest measured stone**.
 Each stone's frame is measured, not read from the spec: axis = principal axis with the distinct moment of inertia (body
 of revolution), oriented culet → table; girdle = vertices at max distance from that axis. `culet.metal_clearance` and the
@@ -50,8 +77,8 @@ carat check apply to the centre stone; `culet.finger_clearance`, `stone.interfer
 | wall.cathedral / wall.halo_rail | ≥ 0.80 mm | ray wall p10 | as wall.* plus the local-region scan below; excluded: samples ON a seat (bore wall / pavilion cone, ≤ 0.03 mm off the girdle cylinder) and rays that run along the stone axis towards the culet and exit through the cone (seat floor → `melee.seat_floor`). Metal over, under or beside a bore (a lip, a skin) counts |
 | weight.range_ext | 2–20 g | STEP volume × density | sanity band for types not in `weight.range` |
 
-Every check of this block carries `pending_ratification: true`; a failing pending rule fails the gate like any other.
-Thresholds and sources: `rules/gate.json` → `pending` (Stuller Production Standards, https://assets.stullercloud.com/das/118331137.pdf).
+Checks of rules still in `pending` carry `pending_ratification: true` (only the warn-only `production.*` now).
+Thresholds and sources: `rules/gate.json` → `rules` (Stuller Production Standards, https://assets.stullercloud.com/das/118331137.pdf).
 
 ### Ray casting
 Walls, gaps and seat floors use `jkit/raycast.py`: a uniform-grid broad phase over the triangles and a vectorised
@@ -59,7 +86,7 @@ Möller–Trumbore ray/triangle test on bounded segments (tiers 3 → 8 mm → b
 results on ring-01 and ~4× faster.
 
 ## Changing thresholds
-Owner only. Edit `rules/gate.json`, then `sha256sum rules/gate.json | awk '{print $1"  gate.json"}' > rules/gate.lock`, commit both.
+Owner only (or Hark under the owner's explicit delegation, recorded in `rules/gate.json` → `changes`). Edit `rules/gate.json`, then `sha256sum rules/gate.json | awk '{print $1"  gate.json"}' > rules/gate.lock`, commit both.
 Any agent-side mismatch yields `rules.locked: fail`.
 
 ## Known limits

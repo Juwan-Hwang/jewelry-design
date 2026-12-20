@@ -348,7 +348,8 @@ def _halo_ext(spec):
 
 # ------------------------------------------------------------------ builder
 def ring_engagement(spec):
-    if (spec.get("prongs") or {}).get("profile") is not None or _halo_ext(spec):
+    if ((spec.get("prongs") or {}).get("profile") is not None or _halo_ext(spec)
+            or (spec.get("head") or {}).get("gallery_height") is not None):
         return _ring_engagement_ext(spec)
     from . import sizes
     circ_in = sizes.inner_circumference(spec["size"])
@@ -744,6 +745,16 @@ def _ring_engagement_ext(spec):
     if parts.pavilion_radius_at(gd, z_l + gw / 2) + 0.3 > r_l - gw / 2:
         raise BuildError("GALLERY_HITS_PAVILION", "lower gallery ring is too close to the pavilion",
                          "increase head.gallery_radius or head.gallery_drop")
+    # collar gallery (head.gallery_height): a short upright ring of section gallery_wire_d (radial) x gallery_height
+    # with fully rounded top and bottom, bottom where the wire's bottom would be; the claws grow out of its top
+    ch = (spec.get("head") or {}).get("gallery_height")
+    if ch is not None:
+        if ch < gw:
+            raise BuildError("GALLERY_COLLAR_LOW", f"head.gallery_height {ch} < gallery_wire_d {gw}",
+                             "gallery_height >= gallery_wire_d (equal = the round wire)")
+        if parts.pavilion_radius_at(gd, z_l - gw / 2 + ch) + 0.3 > r_l - gw / 2:
+            raise BuildError("GALLERY_HITS_PAVILION", f"the collar top (z {z_l - gw / 2 + ch:.2f}) is too close to the "
+                             "pavilion", "lower head.gallery_height, raise head.gallery_radius or head.gallery_drop")
     rot0 = math.radians(hd["prong_rotation_deg"])
     prong_ang = [rot0 + 2 * math.pi * i / n for i in range(n)]
 
@@ -800,15 +811,27 @@ def _ring_engagement_ext(spec):
         # and 1/8 of the wire above it: at the centre the claw's start face lay in the plane of the cathedral crest
         # top (crest_overlap = wire radius) and the fuse dropped claws
         root = (r_l + 0.15, z_l) if halo_on else (r_l, z_l + gw / 8)
+        if ch is not None and not halo_on:  # claws start inside the collar's top rounding (same 1/8 wire rule)
+            root = (r_l, z_l - gw / 2 + ch - gw / 2 + gw / 8)
         named_prongs, rail_part, prong_solids = prong_profile_parts(
             spec, gd, hd, prong_ang, root, z_v, 0.8 * gw, halo_on, halo_top, prong_paths, rot0,
             halo_zone=(halo_skirt, halo_top) if halo_on else None)
         named += named_prongs
-    gallery = parts.torus(r_l, gw / 2, z_l)
-    named.append({"id": "gallery", "kind": "metal", "solid": gallery,
-                  "spec_paths": ["head.gallery_wire_d", "head.gallery_radius", "head.gallery_drop"],
-                  "params": {"head.gallery_wire_d": gw, "head.gallery_radius": r_l, "head.gallery_drop": hd["gallery_drop"]},
-                  "derived": {"z": round(z_l, 3)}, "shared_with": [], "anchors": {"center": [0, 0, round(z_l, 4)]}})
+    if ch is None:
+        gallery = parts.torus(r_l, gw / 2, z_l)
+    else:
+        zc_ = z_l - gw / 2 + ch / 2
+        gallery = (cq.Workplane("XZ").pushPoints([(r_l, zc_)]).slot2D(ch, gw, angle=90)
+                   .revolve(360, (0, 0, 0), (0, 1, 0)).val())
+    gpart = {"id": "gallery", "kind": "metal", "solid": gallery,
+             "spec_paths": ["head.gallery_wire_d", "head.gallery_radius", "head.gallery_drop"],
+             "params": {"head.gallery_wire_d": gw, "head.gallery_radius": r_l, "head.gallery_drop": hd["gallery_drop"]},
+             "derived": {"z": round(z_l, 3)}, "shared_with": [], "anchors": {"center": [0, 0, round(z_l, 4)]}}
+    if ch is not None:  # (keys only for a collar: wire-gallery specs keep byte-identical parts.json)
+        gpart["spec_paths"].append("head.gallery_height")
+        gpart["params"]["head.gallery_height"] = ch
+        gpart["derived"]["style"] = "collar"
+    named.append(gpart)
     if rail_part is not None:
         named.append(rail_part)
         prong_solids.append(rail_part["solid"])

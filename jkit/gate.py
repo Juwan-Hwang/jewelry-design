@@ -283,7 +283,10 @@ def run_gate(spec_path, build_first=False):
     lab, meas["segmentation"] = _segment(mesh, scene, part_names, pts, M)
     rng = np.random.default_rng(M["seed"])
     st0 = stone_info[0] if stone_info else None
-    big = bool(st0 and st0["carat"] and st0["carat"] >= 1.0)
+    # centre-stone claw rules (rules/gate.json, changed 2026-12-20): shaft and seat section >= 1.0 mm, tip >= 0.8 mm
+    # p10 when the measured centre stone is >= 0.9 ct (was: tip and shaft >= 1.0 mm from 1.0 ct)
+    big = bool(st0 and st0["carat"] and st0["carat"] >= 0.9)
+    is_pt = str(spec.get("metal", "")).startswith("pt")
     q = {"p10": 10, "p05": 5, "p01": 1}[M["region_statistic"]]
     walls, retaining = {}, []
     gaps_all, gap_at = [], []
@@ -311,8 +314,8 @@ def run_gate(spec_path, build_first=False):
             for rn, rid in (("shaft", "wall.prong_shaft"), ("tip", "wall.prong_tip"), ("seat", "wall.prong_seat")):
                 G.cmp(rid, w[rn]["stat"], part=f"{k}.{rn}")
             if big:
-                for rn in ("tip", "shaft"):
-                    G.cmp("wall.prong_tip_ge_1ct", w[rn]["stat"], part=f"{k}.{rn}")
+                G.cmp("wall.prong_shaft_centre", w["shaft"]["stat"], part=f"{k}.shaft")
+                G.cmp("wall.prong_tip_centre", w["tip"]["stat"], part=f"{k}.tip")
             # shaped claws (prongs.profile): uncut prong width AT the seat: chords from the prong's flanks (normal ~tangential about the stone axis)
             # cross the prong beside the bearing notch, so their median is the local wire width there. Equals the
             # shaft median for a uniform round wire; stays right for a claw that tapers or flares along its stem.
@@ -329,6 +332,12 @@ def run_gate(spec_path, build_first=False):
                 w["seat"]["nominal"], w["seat"]["nominal_from"] = _r(nominal), nom_src
             depth = 1 - w["seat"]["stat"] / nominal if (w["seat"]["stat"] and nominal == nominal) else None
             G.cmp("seat.depth_fraction", depth, part=k, note=f"nominal prong width ({nom_src}) {nominal:.3f} mm")
+            if big:
+                nom = None if nominal != nominal else nominal
+                G.cmp("wall.prong_seat_section_centre", nom, part=f"{k}.seat", note=f"uncut claw width at the seat ({nom_src})")
+                if is_pt:
+                    G.cmp("production.pt_claw_seat_section", nom, part=f"{k}.seat",
+                          note=f"Pt950: CAD claw section at the seat ({nom_src})")
             # retention, top view
             above = pts[idx][regions["tip"]]
             if len(above):

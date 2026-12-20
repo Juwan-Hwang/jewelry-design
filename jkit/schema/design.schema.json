@@ -311,7 +311,7 @@
           "exclusiveMinimum": 0,
           "maximum": 3,
           "default": 1.05,
-          "description": "prong wire diameter (mm); gate wall.prong_tip_ge_1ct needs >= 1.0 measured for >= 1 ct"
+          "description": "prong wire diameter (mm); gate (centre stone >= 0.9 ct): wall.prong_shaft_centre and wall.prong_seat_section_centre >= 1.0 mm, wall.prong_tip_centre >= 0.8 mm measured"
         },
         "prong_rotation_deg": {
           "type": "number",
@@ -379,6 +379,16 @@
           "maximum": 6,
           "default": 2.25,
           "description": "lower gallery ring centre below the girdle bottom"
+        },
+        "gallery_height": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0.5,
+          "maximum": 4,
+          "default": null,
+          "description": "collar gallery: a short upright ring gallery_wire_d (radial) x gallery_height (vertical) with fully rounded top and bottom edges, bottom where the round wire's bottom would be; shaped claws grow out of its top (a clean collar line instead of claw roots blended onto a wire). null = the round wire (torus)"
         }
       }
     },
@@ -869,6 +879,14 @@
               "maximum": 0.5,
               "default": 0.05,
               "description": "how far the tongue underside sits into the crown at its end (the stone cutter seats it)"
+            },
+            "section": {
+              "enum": [
+                "auto",
+                "round"
+              ],
+              "default": "auto",
+              "description": "section of the claw over the crown: auto (claw: the stem's section, round for round/oval stems; v_tip: ridged; flat_tab: flat) or round (round / elliptical tongue, tip.point_d wide x tip.thickness deep, whatever the stem section: a knife-edge stem with a rounded eagle claw; with tip.style claw the nose is a dome)"
             }
           }
         },

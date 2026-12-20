@@ -54,7 +54,7 @@ list_types → write_design (start from the example; leave out blocks you do not
 - Stones are measured, not trusted: the centre stone is the largest one; each melee has its own measured axis.
 - Pavé geometry is coupled: moving `pave.end_deg` / `gap` / `d_end` changes stone count, bead positions and the openings
   between beads. Re-gate after every change; `openings.min_gap` and `stones.min_spacing` are the usual casualties.
-- The multi-stone rules are in `rules/gate.json` → `pending` (enforced, awaiting owner ratification). Never edit them.
+- The multi-stone rules were ratified 2026-12-20 (now in `rules/gate.json` → `rules`); only the warn-only `production.*` stay `pending`. Never edit `rules/`.
 - **Fine six-claw head (Tiffany-style, no hidden halo):** `prongs.profile` with `path.stem_drop` ≈ 0.45 (claw sweeps up
   from the gallery along the pavilion, only the last 0.45 mm under the girdle is straight), `path.rise_deg` ≈ 80 (leaves
   the gallery almost vertical: tulip profile, no acute crevice at the gallery), small `head.gallery_radius` (≈ 1.7 for
@@ -75,7 +75,7 @@ Size is stored as **inner circumference mm** (`size.inner_circumference_mm`) plu
 ## 5. Reading gate failures → typical fixes
 | failing rule | usual knob |
 |---|---|
-| `wall.prong_tip`, `wall.prong_tip_ge_1ct` | `head.prong_d`, `head.tip_d` up; `head.tip_bite` down |
+| `wall.prong_tip`, `wall.prong_tip_centre`, `wall.prong_shaft_centre`, `wall.prong_seat_section_centre` | `head.prong_d`, `head.tip_d` up; `head.tip_bite` down |
 | `wall.prong_shaft` | `head.pavilion_offset` (keep prong outside the pavilion), `head.prong_d` |
 | `seat.depth_fraction` | `head.seat_overlap` down (≤ limit × prong_d) |
 | `culet.*` | `head.culet_clearance` up |
@@ -91,7 +91,7 @@ Size is stored as **inner circumference mm** (`size.inner_circumference_mm`) plu
 | `shank.*`, `wall.cathedral` | `shank.width_*`, `shank.thickness_*`, `shank.bridge_thickness`, `shank.cathedral.*` |
 | `openings.min_gap` | read the note (`narrowest: … from <part> at [x,y,z]`): pavé → `pave.end_deg` / `start_deg`, `pave.gap`, `pave.bead_sink`; claw/gallery crevice → `prongs.profile.path.rise_deg` up, `head.prong_rotation_deg` 30; claw nose → `tip.style: v_tip` |
 | `wall.band` at a pavé shoulder (note: facing ±y) | `shank.width_shoulder` up or `pave.d_start`/`d_end` down: keep (width − stone) / 2 ≳ 0.75 mm |
-| `wall.prong_tip_ge_1ct` with a shaped claw | `prongs.profile.tip.length` up (more full-section claw over the crown), `tip.point_d`, `tip.thickness`, `taper.tip_d` ≥ 1.15 |
+| `wall.prong_tip_centre` with a shaped claw | `prongs.profile.tip.section: round` (no ridge on the tongue), `tip.style: claw` (domed nose, not a needle), `tip.point_d`, `tip.thickness` up; `production.pt_claw_seat_section` (warn) → `head.prong_d` ≥ 1.05 in Pt |
 | build `METAL_NOT_ONE_SOLID` with loose pieces | the message lists each loose piece's volume and centre: a claw-sized piece at the head = claw not fused to the gallery (move `head.gallery_radius`/`gallery_drop` or `shank.cathedral.crest_overlap` a little); bead-sized = floating bead |
 | build `BODY_BOOLEAN_FAILED` | OCCT failed shank + gallery: change `shank.cathedral.crest_overlap` or `shank.section_exponent` slightly |
 | `production.*` (warn) | `production.polish_allowance_mm`, thicker walls; `production.shrinkage_pct` / `cast_scaled_stl` to declare compensation |

@@ -26,7 +26,7 @@ def test_gate_catches_thin_prongs(tmp_path):
     r = run_gate(p)
     assert r["ok"] is False
     ids = {f.split("@")[0] for f in r["failed"]}
-    assert "wall.prong_tip_ge_1ct" in ids or "wall.prong_tip" in ids
+    assert "wall.prong_tip_centre" in ids or "wall.prong_tip" in ids
     assert any(c["id"] == "wall.prong_tip" and c["status"] == "fail" for c in r["checks"])
 
 
