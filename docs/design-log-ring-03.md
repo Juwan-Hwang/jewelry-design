@@ -200,3 +200,44 @@ an OCCT null fuse; the head with the collar cut back out touched the body on exa
 `_ring_engagement_ext` — even in branches ring-02 never executes — changed ring-02's `metal.step` bytes (OCCT maps hash
 shapes by address, so the heap layout matters); the options live in helpers, and ring-01, ring-02 and ring-03 v4
 rebuild byte-identically (checked by building each and comparing metal.step, STL, parts.json).
+
+## v5 delivery (2026-12-21)
+Tooling 3833cee (full suite 82/82 incl. slow; ring-01, ring-02, ring-03 v4 rebuilt byte-identically: metal.step, STL,
+parts.json). Design 8980937, tagged `ring-03-six-claw-v5`. Local gate 209/209, no warnings: tip p10 0.841, shaft 1.066,
+seat 1.074, wall.gallery 0.957, openings 0.519; Pt950 5.08 g.
+**CI (x86)**: 3833cee ✔, 8980937 ✔, tag v5 ✔ — CI measured tip 0.846, shaft 1.066, seat 1.078, wall.gallery 0.956,
+openings 0.519 (all above their floors with margin; no margin retag needed).
+
+v5 `head.png` against `alt3_head.jpg`: claws now read polished (one crisp specular line, dark flank), but the head base
+still showed (1) the collar top as a ring between six separate claw roots and (2) stacked terrace / crease lines on the
+pedestal (merge-lip plateau edges + the goblet S-curve of the skirt).
+
+# v5 → v6 (2026-12-21): pedestal without crease rings — 3 rounds (scratch `.jkit/r7/n1*`–`n3*`)
+
+| round | change (vs v5) | gate | verdict |
+|---|---|---|---|
+| n1a | `root_flare` width 0.15 → 0.65, length 0.6 → 0.9 (claw bases merging along the collar top) | **fail** `openings.min_gap` 0.282 (V notches between claw roots, 0.26 mm) | not merged, just narrow slots |
+| n1b | n1a + `gallery_radius` 1.58 → 1.50, `taper.base_d` 1.12 | **fail** openings 0.215, tip 0.783 | – |
+| n2a | merge `rise` 0.75 → 0.95, `flare_top` 0.9 | pass (openings 0.532) | lips above the collar top drew a new crease line |
+| n2b | merge `rise` 0.85, `lip` 0.9 → 1.3, `flare_top` 0.9, `gallery_skirt_taper` 0.25 → 0.15 | pass | fewer terraces, one ring left |
+| **n3a → v6** | n2b + `lip` 1.6, `gallery_skirt_taper` 0.05 | pass; tip 0.847, seat 1.064, gallery 1.00 | one smooth trumpet from the shank into the claw roots, no terrace lines |
+| n3b | n2b + `lip` 1.6, `flare_top` 1.05 | pass; tip 0.834 | same look as n3a, thinner tip margin |
+
+Finding: a **narrower, merged claw base** (Tiffany: six claws fused into one slim stem) cannot pass
+`openings.min_gap` ≥ 0.5 mm (Stuller) as long as the claws separate from each other above the merge — the V notch between
+two diverging claws is always < 0.5 mm over enough area to set the p01. Getting there needs either a builder change (claws
+fused into a solid stem whose notches open at ≥ 0.5 mm immediately, e.g. a cut V of fixed width) or an owner decision on
+how openings are measured inside claw notches. Not done here; rules untouched.
+
+## v6 delivery (2026-12-21)
+Design 5e51724, tagged `ring-03-six-claw-v6` (after CI on main passed). Local gate 209/209, no warnings: tip p10 0.847,
+shaft 1.067, seat 1.064, wall.gallery 1.000, openings 0.519; Pt950 5.08 g. **CI (x86)** on 5e51724 ✔: tip 0.845, shaft
+1.067, seat 1.074, wall.gallery 1.000, openings 0.519.
+
+## v6 against `alt3_head.jpg` (honest)
+- Better: polished claws with one crisp specular line and a dark flank (v5); the pedestal is now one smooth surface from
+  the shank into the claw roots, the v5 terrace / crease rings are gone.
+- Still not Tiffany: Tiffany's six claws fuse into one slim stem with tight V notches and no collar; ours keep six
+  separate roots standing on a collar/pedestal block that is visibly wider than the claw cluster (the gate's 0.5 mm
+  openings rule blocks the tight notches, see above). Claws are sturdier at the seat (seat ≥ 1.05 Pt rule) and the
+  talons rounder; the studio is a numpy environment map, so the image reads as a good CAD render, not a product photo.
