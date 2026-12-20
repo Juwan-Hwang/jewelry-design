@@ -118,14 +118,29 @@ def _canonical_styles(body):
 VIEWS = {"hero": (-0.4, 0.6, -0.7), "front": (0, 1, 0), "top": (0, 0, -1), "side": (-1, 0, -0.05),
          "head": (-0.55, 0.75, -0.35)}
 VIEW_SIZE = {"hero": 1200, "front": 900, "top": 900, "side": 900, "head": 1000}
+# diagnostic zebra views (render.render_zebra: metal only, reflection of horizontal stripes): never part of a build;
+# render_views writes them to the scratch dir .jkit/renders/<id>/zebra/
+ZEBRA_VIEWS = {"zebra": ("head", 14), "zebra_side": ("side", 22), "zebra_hero": ("hero", 18), "zebra_front": ("front", 18)}
 HEAD_FRAME_MM = 11.0  # head close-up: this many mm across, centred 1.6 mm under the centre stone's girdle centre
 
 
-def render_metal_mesh(metal_step):
+FINE_ANG = 0.03  # rad: render tessellation of the large B-spline faces of designs built with fair surfaces
+
+
+def render_fine(spec):
+    """Designs that ask for G2 surfaces (shank.surface or prongs.profile.surface "fair") are rendered with their large
+    B-spline faces tessellated at FINE_ANG, so the renders show the surface and not the tessellation. Every other
+    design keeps the original tessellation (its renders stay byte-identical)."""
+    spec = spec or {}
+    return ((spec.get("shank") or {}).get("surface") == "fair"
+            or (((spec.get("prongs") or {}).get("profile") or {}).get("surface") == "fair"))
+
+
+def render_metal_mesh(metal_step, fine=False):
     """The metal as the renderer sees it: the written metal.step (exact B-rep) tessellated finely with exact surface
     normals (render.brep_mesh). Reading the file, not the in-memory shape, keeps build and render_views identical."""
     import cadquery as cq
-    return render.brep_mesh(cq.importers.importStep(metal_step))
+    return render.brep_mesh(cq.importers.importStep(metal_step), fine_ang=FINE_ANG if fine else None)
 
 
 def render_set(metal_mesh, metal_material, frames, out_dir, files=None, views=None, size=None, stone_meshes=None):
@@ -152,6 +167,21 @@ def render_set(metal_mesh, metal_material, frames, out_dir, files=None, views=No
             frame = (c0 - np.array([0, 0, 1.6]), HEAD_FRAME_MM)
         render.render_hero(objs, VIEWS[k], p, size=size or VIEW_SIZE[k], up=(0, 1, 0) if k == "top" else (0, 0, 1),
                            axes=axes, ss=2, shadow=k in ("hero", "side", "front"), frame=frame)
+        files[f"render_{k}"] = p
+    return files
+
+
+def render_zebra_set(metal_mesh, frames, out_dir, views, size=900):
+    os.makedirs(out_dir, exist_ok=True)
+    files = {}
+    for k in views:
+        base, freq = ZEBRA_VIEWS[k]
+        frame = None
+        if base in ("head", "side") and frames:
+            c0 = np.asarray(frames[0]["center"], float)
+            frame = (c0 - np.array([0, 0, 1.6]), HEAD_FRAME_MM)
+        p = os.path.join(out_dir, f"{k}.png")
+        render.render_zebra(metal_mesh, VIEWS[base], p, size=size, frame=frame, freq=freq)
         files[f"render_{k}"] = p
     return files
 
@@ -248,7 +278,7 @@ def build(spec_path, out_dir=None, renders=True, draw=True):
     frames = [{"d": round(f["d"], 4), "center": [round(c, 5) for c in f["center"]],
                "axis": [round(c, 6) for c in f["axis"]]} for f in (res.get("stone_frames") or [])]
     if renders:
-        render_set(render_metal_mesh(files["metal_step"]), METAL_MATERIAL[spec["metal"]], frames,
+        render_set(render_metal_mesh(files["metal_step"], render_fine(spec)), METAL_MATERIAL[spec["metal"]], frames,
                    os.path.join(out, "renders"), files)
         lap("render")
     if draw:

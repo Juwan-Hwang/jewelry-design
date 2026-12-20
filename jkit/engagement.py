@@ -102,8 +102,9 @@ def bead(origin, d):
 class Shank:
     """Front-view outline r_out(theta), width w(theta), comfort dome; loft builder; path queries for pavé."""
 
-    def __init__(self, r_in, sh, arch_peak=None):
+    def __init__(self, r_in, sh, arch_peak=None, surface="loft"):
         self.r_in = r_in
+        self.fair = surface == "fair"
         self.sh = sh
         tb, ts, tbr = sh["thickness_back"], sh["thickness_shoulder"], sh["bridge_thickness"]
         th_s = sh["shoulder_deg"]
@@ -132,6 +133,28 @@ class Shank:
         self.dome = sh["comfort_fit"]
         self.n_exp = sh["section_exponent"]
         self.knots = [[round(a, 3), round(b, 4)] for a, b in kn]
+        if self.fair:
+            self._fair_laws()
+
+    # fair shank (shank.surface: "fair"): the outline r_out and width laws are PCHIP (C1: curvature jumps at every
+    # knot) and the loft approximates between its 2.5-14 deg sections; both read as stepped side highlights.
+    FAIR_SIGMA_DEG = 1.2   # Gaussian smoothing of r_out / width over theta (~0.2 mm along the outline)
+    FAIR_LAW_STEP = 0.25   # deg: the smoothed laws become periodic C2 cubic splines through this grid
+    FAIR_ROW_DEG = 2.0     # deg between section rows of the fair surface
+    FAIR_NSEC = 48         # points per section (equal arc length, from the finger side)
+
+    def _fair_laws(self):
+        from scipy.interpolate import CubicSpline
+        from scipy.ndimage import gaussian_filter1d
+        step = 0.05
+        t = np.arange(-180.0, 180.0, step)
+        sig = self.FAIR_SIGMA_DEG / step
+        r = gaussian_filter1d(self.f(np.abs(t)), sig, mode="wrap")
+        w = gaussian_filter1d(self.g(np.abs(t)), sig, mode="wrap")
+        k = int(round(self.FAIR_LAW_STEP / step))
+        tk = np.r_[t[::k], 180.0]
+        self.f = CubicSpline(tk, np.r_[r[::k], r[0]], bc_type="periodic")
+        self.g = CubicSpline(tk, np.r_[w[::k], w[0]], bc_type="periodic")
 
     def r_out(self, th):
         return float(self.f(abs(th)))
@@ -178,7 +201,68 @@ class Shank:
             pts.append(V(*((um + u) * er + v * ey)))
         return cq.Wire.assembleEdges([cq.Edge.makeSpline(pts, periodic=True)])
 
+    def fair_rows(self):
+        """(m, n, 3) section loops of the fair shank: one row every FAIR_ROW_DEG around the whole ring (theta 0..360),
+        each the analytic superellipse + comfort dome sampled at FAIR_NSEC points of equal arc length starting on the
+        finger side (the U seam lies on the inner centreline, out of the polished outside's highlights)."""
+        e = 2 / self.n_exp
+        ph = np.pi + np.linspace(0, 2 * np.pi, 4000, endpoint=False)
+        c, s = np.cos(ph), np.sin(ph)
+        ey = np.array([0, 1.0, 0])
+        rows = []
+        for th in np.arange(0.0, 360.0, self.FAIR_ROW_DEG):
+            t = math.radians(th)
+            er = np.array([math.sin(t), 0, math.cos(t)])
+            ro, w, ri = self.r_out(((th + 180) % 360) - 180), self.width(((th + 180) % 360) - 180), self.r_in
+            T, um = ro - ri, (ro + ri) / 2
+            u = (T / 2) * np.sign(c) * np.abs(c) ** e
+            v = (w / 2) * np.sign(s) * np.abs(s) ** e
+            u = u + np.where(c < 0, self.dome * (2 * v / w) ** 2 * np.abs(c) ** e, 0.0)
+            L = np.r_[0, np.cumsum(np.hypot(np.diff(np.r_[u, u[0]]), np.diff(np.r_[v, v[0]])))]
+            q = np.linspace(0, L[-1], self.FAIR_NSEC, endpoint=False)
+            uu, vv = np.interp(q, L, np.r_[u, u[0]]), np.interp(q, L, np.r_[v, v[0]])
+            rows.append((um + uu)[:, None] * er + vv[:, None] * ey)
+        return np.array(rows)
+
+    def fair_solid(self):
+        """ONE doubly periodic bicubic B-spline interpolating fair_rows (no caps, no mirror seam): C2 everywhere."""
+        from OCP.Geom import Geom_BSplineSurface
+        from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeFace, BRepBuilderAPI_MakeSolid
+        from OCP.BRep import BRep_Builder
+        from OCP.TopoDS import TopoDS_Shell, TopoDS
+        from OCP.ShapeFix import ShapeFix_Solid
+        from OCP.ShapeUpgrade import ShapeUpgrade_ShapeDivideClosed
+        from . import fairclaw as FC
+        rows = self.fair_rows()
+        m, n, _ = rows.shape
+        P = np.einsum("ij,rjd->rid", FC._periodic_poles(n), rows)
+        P = np.einsum("ij,jnd->ind", FC._periodic_poles(m), P)
+        S = Geom_BSplineSurface(FC._arr2(np.transpose(P, (1, 0, 2))), FC._real1(np.arange(n + 1.0)),
+                                FC._real1(np.arange(m + 1.0)), FC._int1(np.ones(n + 1, int)),
+                                FC._int1(np.ones(m + 1, int)), 3, 3, True, True)
+        face = BRepBuilderAPI_MakeFace(S, 1e-7).Face()
+        b, shell = BRep_Builder(), TopoDS_Shell()
+        b.MakeShell(shell)
+        b.Add(shell, face)
+        fx = ShapeFix_Solid(BRepBuilderAPI_MakeSolid(shell).Solid())
+        fx.Perform()
+        so = TopoDS.Solid_s(fx.Solid())
+        # split the doubly closed face into 4 patches (seam halves): OCCT booleans on one face closed in both
+        # directions intermittently returned inverted solids (negative volume) for the pave seat cuts
+        dv = ShapeUpgrade_ShapeDivideClosed(so)
+        dv.SetNbSplitPoints(1)
+        dv.Perform()
+        so = cq.Solid(TopoDS.Solid_s(dv.Result()))
+        if so.Volume() < 0:
+            so = cq.Solid(TopoDS.Solid_s(so.wrapped.Reversed()))
+        if not so.isValid():
+            raise BuildError("SHANK_FAIR_INVALID", "the fair shank surface did not close into a valid solid",
+                             "keep thickness/width changes gradual, or shank.surface: loft")
+        return so
+
     def solid(self, arch_deg=None):
+        if self.fair:
+            return self.fair_solid()
         angs = list(np.arange(0, 30.01, 2.5)) + list(np.arange(40, 180, 14)) + [180.0]
         right = cq.Solid.makeLoft([self.section(a) for a in angs], ruled=False)
         s = right.fuse(right.mirror("YZ")).clean()
@@ -394,7 +478,8 @@ def _halo_ext(spec):
 # ------------------------------------------------------------------ builder
 def ring_engagement(spec):
     if ((spec.get("prongs") or {}).get("profile") is not None or _halo_ext(spec)
-            or (spec.get("head") or {}).get("gallery_height") is not None):
+            or (spec.get("head") or {}).get("gallery_height") is not None
+            or (spec.get("shank") or {}).get("surface", "loft") != "loft"):
         return _ring_engagement_ext(spec)
     from . import sizes
     circ_in = sizes.inner_circumference(spec["size"])
@@ -809,7 +894,8 @@ def _ring_engagement_ext(spec):
     # --- shank with the arch crest under the gallery ring (crest sinks crest_overlap into the ring)
     z_crest = z_l - gw / 2 + sh["cathedral"]["crest_overlap"]
     th_a = math.degrees(math.atan2(r_l, z_crest))
-    shank = Shank(r_in, sh, arch_peak=(th_a, math.hypot(r_l, z_crest)))
+    shank = Shank(r_in, sh, arch_peak=(th_a, math.hypot(r_l, z_crest)),
+                  surface=(spec.get("shank") or {}).get("surface", "loft"))
     _T0[0] = time.time()
     shank_solid = shank.solid()
     _dbg("shank loft")
@@ -1070,7 +1156,9 @@ def _ring_engagement_ext(spec):
 
     # --- boolean assembly
     _dbg("layout + primitives")
-    shank_cut = shank_solid.cut(*host_cuts["shank"]).clean() if host_cuts["shank"] else shank_solid
+    # the face-merging clean() turns the cut doubly periodic fair shank inside out (valid=False, negative volume):
+    # with a fair shank it is kept only when the result stays valid (_clean); the loft path is unchanged
+    shank_cut = (_clean(shank_solid.cut(*host_cuts["shank"]), shank.fair) if host_cuts["shank"] else shank_solid)
     rail_cut = rail.cut(*host_cuts["rail"]).clean() if rail is not None and host_cuts["rail"] else rail
     _dbg("seat cuts")
     def _cutters():
@@ -1080,8 +1168,8 @@ def _ring_engagement_ext(spec):
         return cs
     cutters = _cutters()
     if prof is None:  # round wire: the legacy order (fuse everything, then subtract every stone)
-        metal = shank_cut.fuse(*(list(prong_solids) + [gallery] + ([rail_cut] if rail_cut is not None else []) + beads)).clean()
-        metal = metal.cut(*cutters).clean()
+        metal = _clean(shank_cut.fuse(*(list(prong_solids) + [gallery] + ([rail_cut] if rail_cut is not None else []) + beads)), shank.fair)
+        metal = _clean(metal.cut(*cutters), shank.fair)
     # shaped claws: each lofted claw is seated on the centre stone on its own (checked valid, see prongs.ATTEMPTS)
     # and fused to the body already cut by the centre stone; the melee are cut last. A single global cut through
     # fused B-spline claws was fragile in OCCT, and pre-cutting claws by the melee too left coincident seat faces
@@ -1134,7 +1222,7 @@ def _ring_engagement_ext(spec):
         box = cq.Solid.makeBox(20, 10, 20, V(0 if sgn > 0 else -20, -5, z_cath))
         cath_box.append((nm, box))
     centre_cut = cutters[0]
-    band_part = shank_cut.cut(*[b for _, b in cath_box]).clean()
+    band_part = _clean(shank_cut.cut(*[b for _, b in cath_box]), shank.fair)
     named.insert(0, {"id": "shank", "kind": "metal", "solid": band_part,
                      "spec_paths": ["shank.width_back", "shank.width_shoulder", "shank.thickness_back",
                                     "shank.thickness_shoulder", "shank.comfort_fit", "shank.section_exponent",
@@ -1145,7 +1233,7 @@ def _ring_engagement_ext(spec):
                      "derived": {"inner_diameter": round(2 * r_in, 3), "profile_knots_deg_r": shank.knots},
                      "shared_with": [], "anchors": {"top": [0, 0, round(z_bridge, 4)], "bottom": [0, 0, round(-shank.r_out(180), 4)]}})
     for i, (nm, box) in enumerate(cath_box):
-        named.insert(1 + i, {"id": nm, "kind": "metal", "solid": shank_cut.intersect(box).clean(),
+        named.insert(1 + i, {"id": nm, "kind": "metal", "solid": _clean(shank_cut.intersect(box), shank.fair),
                              "spec_paths": ["shank.bridge_thickness", "shank.width_top", "shank.shoulder_deg",
                                             "shank.cathedral.sweep", "shank.cathedral.crest_overlap"],
                              "params": {"shank.bridge_thickness": sh["bridge_thickness"], "shank.width_top": sh["width_top"],

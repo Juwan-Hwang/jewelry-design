@@ -268,7 +268,7 @@ def _env_studio(d):
     return np.clip(base + lights - flags, 0.02, None)
 
 
-def brep_mesh(shape, tol=0.006, ang=0.1):
+def brep_mesh(shape, tol=0.006, ang=0.1, fine_ang=None, fine_area=4.0):
     """Render tessellation of a B-rep (much finer than the STL's 0.01 mm / 0.1 rad on curved faces) with the EXACT
     surface normal at every node (BRepLib_ToolTriangulatedShape::ComputeNormals). Nodes are not shared between B-rep
     faces, so creases (seat edges, bead feet, claw/rail junctions) stay crisp while each face shades smoothly: no
@@ -287,6 +287,25 @@ def brep_mesh(shape, tol=0.006, ang=0.1):
     s = shape.wrapped if hasattr(shape, "wrapped") else shape
     BRepTools.Clean_s(s)  # never reuse a coarser triangulation already attached to the shape
     BRepMesh_IncrementalMesh(s, tol, False, ang, False)
+    if fine_ang is not None:
+        # large B-spline faces (a fair shank, fair claws) re-meshed at fine_ang: at 0.1 rad their triangles run ~1 mm
+        # along the ring and linear interpolation of the exact node normals between them draws saw-toothed edges on
+        # the highlights (stepped side highlights in a close-up). Render-only; nodes are not shared between faces anyway.
+        from OCP.BRepGProp import BRepGProp
+        from OCP.GProp import GProp_GProps
+        from OCP.BRepAdaptor import BRepAdaptor_Surface
+        from OCP.GeomAbs import GeomAbs_BSplineSurface
+        exf = TopExp_Explorer(s, TopAbs_FACE)
+        while exf.More():
+            f = TopoDS.Face_s(exf.Current())
+            exf.Next()
+            if BRepAdaptor_Surface(f).GetType() != GeomAbs_BSplineSurface:
+                continue
+            g = GProp_GProps()
+            BRepGProp.SurfaceProperties_s(f, g)
+            if g.Mass() >= fine_area:
+                BRepTools.Clean_s(f)
+                BRepMesh_IncrementalMesh(f, tol, False, fine_ang, False)
     V, N, F, off = [], [], [], 0
     ex = TopExp_Explorer(s, TopAbs_FACE)
     while ex.More():
@@ -526,5 +545,34 @@ def render_hero(objects, view_dir, path, size=1200, up=(0, 0, 1), axes=None, ss=
         star = gaussian_filter(hot, (0.5 * ss, L)) + gaussian_filter(hot, (L, 0.5 * ss)) + gaussian_filter(hot, 1.2 * ss)
         out = out + (0.55 * star / (star.max() + 1e-9))[..., None] * np.array([1.0, 1.0, 1.0])
     im = Image.fromarray((np.clip(out, 0, 1) * 255).astype(np.uint8)).resize((size, size), Image.LANCZOS)
+    im.save(path)
+    return path
+
+
+def render_zebra(mesh, view_dir, path, size=900, up=(0, 0, 1), frame=None, freq=14, ss=2):
+    """Zebra (surface-quality) render of the metal only: the reflection of horizontal stripes. Stripes that run
+    continuous and evenly spaced = smooth (G2) surface; stripes that kink = curvature jumps (G1); stripes that break =
+    tangent breaks or edges; islands / wobble = ripple of an approximated loft. Exact vertex normals of the B-rep
+    tessellation (brep_mesh), so the stripes read the CAD surface, not the mesh. Deterministic."""
+    from PIL import Image
+    S = size * ss
+    if frame is None:
+        buf = rasterize([(mesh, "platinum")], view_dir, up=up, size=S, margin=0.08)
+    else:
+        r_, u_, _ = _look(view_dir, up)
+        c3 = np.asarray(frame[0], float)
+        buf = rasterize([(mesh, "platinum")], view_dir, up=up, size=S, center=np.array([c3 @ r_, c3 @ u_]),
+                        scale=S / float(frame[1]))
+    img = np.ones((S, S, 3)) * np.array([0.80, 0.82, 0.86])
+    mask = buf["oid"] == 0
+    vn = _vertex_normals(mesh)[mesh.faces[buf["fid"][mask]]]
+    n = np.einsum("nk,nkd->nd", buf["bary"][mask], vn)
+    n /= np.linalg.norm(n, axis=1, keepdims=True)
+    f = buf["f"]
+    refl = f - 2 * (n @ f)[:, None] * n
+    t = np.arcsin(np.clip(refl[:, 2], -1, 1))
+    s = 0.5 + 0.5 * np.tanh(6 * np.sin(freq * t))
+    img[mask] = (0.04 + 0.92 * s)[:, None] * np.ones(3)
+    im = Image.fromarray((np.clip(img, 0, 1) * 255).astype(np.uint8)).resize((size, size), Image.LANCZOS)
     im.save(path)
     return path

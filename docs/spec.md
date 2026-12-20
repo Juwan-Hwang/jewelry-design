@@ -55,7 +55,8 @@ default; omit `hidden_halo` / `pave` to leave them off). A block of another type
     "shoulder_deg": 48,            // where the shoulder section sits
     "comfort_fit": 0.22,           // dome depth of the inner surface (mm)
     "section_exponent": 4.0,       // superellipse exponent of the sections (higher = squarer)
-    "cathedral": {"crest_overlap": 0.25, "sweep": 2.2}           // arch crest under the gallery ring; sweep of the rise
+    "cathedral": {"crest_overlap": 0.25, "sweep": 2.2},          // arch crest under the gallery ring; sweep of the rise
+    "surface": "loft"              // "loft" (default) | "fair": see below
   },
   "head": {                        // as ring.solitaire plus:
     "prongs": 6, "prong_d": 1.05, "tip_d": 1.2, "tip_bite": 0.1, "prong_rotation_deg": 30,
@@ -188,12 +189,33 @@ No geometry the gate measures changes. `shrinkage_pct` null = the metal's table 
 `polish_allowance_mm` feeds the gate's `production.post_polish_wall`. `report.json → production` lists the shrinkage in
 force, the cast scale, the suggested main sprue site and the longest flow path from it. See `docs/production-standard.md`.
 
+### shank.surface
+- `"loft"` (default, unchanged since v1): two mirrored ThruSections lofts through superellipse sections every 2.5° near
+  the head and 14° beyond, fused on the YZ plane; outline r_out(θ) and width w(θ) are PCHIP (C1). The loft's
+  approximation between sections and the curvature jumps at the PCHIP knots read as stepped side highlights in a
+  close-up, and the mirror fuse leaves a seam under the head.
+- `"fair"`: ONE doubly periodic bicubic B-spline that interpolates the analytic superellipse + comfort-dome section
+  every 2° around the whole ring (48 points of equal arc length per section, from the finger side). r_out and w are
+  smoothed (Gaussian σ 1.2°, ≈ 0.2 mm) into periodic C2 cubic splines, so the surface is C2 everywhere (no mirror seam,
+  no section steps; zebra stripes run continuous). The smoothing rounds the arch crest by ≤ 0.05 mm (it is buried in
+  the gallery/pedestal) and moves the outline elsewhere by < 0.01 mm; pavé, bridge and every gate measurement use the
+  smoothed laws. The closed face is split into 4 patches (OCCT booleans on one face closed in both directions returned
+  inverted solids), and the face-merging `clean()` is kept only when the result stays valid. Error
+  `SHANK_FAIR_INVALID`. Any design without the key builds byte-identically to before.
+
 ## Outputs and reproducibility
 Two builds of the same spec give byte-identical STEP, STL, GLB, parts.json, drawing and renders (`report.json` keeps
 timings). STEP headers carry the design name and `SOURCE_DATE_EPOCH` (default 2000-01-01); the assembly colour block is
 written in canonical order. Renders (`out/renders/hero|front|side|top|head.png`, hero 1200 px, head close-up 1000 px,
 others 900 px) are presentation images: the metal is `metal.step` tessellated finely with exact surface normals
 (`render.brep_mesh`) and lit by a camera-relative product-shot studio; faceted render-only brilliants are traced for
-refraction/fire; the gate never reads them.
+refraction/fire; the gate never reads them. Designs with a fair surface (`shank.surface` or `prongs.profile.surface`
+`fair`) have their large B-spline faces (≥ 4 mm²) tessellated at 0.03 rad instead of 0.1 rad for the renders (at 0.1 rad
+the shank's triangles run ~1 mm along the ring and interpolating the exact normals between them draws saw-toothed
+highlight edges); other designs render exactly as before.
 `render_views` without `size` reproduces them; with `size` it writes a scratch preview to `.jkit/renders/<id>/<size>/`.
+Diagnostic **zebra** views (`render_views` views `zebra` = head close-up, `zebra_side`, `zebra_hero`, `zebra_front`;
+`render.render_zebra`): the metal only, shaded by the reflection of horizontal stripes — continuous, evenly spaced
+stripes = a smooth (G2) surface; kinked stripes = curvature jumps; broken stripes = tangent breaks; islands / wobble =
+loft ripple. Never a deliverable: always written to `.jkit/renders/<id>/zebra/`.
 

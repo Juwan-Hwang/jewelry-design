@@ -506,6 +506,14 @@
               "description": "concavity of the arch descent towards the shoulder (1 straight, higher = steeper drop then flatter)"
             }
           }
+        },
+        "surface": {
+          "enum": [
+            "loft",
+            "fair"
+          ],
+          "default": "loft",
+          "description": "loft: ThruSections loft through 2.5-14 deg sections (PCHIP outline laws). fair: ONE doubly periodic bicubic B-spline interpolating analytic sections every 2 deg around the whole ring, outline/width laws smoothed to C2 (Gaussian 1.2 deg) - no stepped side highlights, no mirror seam (zebra-continuous)"
         }
       }
     },

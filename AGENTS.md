@@ -22,7 +22,7 @@ local Llama — any model, through any face (CLI, MCP, `jkit agent`, workbench).
 | `build` | `mode: fast` (~10 s, STEP/STL/GLB/parts) while iterating; `mode: full` adds renders + workshop PDF |
 | `gate` | deterministic manufacturing gate (30–90 s). `problems[]` = failing rule, part, measured, limit |
 | `resolve_annotations` | human notes on the 3D preview → part, spec paths (`primary_path`, limits, shared scope), local wall |
-| `render_views` | PNG views of the current build |
+| `render_views` | PNG views of the current build; `zebra`, `zebra_side`, `zebra_hero`, `zebra_front` = surface-quality diagnostics (scratch only) |
 | `diff_builds` | previous vs latest build: spec diff, measured deltas, gate deltas, before/after images |
 | `list_parts` | named parts (band, prong[i], gallery, stone[0]) with spec paths, params, anchors |
 | `read_report` | last build report / gate result (`full: true` for every check) |
@@ -55,7 +55,11 @@ list_types → write_design (start from the example; leave out blocks you do not
 - Pavé geometry is coupled: moving `pave.end_deg` / `gap` / `d_end` changes stone count, bead positions and the openings
   between beads. Re-gate after every change; `openings.min_gap` and `stones.min_spacing` are the usual casualties.
 - The multi-stone rules were ratified 2026-12-20 (now in `rules/gate.json` → `rules`); only the warn-only `production.*` stay `pending`. Never edit `rules/`.
-- **Fine six-claw head (Tiffany Setting, no hidden halo) — ring-03-six-claw v2 is the worked example:**
+- **Fine six-claw head (Tiffany Setting, no hidden halo) — ring-03-six-claw v3 is the worked example** (v3 = the v2
+  recipe below plus `shank.surface: fair` — one doubly periodic C2 B-spline shank, no stepped side highlights — talons
+  `tip.style: v_tip` (pointed nose hooking onto the crown; tip p10 ≥ 0.85 measured) with `point_d` 0.80, `length` 0.50,
+  `taper.tip_d` 0.95, and the pedestal `gallery_skirt_taper` 0.25 (0.35 left `wall.gallery` at 0.79–0.85, noisy around
+  the 0.8 floor). Check surfaces with `render_views` views `zebra` / `zebra_side` / `zebra_hero`):
   `prongs.profile.surface: fair` (one interpolating B-spline per claw: no loft ripple in close-ups), a **V basket**:
   `path.rise: line` with `rise_deg` ≈ 41 (straight claws fanning out of a narrow base along the pavilion, turning upright
   `stem_drop` ≈ 0.45 under the girdle; `rise_deg` must stay below the root→stem chord, else `PRONG_RISE_LINE`),
@@ -106,6 +110,8 @@ Size is stored as **inner circumference mm** (`size.inner_circumference_mm`) plu
 | build `METAL_NOT_ONE_SOLID` with loose pieces | the message lists each loose piece's volume and centre: a claw-sized piece at the head = claw not fused to the gallery (move `head.gallery_radius`/`gallery_drop` or `shank.cathedral.crest_overlap` a little); bead-sized = floating bead |
 | build `PRONG_RISE_LINE` | `prongs.profile.path.rise_deg` down (below the root→stem chord angle) or `head.gallery_drop` up |
 | zebra / close-up shows wavy reflections on claws | `prongs.profile.surface: fair` |
+| close-up shows stepped / saw-toothed highlights on the shank sides, or a seam under the head | `shank.surface: fair` (check with `render_views` `zebra_hero`) |
+| build `SHANK_FAIR_INVALID` | make `shank.thickness_*` / `width_*` changes more gradual, or `shank.surface: loft` |
 | build `BODY_BOOLEAN_FAILED` | OCCT failed shank + gallery: change `shank.cathedral.crest_overlap` or `shank.section_exponent` slightly |
 | `production.*` (warn) | `production.polish_allowance_mm`, thicker walls; `production.shrinkage_pct` / `cast_scaled_stl` to declare compensation |
 Rule details and measurement method: `docs/gate.md`.
