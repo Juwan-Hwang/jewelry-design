@@ -296,3 +296,52 @@ error and uploads build-*.json.
   Tiffany's tall setting shows a long post; (3) claws sturdier at the seat (≥ 1.05 mm Pt rule) and the talons rounder;
   (4) the studio is a numpy environment map. Next lever if wanted: raise the stone ~1 mm (culet_clearance) for a longer
   post, and a rounded-V floor (fillet across the crotch) instead of the flat plate.
+
+# v7 → v8 (2026-12-22): tall setting, one-arc claws, cone crotch floor (scratch `.jkit/r10/`)
+
+Aim: the two v7 gaps that are geometry, not rules — the post was short (only ~0.5 mm showing above the shoulders) and
+a flat plate sat at the bottom of the front V crotch — plus Tiffany's long claws that curve in one sweep from the stem
+to the girdle (v7: a straight 41° run and a 0.69 mm turn, which reads as a knee).
+
+## Builder (tooling ddf437e, all default off; old designs byte-identical)
+- `prongs.profile.path.rise "spine"`: one continuous arc from the root to the stem start; the tangent leaves at
+  `rise_deg` and steepens as smootherstep(u^bias) (zero curvature at both ends, no knee). `PRONG_SPINE_ANGLE`,
+  `PRONG_SPINE_TIGHT`.
+- `head.stem.top_deg`: the crotch floor is a cone falling outward (a V trough running into the post wall) instead of
+  a flat plate; the floor keeps its height at the claw root radius. `STEM_TOP_STEEP`. `head.stem.neck`: trumpet post.
+- `tag_release` takes `commit` (tag the design commit when only docs follow it; refused if design/rules/jkit differ).
+
+## Rounds (all with `culet_clearance` 1.85, `gallery_height` 2.0)
+| round | change | gate | close-up |
+|---|---|---|---|
+| a / b | v7 path (`rise` curve) at `rise_deg` 72 / 60, `stem_drop` 0.3 | build refused `PRONG_HITS_PAVILION` (0.20 mm at the girdle) | – |
+| s1 | `rise` spine, `rise_deg` 40 | **fail** tip 0.755–0.794 (longer arc thins the talon); crotch r 0.225 | long curved claws, the look wanted |
+| s4 | spine, `rise_deg` 45 | **fail** crotch radius 0.111 (claws closer at the floor) | – |
+| t1 / t2 | spine 40 / 42 + `stem.top_deg` 35, `neck` 0.35, `gallery_wire_d` 1.5, merge inset 0.37 (trumpet post) | **fail** crotch radius 0.11–0.12 (t1 also tips 0.77) | trumpet post |
+| u1 / u2 | spine 42, `top_deg` 25, `gallery_radius` 1.14 / 1.20, `wire_d` 0.76 / 0.64 | pass; u1 crotch r 0.234, tip 0.827; u2 no crotch at all (floor gap ≥ 0.5) | u1: V crotches kept |
+| v1 | u1 + `gallery_radius` 1.16 / wire 0.72, `stem.edge` 0.45, `tip_d` 0.93, talon `point_d` 0.88 | pass; tip 0.829, crotch r 0.245 | – |
+| **v2 → v8** | v1 + `top_deg` 35, `taper.base_d` 1.12 | pass; tip 0.837, shaft 1.058, seat 1.072, crotch r 0.257 | kept |
+
+The `rise_deg` window on the tall head is narrow: 40 thins the talons below 0.80, 45 closes the crotches below 0.15;
+42 passes both with margin.
+
+## v8 delivery (2026-12-22)
+Full build + gate of `designs/ring-03-six-claw`: 219/219 pass, no warnings. tip p10 0.837, shaft 1.058, seat 1.072,
+crotch radius 0.257 (v7 0.185–0.204: now ≥ 0.20 locally as planned for CI margin), crotch mouth 0.909,
+wall.gallery 1.438, openings 0.519, culet metal clearance 0.699, culet–finger 1.119. Pt950 5.03 g (v7 4.97).
+Height: table 15.455 mm above the ring centre = **7.35 mm above the finger** (inner radius 8.10; v7 6.15 mm); talon
+tops 15.46. ~1.4 mm of the Ø 3.0 mm post shows above the shoulders (v7 ~0.5).
+Commits: tooling ddf437e, design faf72af, tag `ring-03-six-claw-v8` on faf72af (tag_release `commit`; this docs
+commit follows it). **CI (x86)**: ddf437e ✔ (ci + docker), faf72af ✔: 219/219, tip 0.832, shaft 1.059, seat 1.064,
+crotch radius 0.2565, mouth 0.909, wall.gallery 1.439, openings 0.519 — above the 0.80 / 0.15 floors, so talon
+`point_d` stays 0.88 (no 0.90 bump needed).
+
+## v8 against `alt3_head.jpg` (honest)
+Side-by-side: `work/ring03_v7_v8_tiffany.png` (v7 head | v8 head | Tiffany).
+- Closer: the head is tall like Tiffany's; each claw is one smooth arc from the stem up to the girdle (no knee), and
+  the flat floor plate in the front crotch is gone (cone floor). The pavilion now shows through the claws.
+- Still not Tiffany: (1) the post reads as a plain straight cylinder with a hard rim, standing on the shoulders like
+  a peg — Tiffany's claws carry on DOWN the stem as knife-edge ribs, so the stem itself is fluted and tapers into the
+  band; (2) our claws are still ~10–15 % thicker at the seat (≥ 1.00 / 1.05 Pt rules) and the talons rounder;
+  (3) the V crotches sit at the top of the post instead of running low; (4) numpy studio. Next lever: let the claws
+  continue down the post as ribs (fluted stem) and blend the post into the shoulders.
