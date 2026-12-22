@@ -1,110 +1,88 @@
 # jewelry-design · jkit
 
-> **中文摘要**：自主设计首饰（戒指、吊坠、耳环）的仓库，以及为 AI 设计的珠宝 CAD 工具 `jkit`。
-> 一个 `design.json` → 构建出 STEP / STL / GLB / 三视图 PDF → **确定性闸门 `jkit gate`** 在实测几何上验证可制造性
-> （壁厚、镶爪、石位、圈号、单体、封闭网格…）→ 通过才能提交/打 tag/交付工坊。阈值只在 `rules/gate.json`，
-> 每条都有出处 URL，并由 `rules/gate.lock` 锁定 —— **只有仓库主人（黄治文）可以修改阈值**。圈号以内圈周长 mm 存储，
-> 港码与内地码分表（周生生对照表）。最高原则：一切以 AI 用起来方便为准（[PHILOSOPHY.md](PHILOSOPHY.md)）。
+**为 AI 设计的珠宝 CAD 工具链 + 我自己的戒指设计。** 一个 `design.json` 进，工坊可用的 STEP / STL / 图纸 PDF / 渲染图出；
+每件作品都要先过一道**确定性制造闸门**（壁厚、镶爪、开孔、石位、圈号……全部在实测几何上测量），过了才能交付。
 
-Audience: an AI agent operating this repo. Humans only consume `out/drawing.pdf`, renders and `preview.glb`.
+*AI-first jewelry CAD: one JSON spec in, workshop-ready STEP/STL/drawing/renders out, gated by deterministic,
+source-cited manufacturing checks measured on the built geometry.*
 
-## What it is
-- `jkit/` — Python package (CadQuery/OpenCASCADE + trimesh). Parametric builders, exporters, renderer, annotation resolver, and the **gate**.
-- `designs/<id>/design.json` — the single source of truth per piece. Everything in `out/` is derived.
-- `rules/gate.json` + `rules/gate.lock` — owner-locked manufacturing thresholds, each with a source URL.
+<p align="center">
+  <img src="designs/ring-03-six-claw/out/renders/hero.png" width="32%" alt="ring-03 六爪 Pt950">
+  <img src="designs/ring-02-cathedral-halo/out/renders/hero.png" width="32%" alt="ring-02 教堂隐形光环 Pt950">
+  <img src="designs/ring-01-solitaire/out/renders/hero.png" width="32%" alt="ring-01 单钻 18K 白金">
+</p>
 
-## Principles (summary of PHILOSOPHY.md)
-1. Everything optimised for an AI user: text in, exactly one JSON object out, headless, deterministic.
-2. **Deterministic gate over AI judgement**: a design is deliverable iff `jkit gate` passes on the *built* geometry. The agent fixes designs, never thresholds.
-3. **Attribution**: every borrowed code/data/rule/threshold/idea is cited (URL + license) in [CREDITS.md](CREDITS.md).
-4. External projects are a parts library: copy MIT/Apache with notice; GPL/LGPL/non-commercial = study and reimplement only.
+## 作品 Designs
 
-## Quick start
+| 设计 | 款式 | 金属 | 圈号 | 闸门 | 金重 |
+|---|---|---|---|---|---|
+| [ring-03-six-claw](designs/ring-03-six-claw) | 六爪高镶，爪延伸成带槽细柱，低肩 | Pt950 | 港码 12 | 207/207 通过 | 4.91 g |
+| [ring-02-cathedral-halo](designs/ring-02-cathedral-halo) | 教堂肩 + 隐形光环 + 密钉 | Pt950 | 港码 12 | 296/296 通过 | 6.33 g |
+| [ring-01-solitaire](designs/ring-01-solitaire) | 经典单钻 | 18K 白金 | 港码 12 | 55/55 通过 | 3.27 g |
+
+每个设计目录下：`design.json`（唯一真源）、`gate.json`（闸门结果与指纹）、`out/`（`metal.step`、STL、`preview.glb`、
+`drawing.pdf` 含石表、`renders/`、`report.json`）。ring-03 的迭代过程与和参考款的逐版诚实对比见
+[docs/design-log-ring-03.md](docs/design-log-ring-03.md)。
+
+> 克拉数来自模型；铸造收缩率按 2% 假设、未实测。下单前请由工坊师傅核对石位与尺寸。
+
+## 为什么是 jkit
+
+- **给 AI 用的**：无界面、文本进、一个 JSON 出、可复现。任何模型（Claude、GPT、DeepSeek、Qwen、本地 Ollama……）
+  都通过同一张工具表操作，且都绕不过闸门。原则见 [PHILOSOPHY.md](PHILOSOPHY.md)，模型手册见 [AGENTS.md](AGENTS.md)。
+- **闸门而不是审美判断**：`jkit gate` 在**构建出的几何**上量（射线法，约 10 秒），阈值只在
+  [`rules/gate.json`](rules/gate.json)，每条附出处 URL，由 `rules/gate.lock` 锁定，改动必须写进变更记录
+  （[docs/gate.md](docs/gate.md)）。不通过就不能 commit 设计、不能打 tag。
+- **工坊语言**：确定性 STEP、封闭单体 STL、带石表的三视图 PDF；圈号按内周长 mm 存储，港码 / 内地码 / 美码互换。
+- **参数化造型**：公平 B 样条爪与戒圈、S 形脊线爪、融合细柱 + 槽、教堂肩、隐形光环、密钉珠爪、圆角，以及带折射与火彩的明亮式切工渲染。
+
+## 快速开始
+
 ```bash
-source /workspace/tools/env.sh            # sandbox; elsewhere: pip install cadquery && pip install -e ".[test,mcp]"
-jkit build designs/ring-01-solitaire/design.json --no-render --no-drawing   # ~7 s model + export
-jkit gate  designs/ring-01-solitaire/design.json                            # ~30-90 s, exit 0 = PASS
-ln -sf ../../scripts/pre-commit .git/hooks/pre-commit                       # gate on every commit touching designs/jkit/rules
-python -m pytest -q                                                         # unit + slow geometry tests
+pip install cadquery && pip install -e ".[test,mcp]"
+jkit build designs/ring-01-solitaire/design.json      # 构建到 out/
+jkit gate  designs/ring-01-solitaire/design.json      # exit 0 = 通过
+jkit size hk 12                                       # 圈号换算
+ln -sf ../../scripts/pre-commit .git/hooks/pre-commit # 每次提交自动过闸
+python -m pytest -q
 ```
-`python -m jkit ...` is equivalent to `jkit ...`.
 
-## Three faces, one registry (`jkit/tools.py`)
-Every capability is one tool (name, LLM-oriented description, JSON input schema, JSON output). Each face is generated from
-that table, so **any model — local or via API — uses jkit exactly as Hark does**, and none of them can bypass the gate
-(`commit_design` / `tag_release` refuse unless `gate` passes on exactly the files being committed). Manual for models: [AGENTS.md](AGENTS.md).
+## 三种入口，一张工具表（`jkit/tools.py`）
 
-| face | command | for |
+| 入口 | 命令 | 适用 |
 |---|---|---|
-| CLI | `jkit tools` · `jkit <tool> --json '{"id": "ring-01-solitaire"}'` (`--json @file.json`) | any agent with a shell |
-| MCP | `jkit mcp` (stdio; official `mcp` SDK if installed, else built-in JSON-RPC) | Claude Desktop / Claude Code / Codex / Cursor — configs in [docs/mcp.md](docs/mcp.md) |
-| agent | `jkit agent "<instruction>"` · `jkit agent --annotations designs/<id>/annotations/x.json` | any OpenAI-compatible API (Ollama, LM Studio, vLLM, DeepSeek, Qwen, OpenAI…) or Anthropic; config `jkit.toml` ([example](jkit.toml.example)); keys **only** from env (`JKIT_API_KEY` / `OPENAI_API_KEY` / `ANTHROPIC_API_KEY`) |
+| CLI | `jkit tools` · `jkit <tool> --json '{"id":"ring-03-six-claw"}'` | 任何能跑 shell 的 agent |
+| MCP | `jkit mcp` | Claude Desktop / Claude Code / Codex / Cursor，配置见 [docs/mcp.md](docs/mcp.md) |
+| Agent | `jkit agent "<指令>"` | 任意 OpenAI 兼容 API 或 Anthropic；配置 [jkit.toml.example](jkit.toml.example)，密钥只读环境变量 |
+| 工作台 | `jkit serve` → http://127.0.0.1:8765 | 人：3D 预览、点选批注（交给 agent 修改）、实时活动流、闸门报告 |
 
-Tools: `list_designs read_design get_schema validate_design write_design patch_design build gate resolve_annotations
-render_views diff_builds list_parts read_report commit_design tag_release ring_size`. Specs are validated against the strict
-[`jkit/schema/design.schema.json`](jkit/schema/design.schema.json) (unknown keys rejected; errors name the path and the allowed keys/values).
+工具：`list_designs read_design get_schema validate_design write_design patch_design build gate resolve_annotations
+render_views diff_builds list_parts read_report commit_design tag_release ring_size list_types`。
+规格由严格的 [JSON Schema](jkit/schema/design.schema.json) 校验，字段说明见 [docs/spec.md](docs/spec.md)。
 
-Event log: every tool call from any face appends one line to `.jkit/events.jsonl` (gitignored): `ts, actor
-(hark|cli|mcp|agent:<model>|serve|pre-commit; override JKIT_ACTOR), tool, args summary, ok, result summary, gate verdict, artifacts, ms`.
-Secrets are never logged.
+Docker：`docker compose up -d`（镜像 `ghcr.io/juwan-hwang/jkit`，amd64 + arm64）。
 
-## Workbench — `jkit serve` (本地工作台)
-```bash
-jkit serve                       # http://127.0.0.1:8765/ , opens the browser; Chinese UI; works offline (three.js vendored)
-jkit serve --host 0.0.0.0        # LAN: remote clients read-only;  add --allow-write to let them submit annotations
+## 工作流
+
 ```
-3D viewer of `preview.glb` · 点选 / 圈选 annotations with notes → saved as `designs/<id>/annotations/<ts>.json`
-([format](docs/annotations.md)) and, if `jkit.toml` has an `[agent]`, handed to `jkit agent --annotations` · live activity
-feed (SSE over the event log: tool calls, gate pass/fail details, timings) · auto-reload when a new build lands ·
-当前构建 / 上一版 before-after toggle · gate report panel. The CLI and `jkit mcp` start it in the background when it is
-not running (disable: `--no-serve` or `JKIT_NO_SERVE=1`), so a local agent (Claude Code, Codex…) shows its work live.
-HTTP API: see the docstring of `jkit/serve.py`.
-
-## Deploy (optional)
-`docker compose up -d` (image `ghcr.io/juwan-hwang/jkit`, linux/amd64 + arm64, built by `.github/workflows/docker.yml`)
-serves the workbench on port 8765 with the repo mounted at `/repo`; run tools with
-`docker compose exec jkit jkit <tool> --json '{...}'`, or MCP over SSH: `ssh host docker compose exec -T jkit jkit mcp`.
-
-## Legacy commands (stdout = one JSON object; exit 0 ok, 1 failed verdict, 2 usage, 3 exception with `trace`)
-| command | does | key output fields |
-|---|---|---|
-| `jkit build <design.json> [--no-render] [--no-drawing]` | spec → `out/` (metal.step, assembly.step, `<id>`.stl, stone_i.stl, preview.glb, parts.json, renders/, drawing.pdf, report.json) | `ok` (mesh closed + single body only), `check`, `meta`, `files`, `timings_s`, `skipped` |
-| `jkit gate <design.json> [--build]` | measures built files against `rules/gate.json` | `ok`, `failed[]` (`rule@part.region`), `checks[]`, `measured`, `rules_sha256`, `rules_locked` |
-| `jkit resolve <design.json> <annotations.json>` | human viewer notes → part, spec paths, limits, local geometry | see [docs/annotations.md](docs/annotations.md) |
-| `jkit size <system> <value>` | ring size → inner circumference / diameter + equivalents | `inner_circumference_mm`, `step_mm`, `source`, `equivalents` |
-| `jkit types` / `jkit data` | registered builders / reference tables with sources | |
-
-Example:
-```bash
-$ jkit size hk 12
-{"ok": true, "system": "hk", "value": "12", "inner_circumference_mm": 50.9, "inner_diameter_mm": 16.202, "step_mm": 1.0,
- "source": "https://cdn.chowsangsang.com/eshop/hk/web/Ring_Size_Chi.pdf", "equivalents": {"hk": 12.0, "cn": 11.0, "us": 5.5, "uk": "K", "jp": 10.0, "eu": 51.0}}
-$ jkit gate designs/ring-01-solitaire/design.json
-{"design": "ring-01-solitaire", "ok": true, "failed": [], "rules_locked": true, "n_checks": 49,
- "checks": [{"id": "wall.prong_tip", "status": "pass", "measured": 1.198, "limit": 0.8, "cmp": ">=", "unit": "mm",
-             "part": "prong[0].tip", "source": ["https://i.materialise.com/en/3d-printing-materials/gold/design-guide", "..."]}, ...],
- "measured": {"weight_g": 3.27, "inner_circumference_mm": 50.9, "walls": {...}, "stones": [...]}}
+design.json → build → gate ─通过→ 渲染/图纸 → commit → release → 工坊
+                        └不通过→ 读 failed[] 与实测值 → 改 design.json（不改阈值）
+人在 preview.glb 上的批注 → jkit resolve → 定位到零件与参数 → 再改
 ```
 
-## Workflow (mandatory order)
-```
-design.json ─▶ jkit build ─▶ jkit gate ──PASS──▶ (renders/drawing) ─▶ commit ─▶ tag <id>-v<n> ─▶ workshop
-     ▲              │             │FAIL: read failed[] + measured.walls → edit design.json (never rules/)
-     │              ▼             ▼
-     └── jkit resolve ◀── human annotations on out/preview.glb
-```
-Tag / deliver only when the gate passes on the tagged commit (RULES.md §5). Store `gate.json` next to the design.
+## 仓库结构
 
-## Repo layout
 ```
-PHILOSOPHY.md  RULES.md  CREDITS.md  pyproject.toml
-rules/gate.json  rules/gate.lock          owner-locked thresholds (+ sha256)
-AGENTS.md (manual for any model; agent system prompt)  CLAUDE.md  jkit.toml.example  Dockerfile  docker-compose.yml
-jkit/  tools.py (registry) __main__.py (CLI) mcp_server.py agent.py serve.py events.py  build.py gate.py designs.py parts.py
-       sizes.py data.py check.py annotate.py web.py render.py drawing.py   schema/design.schema.json   static/ (workbench, vendor/three)
-jkit/tables/  ring_sizes.json metals.json gems_loupewise.json gem_proportions.json   (each carries its source)
-designs/<id>/ design.json  gate.json (latest PASS, with fingerprint)  gate-v<n>.json (recorded failures)  annotations/*.json  out/*
-docs/  spec.md gate.md annotations.md mcp.md
-tests/  scripts/pre-commit  .github/workflows/ci.yml
+designs/<id>/        design.json · gate.json · out/
+jkit/                构建器、闸门、导出、渲染、图纸、CLI / MCP / agent / serve
+rules/               gate.json（阈值 + 出处 + 变更记录）· gate.lock
+docs/                spec · gate · mcp · annotations · 设计日志 · 使用摩擦记录
+tests/  scripts/  .github/workflows/   测试、pre-commit、CI（每次推送全量构建 + 过闸）
 ```
-Designer: 黄治文 (style, size, metal, stone). Modelling/drawing/gating: Hark via jkit.
+
+## 致谢与许可
+
+借用的代码、数据、规则与阈值都在 [CREDITS.md](CREDITS.md) 注明出处和许可（MIT/Apache 带声明复制；GPL/LGPL/非商用仅参考、
+自行重写）。本仓库代码与设计 © 2026 Juwan-Hwang，保留所有权利；第三方内容遵循各自许可。
+
+设计：黄治文 · 建模、图纸与闸门：[Hark](https://hark.com) via jkit

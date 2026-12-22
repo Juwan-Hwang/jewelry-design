@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "jkit"
-version = "0.2.0"
+version = "1.0.0"
 description = "AI-native parametric jewelry CAD toolkit: design.json -> STEP/STL/GLB/drawing + deterministic manufacturing gate. JSON in, JSON out."
 readme = "README.md"
 requires-python = ">=3.10"
