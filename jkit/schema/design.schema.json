@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/Juwan-Hwang/jewelry-design/jkit/schema/design.schema.json",
+  "$id": "https://github.com/Juwan-Hwang/jkit/jkit/schema/design.schema.json",
   "title": "jkit design.json",
   "description": "One jewelry piece. Units mm / degrees. jkit frame: finger axis +Y, ring top +Z, origin ring centre. Unknown keys are rejected (typos must not silently fall back to builder defaults). Free text goes in `intent` / `notes`. Blocks per type: ring.solitaire = band, stone, head; ring.engagement = shank, stone, head, hidden_halo?, pave?; both types take an optional `prongs` block (shaped claws) (tool list_types).",
   "type": "object",

@@ -6,7 +6,7 @@ built-in zero-dependency JSON-RPC server (force with `JKIT_MCP_IMPL=builtin|sdk`
 `.jkit/events.jsonl` with actor `mcp` and appear live in the workbench (`jkit serve`, auto-started; `JKIT_NO_SERVE=1` to disable).
 
 Set `JKIT_ROOT` to the repo path when the client does not start the server inside the repo.
-Replace `/path/to/jewelry-design` and, if `jkit` is not on PATH, use the venv's absolute path (e.g. `.venv/bin/jkit`).
+Replace `/path/to/jkit` and, if `jkit` is not on PATH, use the venv's absolute path (e.g. `.venv/bin/jkit`).
 
 ## Claude Desktop — `claude_desktop_config.json`
 (macOS `~/Library/Application Support/Claude/`, Windows `%APPDATA%\Claude\`)
@@ -16,7 +16,7 @@ Replace `/path/to/jewelry-design` and, if `jkit` is not on PATH, use the venv's 
     "jkit": {
       "command": "jkit",
       "args": ["mcp"],
-      "env": {"JKIT_ROOT": "/path/to/jewelry-design"}
+      "env": {"JKIT_ROOT": "/path/to/jkit"}
     }
   }
 }
@@ -24,7 +24,7 @@ Replace `/path/to/jewelry-design` and, if `jkit` is not on PATH, use the venv's 
 
 ## Claude Code
 ```bash
-cd /path/to/jewelry-design
+cd /path/to/jkit
 claude mcp add jkit --env JKIT_ROOT=$PWD -- jkit mcp        # or commit a project-scoped .mcp.json:
 ```
 `.mcp.json`
@@ -38,13 +38,13 @@ Claude Code reads `CLAUDE.md` → `AGENTS.md` automatically.
 [mcp_servers.jkit]
 command = "jkit"
 args = ["mcp"]
-env = { JKIT_ROOT = "/path/to/jewelry-design" }
+env = { JKIT_ROOT = "/path/to/jkit" }
 ```
 Codex reads `AGENTS.md` from the repo root.
 
 ## Cursor — `.cursor/mcp.json` (project) or `~/.cursor/mcp.json`
 ```json
-{"mcpServers": {"jkit": {"command": "jkit", "args": ["mcp"], "env": {"JKIT_ROOT": "/path/to/jewelry-design"}}}}
+{"mcpServers": {"jkit": {"command": "jkit", "args": ["mcp"], "env": {"JKIT_ROOT": "/path/to/jkit"}}}}
 ```
 
 ## Without MCP
