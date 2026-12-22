@@ -18,6 +18,7 @@ import numpy as np
 
 SMOOTH_S = 0.16      # mm of arc length: Gaussian sigma for the width / depth / blend laws
 PATH_TOL = 0.008     # mm: RMS tolerance of the centreline smoothing spline
+END_ANCHOR = 0.5     # mm: s_spine claws fit the centreline through the tongue continued this far (stable nose)
 ROW_STEP = 0.07      # mm between section rows along the claw (dense: the interpolant follows the smooth data)
 
 
@@ -160,7 +161,17 @@ def claw_rows(H, P, C, phi, seat_w, nose_rows=9):
     s_end = float(C.s[-1])
     sg = np.linspace(0, s_end, max(int(s_end / 0.01), 50))
     Pg, _ = C.at(sg)
-    tck, _ = splprep([Pg[:, 0], Pg[:, 1]], u=sg, k=5, s=len(sg) * PATH_TOL ** 2)
+    if (P.get("path") or {}).get("rise") == "s_spine":
+        # v9: the smoothing spline's END tangent (it sets the talon nose's direction) swings by up to 50 deg with the
+        # claw's length and the smoothing budget (seen on long S-spine claws: the nose rose and folded over itself);
+        # anchor it: fit through the tongue continued END_ANCHOR mm straight on, use the curve up to the tongue end
+        d_e = Pg[-1] - Pg[-2]
+        d_e /= np.linalg.norm(d_e)
+        se = np.arange(1, int(round(END_ANCHOR / 0.01)) + 1) * 0.01
+        ug, Qg = np.r_[sg, s_end + se], np.vstack([Pg, Pg[-1] + se[:, None] * d_e])
+        tck, _ = splprep([Qg[:, 0], Qg[:, 1]], u=ug, k=5, s=len(ug) * PATH_TOL ** 2)
+    else:
+        tck, _ = splprep([Pg[:, 0], Pg[:, 1]], u=sg, k=5, s=len(sg) * PATH_TOL ** 2)
     # laws, smoothed
     ds = 0.005
     sl = np.arange(0, s_end + ds / 2, ds)

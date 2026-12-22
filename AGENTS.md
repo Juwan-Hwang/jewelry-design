@@ -165,6 +165,10 @@ Size is stored as **inner circumference mm** (`size.inner_circumference_mm`) plu
 | build `PRONG_SPINE_TIGHT` | the one-arc spine bends tighter than 0.6 × the section depth: `rise_deg` closer to the chord, or a taller setting (`culet_clearance`, `gallery_height`) for a longer arc |
 | build `STEM_TOP_STEEP` | the `head.stem.top_deg` floor cone reaches the post bottom: `top_deg` down or `head.gallery_height` up |
 | close-up: a flat plate at the bottom of the V crotch between fused claws | `head.stem.top_deg` 25-35 (cone floor, v8) |
+| close-up: the stem is a plain cylinder / peg with a hard rim, claws standing on it (Tiffany: claws run down the stem as ribs, fluted stem) | `prongs.profile.path.rise: s_spine` (`rise_deg` 80-85, deep root: `head.stem.root_depth` 1.5-2, `head.gallery_radius` ≈ 1.0) + `head.stem.flute` (v9 recipe) |
+| build `STEM_FLUTE_NEEDS_TOP` / `STEM_FLUTE_LONG` | `head.stem.flute` needs `head.stem.top_deg`; shorten `flute.length` or raise `head.gallery_height` |
+| `wall.gallery` / claw walls thin beside `head.stem.flute` grooves | the rib waist between two flutes is `flute.floor` − `flute.radius`: keep it ≥ 0.9 (floor up or radius down) |
+| `openings.crotch_radius` on s_spine claws (slit where two ribs meet) | the core post must fill the slit: `gallery_wire_d` up (core r ≈ 1.45), crotch floor higher (`gallery_drop` down) where the claws are ≥ 0.4 apart, flute ball at the floor (`flute.top` ≈ −0.1) |
 | build `STEM_NEEDS_COLLAR` / `STEM_ROOT_HIGH` | `head.stem` needs `head.gallery_height`, `prongs.profile`, no hidden halo; `stem.root_depth` > 0.05 |
 | build `SHANK_MERGE_UNSUPPORTED` / `PRONG_FILLET_NEEDS_COLLAR` | set `head.gallery_height` (+ `shank.surface: fair` for merge), no hidden halo |
 | close-up shows stepped / saw-toothed highlights on the shank sides, or a seam under the head | `shank.surface: fair` (check with `render_views` `zebra_hero`) |

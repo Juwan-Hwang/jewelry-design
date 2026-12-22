@@ -35,3 +35,21 @@ def test_spine_curvature_zero_at_ends():
     ds = np.linalg.norm(np.diff(pts, axis=0), axis=1)
     k = np.abs(np.diff(th)) / ds[1:]
     assert k[:3].max() < 0.25 * k.max() and k[-3:].max() < 0.25 * k.max()   # G2 into the root and the stem
+
+
+# --- rise "s_spine" (ring-03 v9): a deep root leaving steeply, one S into the stem (the claw rises out of a fluted stem)
+def test_s_spine_hits_ends_with_dip():
+    r0, Vp, d1 = np.array([0.92, 9.78]), np.array([3.3, 13.3]), np.array([0.0, 1.0])
+    pts, D = PR.s_spine(r0, Vp, math.radians(80), d1, n=400)
+    assert np.allclose(pts[0], r0) and np.allclose(pts[-1], Vp, atol=1e-9)
+    assert abs(_ang(pts[1] - pts[0]) - 80.0) < 1.0           # leaves the root steeply (rib up the stem)
+    assert abs(_ang(pts[-1] - pts[-2]) - 90.0) < 0.5         # arrives along the stem
+    a = np.degrees(np.arctan2(*np.diff(pts, axis=0).T[::-1]))
+    assert a.min() < _ang(Vp - r0) < 80.0 and D > 0          # flares through a gentler middle (one S)
+    assert PR._min_radius(pts) > 0.67
+
+
+def test_s_spine_rejects_rise_below_chord():
+    with pytest.raises(PR.ProfileError) as e:
+        PR.s_spine(np.array([0.92, 9.78]), np.array([3.3, 13.3]), math.radians(45), np.array([0.0, 1.0]))
+    assert e.value.code == "PRONG_SPINE_ANGLE"

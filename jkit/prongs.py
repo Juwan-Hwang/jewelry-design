@@ -206,6 +206,52 @@ def spine(r0, Vp, th0, d_end, n=64):
     return pts[idx], b
 
 
+def s_spine(r0, Vp, th0, d_end, n=64):
+    """S-spine (v9, fluted stem): the claw leaves its (deep) root STEEPLY at elevation th0 (above the root->stem
+    chord), flares outward through a gentler middle and steepens again to the stem direction: tangent elevation
+    th(u) = th0 + (th1 - th0) smootherstep(u) - D sin^2(pi u), with the dip D >= 0 solved by bisection so that the
+    chord points at Vp, then scaled to end there. Curvature is zero at both ends (G2 into the stem; the root end runs
+    on straight down the stem as a rib). -> (n x 2 points, D in rad)."""
+    th1 = math.atan2(d_end[1], d_end[0])
+    ch = Vp - r0
+    a_ch = math.atan2(ch[1], ch[0])
+    if not (a_ch < min(th0, th1) - 1e-3):
+        raise ProfileError("PRONG_SPINE_ANGLE", f"s_spine: the root->stem chord ({math.degrees(a_ch):.1f} deg) must lie "
+                           f"below rise_deg ({math.degrees(th0):.1f}) and the stem direction ({math.degrees(th1):.1f})",
+                           "raise prongs.profile.path.rise_deg (the root elevation) or use rise spine")
+    u = np.linspace(0.0, 1.0, SPINE_SAMPLES)
+    base = th0 + (th1 - th0) * _smoother(u)
+    bump = np.sin(np.pi * u) ** 2
+
+    def tangents(D):
+        th = base - D * bump
+        return np.stack([np.cos(th), np.sin(th)], 1)
+
+    def chord_angle(D):
+        t = tangents(D)
+        v = (0.5 * (t[1:] + t[:-1]) * np.diff(u)[:, None]).sum(0)
+        return math.atan2(v[1], v[0])
+
+    lo, hi = 0.0, math.radians(170)
+    if not (chord_angle(hi) < a_ch < chord_angle(lo)):
+        raise ProfileError("PRONG_SPINE_ANGLE", "no s_spine from rise_deg reaches the stem start",
+                           "lower prongs.profile.path.rise_deg")
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        if chord_angle(mid) > a_ch:
+            lo = mid
+        else:
+            hi = mid
+    D = 0.5 * (lo + hi)
+    t = tangents(D)
+    cum = np.vstack([[0.0, 0.0], np.cumsum(0.5 * (t[1:] + t[:-1]) * np.diff(u)[:, None], axis=0)])
+    L = float(np.linalg.norm(ch) / np.linalg.norm(cum[-1]))
+    pts = r0 + L * cum
+    pts += np.outer(u, Vp - pts[-1])
+    idx = np.unique(np.round(np.linspace(0, SPINE_SAMPLES - 1, n)).astype(int))
+    return pts[idx], D
+
+
 class Centreline:
     """Dense 2D polyline (rho, z) with arc length and named marks; widths/depths are functions of arc length."""
 
@@ -293,14 +339,15 @@ def centreline(H, P, root, rise_dir, stem_r, z_v, w_claw, via=(), stem_only_to=N
     Vp = np.array([stem_r - math.tan(sp) * (H.gb - z_v), z_v])
     C = Centreline()
     knots = [np.asarray(root, float)] + [np.asarray(v, float) for v in via] + [Vp]
-    if pa.get("rise") == "spine" and not via and np.linalg.norm(Vp - knots[0]) >= 0.05:
+    if pa.get("rise") in ("spine", "s_spine") and not via and np.linalg.norm(Vp - knots[0]) >= 0.05:
         # curved spine (Tiffany Setting, v8): ONE continuous arc from the root to the stem start, no straight run and
         # no knee: the claw leaves the root at rise_deg and steepens gradually to the stem direction; its curvature is
         # zero at both ends (G2 into the straight stem) and its distribution along the claw is solved so that the arc
         # ends exactly at the stem start
         need = 0.6 * max(P["taper"]["base_d"] or w_claw, w_claw) * (1.0 if P["cross_section"]["shape"] == "round"
                                                                     else P["cross_section"]["aspect"])
-        seg, bias = spine(np.asarray(root, float), Vp, math.radians(pa["rise_deg"]), d1)
+        seg, bias = (s_spine if pa["rise"] == "s_spine" else spine)(np.asarray(root, float), Vp,
+                                                                   math.radians(pa["rise_deg"]), d1)
         if _min_radius(seg) < need:
             raise ProfileError("PRONG_SPINE_TIGHT", f"the spine bends tighter than {need:.2f} mm (the claw would fold)",
                                "raise prongs.profile.path.rise_deg towards the root->stem chord, or move the gallery")

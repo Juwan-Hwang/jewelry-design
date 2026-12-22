@@ -412,6 +412,8 @@ def prong_profile_parts(spec, gd, hd, prong_ang, root, z_v, root_max, halo_on, h
         P["_root_flare"] = dict(P["root_flare"], z=collar_top)
     stone_cutter = parts.gem_round_brilliant(gd["diameter"], (gd["z_girdle_bot"] + gd["z_girdle_top"]) / 2, scale=1.01)[0]
     root = _stem_root(spec, gd, hd, root, collar_top, halo_on)
+    if (hd.get("stem") or {}).get("flute") is not None:
+        hd["stem"]["_ang"] = [float(a) for a in prong_ang]
     H = PR.Head(gd, hd["prong_d"], hd["seat_overlap"], hd.get("tip_d"), hd.get("tip_bite"), hd["tip_over_crown"],
                 parts.pavilion_radius_at, parts.crown_radius_at)
     ra = math.radians(P["path"]["rise_deg"])
@@ -536,6 +538,11 @@ def _stem_root(spec, gd, hd, root, collar_top, halo_on):
                          "and no hidden halo", "set head.gallery_height, prongs.profile, or drop head.stem")
     m = {**STEM_DEFAULTS, **st}
     hd["stem"] = dict(m, z_culet=gd["z_culet"])
+    if m.get("flute") is not None:  # fluted stem (v9): geometry from the uninset collar, angles set by the caller
+        if not m.get("top_deg"):
+            raise BuildError("STEM_FLUTE_NEEDS_TOP", "head.stem.flute needs head.stem.top_deg (the cone crotch floor)",
+                             "set head.stem.top_deg 25-35")
+        hd["stem"]["_zt"] = collar_top
     if m["root_depth"] <= 0.05:
         raise BuildError("STEM_ROOT_HIGH", "head.stem.root_depth must bury the claw roots in the stem (> 0.05 mm)",
                          "head.stem.root_depth 0.4-0.7")
@@ -601,7 +608,58 @@ def _stem_solid_sloped(hd, st, ro, zt, z1, zb, rt, tp, dl):
     w = (w.lineTo(float(A[0]), float(A[1])).threePointArc((float(M[0]), float(M[1])), (float(B[0]), float(B[1])))
          .lineTo(0, z_axis).close())
     post = w.revolve(360, (0, 0, 0), (0, 1, 0)).val()
+    if st.get("flute") is not None:
+        st["_wall"] = (ro + dl, float(A[1]) + dl, zb - dl, neck)  # uninset wall: radius, rim start z, bottom z, neck
+        if not st.get("_defer_flutes"):
+            for c in _flute_cutters(hd, dl):
+                post = post.cut(c)
     return post.cut(_bowl(hd, dl))
+
+
+FLUTE_DEFAULTS = {"radius": 0.22, "floor": 1.1, "floor_bottom": None, "length": 2.0, "top": 0.0}
+
+
+def _flute_cutters(hd, extra=0.0):
+    """head.stem.flute (v9, Tiffany fluted stem): one ball-ended cylinder per gap between two claws (at the angle
+    midway between them), cut from the fused stem (post + claws). Its floor (the groove bottom, nearest the stem axis)
+    lies `floor` mm from the axis at the top -- the ball centre, at the crotch floor height + `top` -- and `floor_bottom`
+    mm `length` lower (null: on the post wall there, so the groove fades out tangentially). With S-spine claws rising
+    out of a slim core the groove runs down the crease where two claws meet: the claws read as ribs carried on down
+    the stem and the concave flute floor has radius flute.radius (casting: no sharp inner corner, the crotch floor).
+    `extra` grows the cutters for the body's inset core (root_fillet) so the core stays inside the real flute."""
+    st = hd["stem"]
+    fl = {**FLUTE_DEFAULTS, **st["flute"]}
+    ro, z_rim, zb, neck = st["_wall"]
+    rf = fl["radius"] + extra
+    z1 = st["_zt"] + fl["top"]
+    r1 = fl["floor"] + fl["radius"]
+    z2 = z1 - fl["length"]
+    if z2 < zb - 1.0:
+        raise BuildError("STEM_FLUTE_LONG", f"head.stem.flute.length {fl['length']} runs past the post bottom",
+                         "shorten head.stem.flute.length or raise head.gallery_height")
+    if fl["floor_bottom"] is None:
+        frac = min(max((z_rim - z2) / max(z_rim - zb, 1e-6), 0.0), 1.0)
+        r2 = ro - neck * frac + fl["radius"]
+    else:
+        r2 = fl["floor_bottom"] + fl["radius"]
+    ang = st["_ang"]
+    out = []
+    for i in range(len(ang)):
+        a0, a1 = ang[i], ang[(i + 1) % len(ang)]
+        if a1 <= a0:
+            a1 += 2 * math.pi
+        ph = (a0 + a1) / 2
+        u = np.array([math.cos(ph), math.sin(ph), 0.0])
+        P1 = r1 * u + np.array([0, 0, z1])
+        P2 = r2 * u + np.array([0, 0, z2])
+        d = P1 - P2
+        L = float(np.linalg.norm(d))
+        d /= L
+        P0 = P2 - d * 1.5  # run on past the run-out (outside the wall there)
+        cyl = cq.Solid.makeCylinder(rf, L + 1.5, V(*P0), V(*d))
+        ball = cq.Solid.makeSphere(rf, V(*P1), angleDegrees1=-90, angleDegrees2=90)
+        out.append(cyl.fuse(ball).clean())
+    return out
 
 
 def _bowl(hd, extra=0.0):
@@ -614,6 +672,17 @@ def _stem_bowl(hd, solids):
     if not hd.get("stem"):
         return solids
     b = _bowl(hd)
+    if hd["stem"].get("flute") is not None:
+        if "_wall" not in hd["stem"]:  # no root_fillet: the post has not been built yet (it records its wall)
+            ch = hd["gallery_height"]
+            _collar_solid(hd, hd["stem"]["_zt"] - ch + hd["gallery_wire_d"] / 2, ch)
+        cs = _flute_cutters(hd)
+        out = []
+        for s in solids:
+            for c in cs:
+                s = s.cut(c)
+            out.append(_clean(s.cut(b), True))
+        return out
     return [_clean(s.cut(b), True) for s in solids]
 
 
@@ -636,7 +705,12 @@ def _root_fillet_solids(spec, hd, solids, named, collar_top, halo_on):
                          "(head.gallery_height) and no hidden halo", "set head.gallery_height or drop root_fillet")
     gw = hd["gallery_wire_d"]
     z_l = collar_top - ch + gw / 2
-    head, info = _root_fillet(_collar_solid(hd, z_l, ch), solids, float(rf), collar_top, hd["gallery_radius"] + gw / 2)
+    st_ = hd.get("stem") or {}
+    if st_.get("flute") is not None:  # fluted stem: fillet the plain post + claws; the flutes are cut afterwards
+        st_["_defer_flutes"] = True
+    collar = _collar_solid(hd, z_l, ch)
+    st_.pop("_defer_flutes", None)
+    head, info = _root_fillet(collar, solids, float(rf), collar_top, hd["gallery_radius"] + gw / 2)
     if head is not None and info["applied"] > 0:
         # the head (real collar + claws + fillets) replaces the claws; the body's own collar (built later from the same
         # hd) becomes a core COLLAR_CORE_INSET inside it -- a second identical collar made OCCT return a null fuse and

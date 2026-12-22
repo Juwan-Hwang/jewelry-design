@@ -87,6 +87,15 @@ default; omit `hidden_halo` / `pave` to leave them off). A block of another type
                                    // and wall; STEM_TOP_STEEP if the cone reaches the post bottom); "neck" (with
                                    // top_deg) — the wall narrows by `neck` mm towards the post bottom on one S (trumpet
                                    // stem; pair with shank.cathedral.merge.inset >= neck). Absent = v7 flat top.
+                                   // Optional (v9, with top_deg): "flute" {"radius": 0.3, "floor": 1.2, "length": 1.6,
+                                   // "top": -0.1, "floor_bottom": null} — one ball-ended cylindrical flute per gap
+                                   // between two claws, cut from the fused stem (core + claws, after the root fillets):
+                                   // groove floor `floor` mm from the axis at the ball centre (crotch floor height +
+                                   // `top`), running down `length` mm to `floor_bottom` (null: the core wall, so the
+                                   // groove fades out tangentially). With s_spine claws the V crotch runs on down the
+                                   // stem as a concave groove of floor radius `radius`. Keep `floor` - `radius` (the
+                                   // rib waist between two flutes) >= 0.9 (wall.gallery / claw walls).
+                                   // STEM_FLUTE_NEEDS_TOP (no top_deg), STEM_FLUTE_LONG (runs past the post bottom).
   },
   // shank.cathedral.merge (v5, needs shank.surface "fair" + head.gallery_height, no hidden halo; else
   // SHANK_MERGE_UNSUPPORTED): {"inset": 0.04, "rise": 0.7, "flare_exp": 2.0, "flare_top": 0.6, "lip": 0.9,
@@ -197,6 +206,14 @@ bearing bite (measured on the inner face whatever the section depth), `head.pron
   below the root→stem chord (`PRONG_SPINE_ANGLE`); a spine tighter than 0.6 × the section depth is refused
   (`PRONG_SPINE_TIGHT`). The claw's length comes from the setting height: raise the stone (`head.culet_clearance`)
   and lower the stem floor below the culet for long, gently curved claws.
+- **path.rise `"s_spine"`** (ring-03 v9, fluted stem): ONE S from a DEEP root to the stem start. The tangent leaves the
+  root steeply at `rise_deg` (ABOVE the root→stem chord, e.g. 80-85°), flattens through the middle and steepens again
+  to the stem direction: elevation = rise_deg + (stem − rise_deg)·smootherstep(u) − D·sin²(πu), the dip D solved so the
+  S ends at the stem start (zero curvature at both ends). With `head.stem` and a root inside the shank
+  (`head.stem.root_depth` 1.5-2, `head.gallery_radius` ≈ 1.0) the lower claw runs up the stem as a rib: the stem is the
+  six claws, narrowest at the bottom. `PRONG_SPINE_ANGLE` when the chord is not below both end directions. Fair claws
+  on an s_spine fit their centreline through the tongue continued 0.5 mm straight on (a long S made the smoothing
+  spline's end tangent, and with it the talon nose, swing by up to 50°; other rises are unchanged).
 - **root_flare** `{width, depth, length}` (needs `surface: fair` and a collar gallery): width and depth grow by
   (1 − y/length)³ × the amounts as the claw comes down to the collar top (y = height above it): a G2 fillet-like flare
   into the collar (true OCCT fillets on the FINAL body failed at every radius tried; v5 `root_fillet` fillets collar + claws before the body boolean). Keep the

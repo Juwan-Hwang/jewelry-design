@@ -423,7 +423,16 @@
             "root_depth": {"type": "number", "minimum": 0.05, "maximum": 2, "default": 0.5, "description": "claw roots start this far below the post's flat top (buried), mm"},
             "edge": {"type": "number", "minimum": 0.05, "maximum": 1, "default": 0.25, "description": "rounding radius of the post's top outer edge, mm"},
             "top_deg": {"type": ["number", "null"], "minimum": 0, "maximum": 60, "default": null, "description": "the crotch floor as a cone falling outward at this angle (deg) instead of a flat top, so between two claws it reads as a V trough running down into the stem wall; the floor keeps its height at the claw root radius (gallery_radius). null/0 = flat (v7)"},
-            "neck": {"type": ["number", "null"], "minimum": 0, "maximum": 1, "default": null, "description": "with top_deg: the post wall narrows by this much (mm, radius) from the rim down to the post bottom in one S curve (a trumpet stem growing out of the shank; replaces gallery_skirt_taper); pair with shank.cathedral.merge.inset >= neck"}
+            "neck": {"type": ["number", "null"], "minimum": 0, "maximum": 1, "default": null, "description": "with top_deg: the post wall narrows by this much (mm, radius) from the rim down to the post bottom in one S curve (a trumpet stem growing out of the shank; replaces gallery_skirt_taper); pair with shank.cathedral.merge.inset >= neck"},
+            "flute": {"type": ["object", "null"], "default": null, "additionalProperties": false,
+              "description": "with top_deg (v9, Tiffany fluted stem): one ball-ended cylindrical flute per gap between two claws, cut from the fused stem (post + claws): with prongs.profile.path.rise s_spine claws rising out of a slim core it runs down the crease where two claws meet, so each claw reads as a rib carried on down the stem and the groove floor (the crotch floor) has radius `radius`. null = no flutes",
+              "properties": {
+                "radius": {"type": "number", "minimum": 0.15, "maximum": 1.5, "default": 0.22, "description": "flute (cutter) radius = concave floor radius, mm"},
+                "floor": {"type": "number", "minimum": 0.3, "maximum": 4, "default": 1.1, "description": "distance of the groove floor from the stem axis at the flute top (the ball centre), mm"},
+                "floor_bottom": {"type": ["number", "null"], "minimum": 0.3, "maximum": 4, "default": null, "description": "groove floor distance from the axis `length` lower; null = on the post wall there (the groove fades out tangentially), mm"},
+                "length": {"type": "number", "minimum": 0.2, "maximum": 6, "default": 2.0, "description": "vertical run of the cylinder below the ball, mm"},
+                "top": {"type": "number", "minimum": -2, "maximum": 1.5, "default": 0.0, "description": "flute top (ball centre) height above the crotch floor at the claw root radius (head.stem cone top), mm"}
+              }}
           }
         }
       }
@@ -910,10 +919,11 @@
               "enum": [
                 "curve",
                 "line",
-                "spine"
+                "spine",
+                "s_spine"
               ],
               "default": "curve",
-              "description": "curve: a Hermite rise from the root (leaving at rise_deg) into the stem; line: a straight rise along rise_deg that turns into the stem on one arc of turn_radius (Tiffany: straight claws fanning out of a narrow base, turning upright just under the girdle); spine: ONE continuous arc from the root (leaving at rise_deg) that steepens gradually into the stem, zero curvature at both ends and no knee (Tiffany Setting tall head: long gently curved claws; rise_deg must be below the root->stem chord, PRONG_SPINE_ANGLE)"
+              "description": "curve: a Hermite rise from the root (leaving at rise_deg) into the stem; line: a straight rise along rise_deg that turns into the stem on one arc of turn_radius (Tiffany: straight claws fanning out of a narrow base, turning upright just under the girdle); spine: ONE continuous arc from the root (leaving at rise_deg) that steepens gradually into the stem, zero curvature at both ends and no knee (Tiffany Setting tall head: long gently curved claws; rise_deg must be below the root->stem chord, PRONG_SPINE_ANGLE); s_spine (v9, fluted stem): the claw leaves a DEEP root steeply at rise_deg (ABOVE the root->stem chord, e.g. 75-85), flares outward through a gentler middle and steepens again into the stem (one S, zero curvature at both ends): with head.stem and a small gallery_radius the claw rises out of the stem wall like a rib"
             },
             "turn_radius": {
               "type": [
