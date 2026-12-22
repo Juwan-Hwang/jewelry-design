@@ -84,5 +84,3 @@ tests/  scripts/  .github/workflows/   测试、pre-commit、CI（每次推送�
 
 借用的代码、数据、规则与阈值都在 [CREDITS.md](CREDITS.md) 注明出处和许可（MIT/Apache 带声明复制；GPL/LGPL/非商用仅参考、
 自行重写）。本仓库代码与设计 © 2026 Juwan-Hwang，保留所有权利；第三方内容遵循各自许可。
-
-设计：黄治文 · 建模、图纸与闸门：[Hark](https://hark.com) via jkit
