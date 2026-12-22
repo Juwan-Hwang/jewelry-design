@@ -55,7 +55,13 @@ list_types → write_design (start from the example; leave out blocks you do not
 - Pavé geometry is coupled: moving `pave.end_deg` / `gap` / `d_end` changes stone count, bead positions and the openings
   between beads. Re-gate after every change; `openings.min_gap` and `stones.min_spacing` are the usual casualties.
 - The multi-stone rules were ratified 2026-12-20 (now in `rules/gate.json` → `rules`); only the warn-only `production.*` stay `pending`. Never edit `rules/`.
-- **ring-03-six-claw v9 is the current worked example** = v8 below with a FLUTED STEM (claws run on down the stem as
+- **ring-03-six-claw v10 is the current worked example** = v9 below with the STEM ON SHOW (low shoulders, round fluted
+  post visible under the claw ribs): `shank.width_top` 2.8, `cathedral.merge` rise 0.3 / lip 0.9, `crest_overlap` 0.35
+  (shank top lower under the head), `head.stem.root_depth` 1.6 (ribs end higher), `head.stem.flute` {radius 0.26, floor
+  1.12, length 1.6, top 0.1} (flute starts above the crotch floor: no claw-claw gap < 0.5 with the shallower roots).
+  Measured: tip 0.840, seat 1.064, wall.gallery 0.932, openings 0.519, Pt950 4.90 g, 207/207. Limits: root_depth ≤ 1.4
+  with flute top ≤ 0 → crotch radius 0.09–0.12; flute radius ≥ 0.35 → wall.gallery (rib waist) 0.70–0.86.
+- ring-03-six-claw v9 = v8 below with a FLUTED STEM (claws run on down the stem as
   ribs): `prongs.profile.path.rise` `"s_spine"`, `rise_deg` 82 (one S: steep out of a deep root, ~37° middle, upright
   under the girdle), claw roots at `head.gallery_radius` 1.00 buried `head.stem.root_depth` 1.78 below the crotch floor
   (z 8.97, inside the shank), core post r 1.45 (`gallery_wire_d` 0.90, `gallery_drop` 5.0525: floor where the claws are
@@ -177,6 +183,7 @@ Size is stored as **inner circumference mm** (`size.inner_circumference_mm`) plu
 | close-up: a flat plate at the bottom of the V crotch between fused claws | `head.stem.top_deg` 25-35 (cone floor, v8) |
 | close-up: the stem is a plain cylinder / peg with a hard rim, claws standing on it (Tiffany: claws run down the stem as ribs, fluted stem) | `prongs.profile.path.rise: s_spine` (`rise_deg` 80-85, deep root: `head.stem.root_depth` 1.5-2, `head.gallery_radius` ≈ 1.0) + `head.stem.flute` (v9 recipe) |
 | build `STEM_FLUTE_NEEDS_TOP` / `STEM_FLUTE_LONG` | `head.stem.flute` needs `head.stem.top_deg`; shorten `flute.length` or raise `head.gallery_height` |
+| close-up: the stem is hidden by the shoulders (Tiffany: a slim round post rises out of low shoulders) | v10 recipe: `merge.rise` 0.3, `crest_overlap` 0.35, `width_top` 2.8, `stem.root_depth` ≈ 1.6, `flute.top` 0.1 |
 | `wall.gallery` / claw walls thin beside `head.stem.flute` grooves | the rib waist between two flutes is `flute.floor` − `flute.radius`: keep it ≥ 0.9 (floor up or radius down) |
 | `openings.crotch_radius` on s_spine claws (slit where two ribs meet) | the core post must fill the slit: `gallery_wire_d` up (core r ≈ 1.45), crotch floor higher (`gallery_drop` down) where the claws are ≥ 0.4 apart, flute ball at the floor (`flute.top` ≈ −0.1) |
 | build `STEM_NEEDS_COLLAR` / `STEM_ROOT_HIGH` | `head.stem` needs `head.gallery_height`, `prongs.profile`, no hidden halo; `stem.root_depth` > 0.05 |

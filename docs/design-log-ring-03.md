@@ -393,3 +393,49 @@ ball by construction. Pt950 5.09 g (v8 5.03). Stone height unchanged (table 7.35
 - Tag `ring-03-six-claw-v9` on design commit `0045132` (tooling `ceeed35`). Gate 207/207, no warnings (crotch checks drop out: every claw gap ≥0.5 mm because flute balls open the V).
 - CI x86 = local: tip 0.848, shaft 1.056, seat 1.067, wall.gallery 0.933, openings 0.532. Pt950 5.09 g.
 - Honest vs Tiffany: peg gone, claws flow as ribs into a tapered fluted stem, low rounded V crotch, no hard rim. Still short: little stem visible above the high shoulder lips; flute reads as a narrow slot (ribs ≥0.9 mm); claws ~10–15 % thicker at seat (rules); numpy renderer.
+
+## v9 → v10 (2026-12-22): the stem on show
+Benchmark `web/downloads/tiffany-ref/alt3_head.jpg`; v9 gaps: (1) high shoulder lips hid most of the stem, (2) flute
+reads as a narrow slot, (3) claws ~10–15 % thicker at the seat (rules, kept), (4) CAD-looking renders.
+
+### Renderer (tooling 63ec427, render-only)
+`_env_platinum`: crisper source edges, brighter camera-left strip (stops under the overhead box), deeper horizon and
+black card, a thin kicker strip camera-right (the bright rim line along each claw), darker base fill; metal tone map
+1.1/1.25 (highlights reach white); `render_hero` backdrop = soft radial near-white sweep. No geometry code touched:
+every design's metal is byte-identical, only PNGs change on the next build.
+
+### Rounds (scratch `.jkit/r13/`, every variant = v9 + the listed changes)
+| variant | change | result |
+|---|---|---|
+| a1 | width_top 2.8, merge.rise 0.3, lip 0.9 | pass (gallery 0.929); lips gone, little more post |
+| a2 | a1 + flute r 0.5 | wall.gallery 0.723 fail (rib waist) |
+| b1 | a1 + crest_overlap 0.35, root_depth 1.3, flute length 1.3 | round post shows; crotch r 0.09 fail |
+| b2 | a1 + crest 0.35 + stem.neck 0.2 | crotch mouth 0.36 fail |
+| c1/c2 | b1 + flute r 0.4 / root 1.4 + r 0.35 floor 1.15 | crotch r 0.09 / 0.12 fail (floor inside the flute floor) |
+| d1/d2 | c2 + floor 1.0 / floor 1.05 top 0.1 | gallery 0.686 / 0.762 fail; top 0.1 removes the crotches |
+| e1/f1 | top 0.1, floor 1.05, r 0.3 (± dish 0.6) | pass but gallery 0.829 / 0.816 (margin < 0.1); dish is not the thin spot |
+| f2 | f1 + r 0.4 | gallery 0.703 fail |
+| g2 | root 1.55, floor 1.12, r 0.3 | pass, gallery 0.869, crotch r 0.197 (thin margins) |
+| h2 | root 1.6, floor 1.12, r 0.28 | pass, gallery 0.884 |
+| **h3** | **root 1.6, floor 1.12, r 0.26** | **pass, gallery 0.932, no crotch checks → v10** |
+
+Limit found: the thin spot beside the flutes is the rib waist between two flute balls (≈ 2·(floor + r)·sin 30° − 2r);
+a broad flute (r ≥ 0.35) on a post r 1.45 always takes it below 0.9. A truly broad knife-edged flute needs a
+fatter post (more metal, wider stem) or a flute that is shallow and wide (a non-circular cutter) — builder work.
+
+## v10 delivery (2026-12-22)
+Design = h3: `shank.width_top` 2.8, `cathedral.merge` rise 0.3 / lip 0.9, `crest_overlap` 0.35,
+`head.stem.root_depth` 1.6, `head.stem.flute` {radius 0.26, floor 1.12, length 1.6, top 0.1}. Full build + gate:
+207/207 pass, no warnings. tip p10 0.840, shaft 1.056, seat 1.064, wall.gallery 0.932, wall.band 1.050, openings
+0.519, culet metal clearance 0.699, culet–finger 0.851 (melee next to the head; crest 0.33 lower). Pt950 4.90 g.
+Side-by-side v9 | v10 | Tiffany: `work/ring03_v9_v10_tiffany.png` (project workspace).
+
+Honest vs Tiffany: the shoulders now sit low and a round fluted post shows between the claw-rib ends and the band
+(v9: lips climbed round the stem foot); highlights crisper with a rim line on every claw. Still short: the plain post
+shows only ~0.4 mm (Tiffany: a long post); the rib ends read as rounded drips, not a tight knot; flutes are still
+narrow (rib-waist limit above); claws ~10–15 % thicker at the seat (rules); wall.band margin 0.05.
+- Commits: tooling `63ec427` (render), design `2d131c8`. CI green on both. CI x86 on `2d131c8`: 209 checks, all pass —
+  tip 0.849, shaft 1.057, seat 1.073, wall.gallery 0.936, wall.band 1.059, openings 0.519; one claw pair
+  (prong 0|1) dips just under the 0.5 mm gap on x86, so its crotch checks appear: radius 0.163 (≥ 0.15, thin margin),
+  mouth 1.113. Locally that gap stays ≥ 0.5 (207 checks). Next time: flute.top 0.15 or floor 1.10 for crotch margin.
+- Tag `ring-03-six-claw-v10` on design commit `2d131c8` (tag_release `commit`).
