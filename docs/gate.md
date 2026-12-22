@@ -121,6 +121,10 @@ Walls, gaps and seat floors use `jkit/raycast.py`: a uniform-grid broad phase ov
 Möller–Trumbore ray/triangle test on bounded segments (tiers 3 → 8 mm → bbox diagonal), bit-identical to trimesh's
 results on ring-01 and ~4× faster.
 
+## Change log addendum
+
+- 2026-12-22 (Hark under owner delegation): repository renamed `jewelry-design` → `jkit`; source URLs in `rules/gate.json` updated, `gate.lock` re-recorded. No threshold or rule logic changed.
+
 ## Changing thresholds
 Owner only (or Hark under the owner's explicit delegation, recorded in `rules/gate.json` → `changes`). Edit `rules/gate.json`, then `sha256sum rules/gate.json | awk '{print $1"  gate.json"}' > rules/gate.lock`, commit both.
 Any agent-side mismatch yields `rules.locked: fail`.

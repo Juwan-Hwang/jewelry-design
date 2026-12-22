@@ -1,7 +1,7 @@
 {
  "design": "ring-01-solitaire",
- "rules_sha256": "f83fb64fd2cddf45c2c561229fdc6e53bff6e67c620c466200725b3d7945d9bd",
- "rules_lock": "f83fb64fd2cddf45c2c561229fdc6e53bff6e67c620c466200725b3d7945d9bd",
+ "rules_sha256": "b7277e2068d233c8684cc7bea42d4edaf5463fe270cbe37af7905238b9b93f57",
+ "rules_lock": "b7277e2068d233c8684cc7bea42d4edaf5463fe270cbe37af7905238b9b93f57",
  "rules_locked": true,
  "ok": true,
  "failed": [],
@@ -14,14 +14,14 @@
    "id": "rules.locked",
    "status": "pass",
    "measured": {
-    "sha256": "f83fb64fd2cddf45c2c561229fdc6e53bff6e67c620c466200725b3d7945d9bd",
-    "lock": "f83fb64fd2cddf45c2c561229fdc6e53bff6e67c620c466200725b3d7945d9bd"
+    "sha256": "b7277e2068d233c8684cc7bea42d4edaf5463fe270cbe37af7905238b9b93f57",
+    "lock": "b7277e2068d233c8684cc7bea42d4edaf5463fe270cbe37af7905238b9b93f57"
    },
    "limit": "sha256(rules/gate.json) == rules/gate.lock",
    "cmp": null,
    "unit": null,
    "source": [
-    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+    "https://github.com/Juwan-Hwang/jkit/blob/main/docs/gate.md"
    ]
   },
   {
@@ -35,7 +35,7 @@
    "cmp": null,
    "unit": null,
    "source": [
-    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+    "https://github.com/Juwan-Hwang/jkit/blob/main/docs/gate.md"
    ]
   },
   {
@@ -48,7 +48,7 @@
    "cmp": null,
    "unit": null,
    "source": [
-    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+    "https://github.com/Juwan-Hwang/jkit/blob/main/docs/gate.md"
    ]
   },
   {
@@ -63,7 +63,7 @@
    "cmp": null,
    "unit": null,
    "source": [
-    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+    "https://github.com/Juwan-Hwang/jkit/blob/main/docs/gate.md"
    ]
   },
   {
@@ -88,7 +88,7 @@
    "cmp": "==",
    "unit": "bodies",
    "source": [
-    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+    "https://github.com/Juwan-Hwang/jkit/blob/main/docs/gate.md"
    ],
    "note": "stl_bodies=1, step_solids=1"
   },
@@ -100,7 +100,7 @@
    "cmp": "<=",
    "unit": "relative",
    "source": [
-    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+    "https://github.com/Juwan-Hwang/jkit/blob/main/docs/gate.md"
    ]
   },
   {
@@ -114,7 +114,7 @@
    "cmp": "in",
    "unit": "g",
    "source": [
-    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+    "https://github.com/Juwan-Hwang/jkit/blob/main/docs/gate.md"
    ]
   },
   {
@@ -137,7 +137,7 @@
    "cmp": "<=",
    "unit": "mm3",
    "source": [
-    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+    "https://github.com/Juwan-Hwang/jkit/blob/main/docs/gate.md"
    ],
    "part": "stone[0]"
   },
@@ -173,7 +173,7 @@
    "cmp": "<=",
    "unit": "relative",
    "source": [
-    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+    "https://github.com/Juwan-Hwang/jkit/blob/main/docs/gate.md"
    ],
    "part": "stone[0]",
    "note": "measured 1.027 ct vs declared 1.0 ct"
@@ -707,7 +707,7 @@
    "cmp": ">=",
    "unit": "prongs",
    "source": [
-    "https://github.com/Juwan-Hwang/jewelry-design/blob/main/docs/gate.md"
+    "https://github.com/Juwan-Hwang/jkit/blob/main/docs/gate.md"
    ],
    "note": "retaining: ['prong[0]', 'prong[1]', 'prong[2]', 'prong[3]']"
   },
@@ -998,8 +998,8 @@
    }
   }
  },
- "seconds": 18.9,
+ "seconds": 17.3,
  "spec_sha1": "a315ff16cd2e546787fe44e0411ae5258cf512a9",
- "fingerprint": "fd911521fc8fa875241de0faaa177c8bbd9459932a30bf39ad54b79b7b1b4ffd",
- "ts": 1797939488.6439166
+ "fingerprint": "16308e0a34cf542da26e2441ac45c488c78152f2c4f643bab88efcffb1a9203e",
+ "ts": 1797939773.2468328
 }
