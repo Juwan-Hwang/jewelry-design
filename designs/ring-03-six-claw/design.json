@@ -1,7 +1,7 @@
 {
   "id": "ring-03-six-claw",
   "type": "ring.engagement",
-  "intent": "Six-claw solitaire in the Tiffany-Setting manner, TALL setting: a 1.00 ct round brilliant raised high on a long slim fused stem, held in six long slim claws with a knife-soft outer ridge (one crisp specular line up each claw); each claw is ONE continuous gently curved arc (no knee) that leaves the stem fanning outward and steepens smoothly to upright just under the girdle, then hooks over the crown in a fine pointed talon; below the stone the six claws converge and FUSE into the stem top: neighbouring claws meet in V crotches whose rounded floors (>= 0.15 mm radius) fall outward as a cone into a rounded rim, real rolling-ball fillets where the claws leave the stem, a bowl round the culet; the stem stands as a post in the cathedral shank whose shoulders rise into it with low lips; fair (single interpolating B-spline) claw and shank surfaces; cathedral shoulders with fine bead-set pave; slim tapered comfort-fit Pt950 shank.",
+  "intent": "Six-claw solitaire in the Tiffany-Setting manner, TALL setting: a 1.00 ct round brilliant raised high on a slim FLUTED stem, held in six long slim claws with a knife-soft outer ridge (one crisp specular line up each claw). Each claw is ONE continuous S: it rises out of the stem steeply as a rib, flares outward through a gentle middle and steepens again to upright just under the girdle, then hooks over the crown in a fine pointed talon. The six ribs ARE the stem: it is narrowest at the bottom and widens upward as the claws flare; between neighbouring ribs a concave ball-ended flute (0.3 mm floor radius) runs from the V crotch down the stem and fades into the shoulders, so the V crotches run low and stay rounded; a slim core post fills the slit where two ribs meet, with a bowl round the culet; real rolling-ball fillets where the claws leave the core; the cathedral shoulders sweep up round the foot of the stem as high lips (no rim, no peg); fair (single interpolating B-spline) claw and shank surfaces; cathedral shoulders with fine bead-set pave; slim tapered comfort-fit Pt950 shank.",
   "metal": "pt950",
   "size": {
     "inner_circumference_mm": 50.9,
@@ -17,7 +17,7 @@
   },
   "shank": {
     "profile": "cathedral",
-    "width_top": 2.8,
+    "width_top": 3.2,
     "width_shoulder": 2.6,
     "width_back": 1.8,
     "thickness_back": 1.6,
@@ -31,7 +31,7 @@
       "sweep": 2.4,
       "merge": {
         "inset": 0.02,
-        "rise": 0.3,
+        "rise": 1.2,
         "flare_top": 0.9,
         "lip": 1.6
       }
@@ -47,17 +47,23 @@
     "tip_over_crown": 0.45,
     "tip_d": 1.05,
     "tip_bite": 0.08,
-    "gallery_wire_d": 0.72,
-    "gallery_radius": 1.16,
-    "gallery_drop": 4.9225,
+    "gallery_wire_d": 0.9,
+    "gallery_radius": 1.0,
+    "gallery_drop": 5.0525,
     "gallery_height": 2.0,
     "gallery_skirt": 0.55,
     "gallery_skirt_taper": 0.05,
     "stem": {
       "dish": 0.7,
-      "root_depth": 0.5,
+      "root_depth": 1.78,
       "edge": 0.45,
-      "top_deg": 35
+      "top_deg": 35,
+      "flute": {
+        "radius": 0.3,
+        "floor": 1.2,
+        "length": 1.6,
+        "top": -0.1
+      }
     }
   },
   "prongs": {
@@ -68,12 +74,12 @@
         "ease": 1.4
       },
       "path": {
-        "rise_deg": 42,
+        "rise_deg": 82,
         "splay_deg": 0,
         "bend_radius": 0.4,
         "pavilion_clearance": 0.2,
         "stem_drop": 0.45,
-        "rise": "spine"
+        "rise": "s_spine"
       },
       "cross_section": {
         "shape": "crowned_ridge",
@@ -119,6 +125,7 @@
     "v5": "Shoulders merge into the head (shank.cathedral.merge inset 0.02, rise 0.75, flare_top 0.75): under the head the shank flanks flare like a trumpet to the collar outline in plan view and their outer corners rise as 0.9 mm plateau lips into the collar wall - no pedestal neck and no drum on the band. Claws crowned_ridge (ridge 0.55: knife-soft ogive crest, one crisp specular line) with prong_d 1.07 -> 1.09 and taper.base_d 1.14 -> 1.15 to keep the measured seat >= 1.06; talon thickness 0.90 -> 0.92, taper.tip_d 0.88 -> 0.90, tip.point_d 0.82 -> 0.84 (tip p10 0.84: margin for CI). Real rolling-ball fillets at the claw roots (prongs.profile.root_fillet 0.1 asked, 0.08 mm applied by OCCT on all 54 claw/collar edges), on top of the G2 root flare. Rendered with the polished-platinum studio (crisp soft boxes, dark horizon).",
     "v6": "Pedestal without crease rings: shank.cathedral.merge rise 0.75 -> 0.85 (lip tops reach the collar's top rounding), lip 0.9 -> 1.6 mm (broad plateau: the lips blend round the collar instead of stepping up it), flare_top 0.75 -> 0.9; head.gallery_skirt_taper 0.25 -> 0.05 (the goblet S-curve drew a second ring below the collar). head.png: one smooth trumpet from shank into the claw roots, the v5 stacked terrace lines gone. Tried and rejected: root_flare width 0.65 / length 0.9 (claw bases merging along the collar top) -> openings.min_gap 0.26-0.28 at the V notches between claw roots (< 0.5, Stuller); + gallery_radius 1.50 -> openings 0.22 and tip 0.78; merge rise 0.95 -> a new crease line at the collar top. A narrower merged claw base (Tiffany) is blocked by openings.min_gap 0.5 between claw roots.",
     "v7": "Fused stem (head.stem {dish 0.7, root_depth 0.5, edge 0.25}): the v6 collar ring (outer 2.08 mm radius on a 4.2 mm pedestal) is replaced by a solid post of outer radius 1.52 mm (gallery_radius 1.08 = claw ROOT radius, gallery_wire_d 0.88, gallery_drop 3.1925, height 0.85 + skirt 0.55, goblet taper 0.05) whose flat top is the floor of six V crotches; the claws start 0.5 mm below it, fused to each other inside the post, and separate above it (floor gap ~0.4 mm, opening to 0.5 mm within ~0.2 mm). Bowl of 0.7 mm radius round the culet (culet.metal_clearance 0.64). root_flare dropped (it narrowed the crotches), root_fillet 0.1 kept (0.1 mm applied on all 30 claw/stem edges). Shank merge rise 0.85 -> 0.3: low lips, so the slim post shows above the shoulders. Talon point_d 0.84 -> 0.86, taper.tip_d 0.90 -> 0.91 (tip p10 margin). Gate: the crotches are judged by openings.crotch_radius >= 0.15 / crotch_mouth >= 0.5 (rule change 2026-12-21, docs/gate.md) instead of openings.min_gap, which they could never pass (v6 limit).",
-    "v8": "Tall setting with curved claws. Stone raised 1.20 mm (head.culet_clearance 0.65 -> 1.85); the stem post is 2.0 mm tall (gallery_height 0.85 -> 2.0, gallery_drop 3.1925 -> 4.9225) with its floor 0.48 mm below the culet, so ~1.4 mm of slim post shows above the shoulders (v7 ~0.5). Claws: prongs.profile.path.rise spine (new, default off): one continuous arc from the root (leaving at rise_deg 42) steepening to upright 0.45 mm under the girdle, zero curvature at both ends (no knee; v7 was a 41 deg straight line + a 0.69 mm turn). Claws ~0.45 mm longer (4.3 -> 4.75 mm from root to stem start). Crotch floor: head.stem.top_deg 35 (new, default off) - a cone falling outward instead of the flat plate, rim edge 0.25 -> 0.45 (rounded nose); gallery_radius 1.08 -> 1.16 with gallery_wire_d 0.88 -> 0.72 (post radius 1.52 unchanged). Lower claws slimmer: taper.base_d 1.15 -> 1.12. Talon point_d 0.86 -> 0.88, taper.tip_d 0.91 -> 0.93."
+    "v8": "Tall setting with curved claws. Stone raised 1.20 mm (head.culet_clearance 0.65 -> 1.85); the stem post is 2.0 mm tall (gallery_height 0.85 -> 2.0, gallery_drop 3.1925 -> 4.9225) with its floor 0.48 mm below the culet, so ~1.4 mm of slim post shows above the shoulders (v7 ~0.5). Claws: prongs.profile.path.rise spine (new, default off): one continuous arc from the root (leaving at rise_deg 42) steepening to upright 0.45 mm under the girdle, zero curvature at both ends (no knee; v7 was a 41 deg straight line + a 0.69 mm turn). Claws ~0.45 mm longer (4.3 -> 4.75 mm from root to stem start). Crotch floor: head.stem.top_deg 35 (new, default off) - a cone falling outward instead of the flat plate, rim edge 0.25 -> 0.45 (rounded nose); gallery_radius 1.08 -> 1.16 with gallery_wire_d 0.88 -> 0.72 (post radius 1.52 unchanged). Lower claws slimmer: taper.base_d 1.15 -> 1.12. Talon point_d 0.86 -> 0.88, taper.tip_d 0.91 -> 0.93.",
+    "v9": "Fluted stem: the claws continue down the stem as ribs. prongs.profile.path.rise s_spine (new, default off), rise_deg 82: each claw rises from a deep root (radius 1.00 at z 8.97, inside the shank: head.gallery_radius 1.16 -> 1.00, head.stem.root_depth 0.5 -> 1.78) steeply, flares through a ~37 deg middle and steepens to upright under the girdle (one S, zero curvature at both ends); the claw spine itself is the rib, so the stem is narrowest at the bottom (ribs Ø ~3.1 at the shank) and widens upward. head.stem.flute (new, default off) {radius 0.3, floor 1.2, length 1.6, top -0.1}: one ball-ended flute per gap between two claws, floor 1.2 mm from the axis at the crotch, fading out on the core 1.6 mm lower: the V crotch runs on down the stem as a concave groove and its floor is the 0.3 mm ball (all claw-claw gaps now >= 0.5 mm: no crotch checks needed). Core post r 1.45 (gallery_wire_d 0.72 -> 0.90, gallery_drop 4.9225 -> 5.0525: crotch floor 10.75, 0.22 mm higher than v8, where neighbouring claws are ~0.4 mm apart) fills the slit where two ribs meet. Shank shoulders sweep up round the stem foot: shank.width_top 2.8 -> 3.2, cathedral.merge.rise 0.3 -> 1.2 (no drum, no hard rim). Stone height unchanged (table 7.35 mm above the finger)."
   }
 }
