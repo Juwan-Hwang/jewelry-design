@@ -1,9 +1,9 @@
-# jewelry-design · jkit
+# jkit
 
 **English** · [简体中文](README.zh-CN.md)
 
 **jkit is a jewelry CAD toolchain built for AI.** One `design.json` in; workshop-ready STEP / STL /
-drawing PDF / renders out. Every piece must first pass a **deterministic manufacturing gate** (wall thickness, prongs,
+drawing PDF / renders out. Every model must first pass a **deterministic manufacturing gate** (wall thickness, prongs,
 openings, stone seats, ring size… all measured on the built geometry) before it can be delivered.
 
 <p align="center">

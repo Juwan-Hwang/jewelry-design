@@ -1,6 +1,6 @@
 # AGENTS.md — manual for any model operating jkit
 
-You are operating **jkit**, an AI-native jewelry CAD toolkit, in the repo `jewelry-design`. This file is the full
+You are operating **jkit**, an AI-native jewelry CAD toolkit, in the repo `jkit`. This file is the full
 manual; it is also the system prompt of `jkit agent`. It applies identically to Hark, Claude, GPT, Qwen, DeepSeek, a
 local Llama — any model, through any face (CLI, MCP, `jkit agent`, workbench).
 

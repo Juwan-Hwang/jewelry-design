@@ -1,9 +1,9 @@
-# jewelry-design · jkit
+# jkit
 
 [English](README.md) · **简体中文**
 
 **jkit：为 AI 设计的珠宝 CAD 工具链。** 一个 `design.json` 进，工坊可用的 STEP / STL / 图纸 PDF / 渲染图出；
-每件作品都要先过一道**确定性制造闸门**（壁厚、镶爪、开孔、石位、圈号……全部在实测几何上测量），过了才能交付。
+每个模型都要先过一道**确定性制造闸门**（壁厚、镶爪、开孔、石位、圈号……全部在实测几何上测量），过了才能交付。
 
 *AI-first jewelry CAD: one JSON spec in, workshop-ready STEP/STL/drawing/renders out, gated by deterministic,
 source-cited manufacturing checks measured on the built geometry.*
