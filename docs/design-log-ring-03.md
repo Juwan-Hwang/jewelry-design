@@ -345,3 +345,51 @@ Side-by-side: `work/ring03_v7_v8_tiffany.png` (v7 head | v8 head | Tiffany).
   band; (2) our claws are still ~10–15 % thicker at the seat (≥ 1.00 / 1.05 Pt rules) and the talons rounder;
   (3) the V crotches sit at the top of the post instead of running low; (4) numpy studio. Next lever: let the claws
   continue down the post as ribs (fluted stem) and blend the post into the shoulders.
+
+# v8 → v9 (2026-12-22): fluted stem — the claws run on down the stem as ribs (scratch `.jkit/r12/`)
+
+Aim (v8 gap): our post was a plain straight cylinder with a hard rim, standing on the shoulders like a peg, the claws
+standing on its rim. In Tiffany's the claws carry on down the stem as ribs, the stem is fluted and tapers, blends into
+the band, and the V crotches run low.
+
+## Builder (tooling ceeed35, all default off; ring-01, ring-02, ring-03 v8 rebuild byte-identical)
+- `prongs.profile.path.rise "s_spine"`: ONE S from a deep root — leaves the root steeply at `rise_deg` (above the
+  root→stem chord), flattens through the middle, steepens again into the stem; elevation = rise + (stem − rise)·
+  smootherstep(u) − D·sin²(πu), dip D solved so the S ends at the stem start (zero curvature at both ends).
+- Fair claws on an s_spine fit their centreline through the tongue continued 0.5 mm straight on (`END_ANCHOR`). Found
+  in round h: the smoothing spline's END tangent sets the talon nose direction and swung from 115° to 169° with claw
+  length and smoothing budget; on long S claws the nose rose and folded over itself (tip p10 0.75, 0.01 mm openings
+  at the talon). With the anchor the end tangent is 153–155° for the v8, i- and k-claws alike.
+- `head.stem.flute`: one ball-ended cylinder per gap between two claws, cut from the fused stem after the root fillets
+  (the fillet is made on the plain core + claws, then the flutes; the body's inset core gets the cutter grown by the
+  inset): floor `floor` mm from the axis at the ball, fading out (or to `floor_bottom`) `length` lower.
+- No gate or rules change: in v9 every claw–claw gap is ≥ 0.5 mm (the flute ball opens the V), so the crotch rules
+  have nothing to judge; the classifier was not extended.
+
+## Rounds
+| round | change | gate | close-up |
+|---|---|---|---|
+| f1 / f2 | flutes cut 0.45–0.5 deep into the v8 post | **fail** wall.gallery 0.69 / 0.73 (rib waist between flutes) | a groove down the post, still a peg |
+| g1–g3 | shallow flutes r 0.28–0.30, neck 0.3, merge rise 0.45–0.6 | pass (crotch r 0.27) | barely visible: still a plain post with claws standing on its rim |
+| h1 / h3 | `s_spine` 80°, root r 0.92 buried 1.2 mm | **fail** tip 0.75 (talon fold, see END_ANCHOR), crotch r 0.04 | claws flare out of a narrow stem, V low — the Tiffany silhouette |
+| i1 / i2 | + smoothing fix, deeper flutes | **fail** wall.gallery 0.63–0.66 (slivers at the flute mouths), crotch 0.04–0.07 | claws "drip" out of the post wall (claw faces meeting a cylinder at a shallow angle) |
+| k1 / k2 | slim hidden core (r 1.0), root 8.97 in the shank | **fail** tip 0.745 (nose rose again: budget fix not enough → END_ANCHOR), crotch 0.02–0.05 (a slit where two ribs separate, floor = core wall) | ribs all the way down |
+| m1 / m2 | core r 1.45 fills the slit, floor 10.60, flute in the core between ribs | **fail** crotch r 0.11–0.14 (floor cone between claws ~0.3 apart) | ribs + groove, crotch reads as a flat shelf |
+| n1 / n2 | floor raised to 10.75 (claws ~0.4 apart), flute ball at the floor (`top` −0.1) | pass, no claw–claw gap < 0.5 | rounded V running into the groove — kept n1 |
+| p1 / **p2 → v9** | n1 + `shank.width_top` 3.2 (the rib feet no longer overhang the band), merge `rise` 0.9 / 1.2 | pass both | p2: the shoulders sweep up round the stem foot — no drum, no rim |
+
+Wall arithmetic behind the flute numbers: the rib left between two flutes is `floor` − `radius` thick at its waist,
+so ribs ≥ 0.9 need floor ≥ radius + 0.9; the slit where two ribs separate lies at ≈ r_claw·cos 30° ≈ 1.0–1.1, too deep
+for a flute with that waist, so the core post fills it instead and the flute only rounds the crotch floor and grooves
+the core between the ribs.
+
+## v9 delivery (2026-12-22)
+Full build + gate of `designs/ring-03-six-claw`: 207/207 pass, no warnings (v8 219: its 12 crotch checks are gone —
+no claw–claw gap under 0.5 mm). tip p10 0.848, shaft 1.057, seat 1.069 (Pt ≥ 1.05 warn clear), wall.gallery 0.936,
+openings 0.532, culet metal clearance 0.699, culet–finger 1.007, wall.band 1.056. Crotch floors = the 0.3 mm flute
+ball by construction. Pt950 5.09 g (v8 5.03). Stone height unchanged (table 7.35 mm above the finger).
+
+### v9 delivery (2026-12-22)
+- Tag `ring-03-six-claw-v9` on design commit `0045132` (tooling `ceeed35`). Gate 207/207, no warnings (crotch checks drop out: every claw gap ≥0.5 mm because flute balls open the V).
+- CI x86 = local: tip 0.848, shaft 1.056, seat 1.067, wall.gallery 0.933, openings 0.532. Pt950 5.09 g.
+- Honest vs Tiffany: peg gone, claws flow as ribs into a tapered fluted stem, low rounded V crotch, no hard rim. Still short: little stem visible above the high shoulder lips; flute reads as a narrow slot (ribs ≥0.9 mm); claws ~10–15 % thicker at seat (rules); numpy renderer.

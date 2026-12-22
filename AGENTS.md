@@ -55,7 +55,17 @@ list_types → write_design (start from the example; leave out blocks you do not
 - Pavé geometry is coupled: moving `pave.end_deg` / `gap` / `d_end` changes stone count, bead positions and the openings
   between beads. Re-gate after every change; `openings.min_gap` and `stones.min_spacing` are the usual casualties.
 - The multi-stone rules were ratified 2026-12-20 (now in `rules/gate.json` → `rules`); only the warn-only `production.*` stay `pending`. Never edit `rules/`.
-- **ring-03-six-claw v8 is the current worked example** = v7 below as a TALL setting with one-arc claws:
+- **ring-03-six-claw v9 is the current worked example** = v8 below with a FLUTED STEM (claws run on down the stem as
+  ribs): `prongs.profile.path.rise` `"s_spine"`, `rise_deg` 82 (one S: steep out of a deep root, ~37° middle, upright
+  under the girdle), claw roots at `head.gallery_radius` 1.00 buried `head.stem.root_depth` 1.78 below the crotch floor
+  (z 8.97, inside the shank), core post r 1.45 (`gallery_wire_d` 0.90, `gallery_drop` 5.0525: floor where the claws are
+  ~0.4 apart), `head.stem.flute` `{radius 0.3, floor 1.2, length 1.6, top -0.1}` (ball at the crotch floor, groove
+  fading down the core), `shank.width_top` 3.2 (rib feet inside the band) and `cathedral.merge.rise` 1.2 (shoulders
+  sweep up round the stem foot). Measured: tip p10 0.848, shaft 1.057, seat 1.069, wall.gallery 0.936, openings 0.532,
+  no claw–claw gap < 0.5 (no crotch checks), Pt950 5.09 g. Limits found: flute `floor` − `radius` < 0.9 → wall.gallery
+  0.63–0.73; a core thinner than the ribs' slit (r ≈ 1.0) → crotch radius 0.02–0.05; floor 0.15 lower (10.60) →
+  crotch radius 0.11–0.14; rib feet wider than `shank.width_top` overhang the band (a drum under the head).
+- **ring-03-six-claw v8** (superseded by v9) = v7 below as a TALL setting with one-arc claws:
   `head.culet_clearance` 0.65 → 1.85 (stone ~1.2 mm higher), `gallery_height` 2.0 (a long stem post), `gallery_drop`
   4.9225, `gallery_radius` 1.16 / `gallery_wire_d` 0.72 (post r 1.52 kept; root radius up for crotch margin),
   `prongs.profile.path.rise` `"spine"` with `rise_deg` 42 (ONE continuous arc root → stem, no straight run and no knee),
