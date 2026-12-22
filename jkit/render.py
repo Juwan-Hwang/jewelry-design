@@ -363,16 +363,21 @@ def _env_platinum(d, cam):
         flank, dark on the other -- modelled, not two tubes),
       - darker surroundings behind the piece (crisp dark silhouette lines).
     World z for the horizon (it is a physical studio), camera right for the strip and card. d: (..., 3) reflection
-    directions; cam = (r, u, f). The v4 soft tent (every value 0.7-1.6, smooth) read as satin/matte metal."""
+    directions; cam = (r, u, f). The v4 soft tent (every value 0.7-1.6, smooth) read as satin/matte metal.
+    v10: crisper edges, stronger strip, kicker strip camera-right (see below)."""
     r, u, f = (np.asarray(x, float) for x in cam)
     a, b = d @ (-f), d @ r
     z = d[..., 2]
     ss = _sstep
-    e = 0.70 + 0.55 * np.clip(-z, 0, 1) ** 0.8 + 0.25 * np.clip(z, 0, 1)        # sweep (below) / sky (above)
-    e = e + 0.90 * ss(z - 0.30, 0.03)                                          # overhead soft box
-    e = e - 0.80 * ss(z + 0.12, 0.02) * ss(0.10 - z, 0.02)                     # dark horizon band
-    e = e + 1.20 * ss(b + 0.70, 0.02) * ss(-0.45 - b, 0.02) * ss(z + 0.12, 0.02)   # strip box, camera-left
-    e = e - 0.70 * ss(b - 0.42, 0.02) * ss(0.62 - b, 0.02) * ss(0.30 - z, 0.03)    # black card, camera-right
+    # v10 (2026-12-22): crisper source edges (photographic product light), a brighter strip, deeper flags and a thin
+    # kicker strip camera-right (the bright rim line along every claw in Tiffany's close-ups); darker base fill so the
+    # metal reads as polished mirror, not satin
+    e = 0.62 + 0.65 * np.clip(-z, 0, 1) ** 0.8 + 0.25 * np.clip(z, 0, 1)        # sweep (below) / sky (above)
+    e = e + 1.00 * ss(z - 0.30, 0.015)                                         # overhead soft box
+    e = e - 0.95 * ss(z + 0.12, 0.012) * ss(0.10 - z, 0.012)                   # dark horizon band
+    e = e + 1.90 * ss(b + 0.70, 0.01) * ss(-0.45 - b, 0.01) * ss(z + 0.12, 0.012) * ss(0.32 - z, 0.012)  # strip, camera-left
+    e = e - 0.85 * ss(b - 0.42, 0.012) * ss(0.62 - b, 0.012) * ss(0.30 - z, 0.02)   # black card, camera-right
+    e = e + 1.40 * ss(b - 0.70, 0.01) * ss(0.82 - b, 0.01) * ss(z - 0.12, 0.012) * ss(0.30 - z, 0.012)  # kicker strip
     e = e - 0.35 * ss(-a - 0.35, 0.06) * ss(0.30 - z, 0.03)                     # darker behind the piece
     return np.clip(e, 0.06, None)
 
@@ -504,8 +509,8 @@ def shade_hero(buf, objects, axes):
                 e = _env_studio(refl)
             c = (0.9 * e * fres)[:, None] * mat["tint"]
             c = c * (1 - 0.55 * occ[mask])[:, None]
-            c = 1 - np.exp(-1.35 * c)
-            c = c / (1 - np.exp(-1.35 * 1.4))
+            c = 1 - np.exp(-1.1 * c)  # v10: gentler shoulder, highlights reach white
+            c = c / (1 - np.exp(-1.1 * 1.25))
         else:
             c = np.full((mask.sum(), 3), 0.8)
         img[mask] = np.clip(c, 0, 1)
@@ -528,7 +533,8 @@ def render_hero(objects, view_dir, path, size=1200, up=(0, 0, 1), axes=None, ss=
         buf = rasterize(objects, view_dir, up=up, size=S, center=np.array([c3 @ r_, c3 @ u_]), scale=S / float(frame[1]))
     img, alpha = shade_hero(buf, objects, axes)
     yy, xx = np.mgrid[0:S, 0:S] / S
-    bg = (0.985 - 0.06 * yy)[..., None] * np.array([1.0, 0.995, 0.985]) - 0.05 * ((xx - 0.5) ** 2 + (yy - 0.5) ** 2)[..., None]
+    rr = (xx - 0.5) ** 2 + (yy - 0.42) ** 2  # v10: soft radial white sweep (near-white centre, gentle vignette)
+    bg = (0.995 - 0.16 * rr - 0.03 * yy)[..., None] * np.array([1.0, 0.997, 0.992])
     if shadow:  # soft contact shadow on the ground plane under the piece
         allv = np.vstack([m.vertices for m, _ in objects])
         z0 = allv[:, 2].min()
