@@ -93,6 +93,17 @@ def test_agent_builds_gates_then_commit_and_tag_are_gate_guarded(repo, monkeypat
     assert c["ok"] and c["commit"] and c["gate"]["cached_verdict"] is True
     t = tools.call("tag_release", {"id": did})
     assert t["ok"] and t["tag"] == f"{did}-v1"
+    # tag an earlier commit: allowed when its design/rules/jkit equal HEAD's (docs-only commits after it), refused else
+    (repo / "NOTE.md").write_text("docs after the design commit\n")
+    for cmd in (["add", "NOTE.md"], ["commit", "-qm", "docs"]):
+        subprocess.run(["git", *cmd], cwd=repo, check=True)
+    base = subprocess.run(["git", "rev-list", "--max-parents=0", "HEAD"], cwd=repo, capture_output=True, text=True).stdout.strip()
+    bad = tools.call("tag_release", {"id": did, "commit": base})
+    assert bad["ok"] is False and "differs from HEAD" in bad["error"]
+    t2 = tools.call("tag_release", {"id": did, "commit": c["commit"]})
+    assert t2["ok"] and t2["tag"] == f"{did}-v2" and t2["commit"] == c["commit"]
+    tagged = subprocess.run(["git", "rev-parse", "--short", f"{did}-v2^{{commit}}"], cwd=repo, capture_output=True, text=True)
+    assert tagged.stdout.strip() == c["commit"]
     # a change the gate rejects cannot be committed
     tools.call("patch_design", {"id": did, "set": {"head.prong_d": 0.8, "head.tip_d": 0.8}})
     tools.call("build", {"id": did})

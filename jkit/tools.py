@@ -619,8 +619,31 @@ def t_tag_release(a):
     tag = f"{did}-v{v}"
     if tag in tags:
         raise ToolError(f"tag {tag} exists", "omit version to take the next number")
-    _git("tag", "-a", tag, "-m", a.get("message") or f"{did} v{v}: gate PASS (fingerprint {fp[:12]})")
-    res = {"ok": True, "id": did, "tag": tag, "commit": _git("rev-parse", "--short", "HEAD"),
+    # commit: tag an earlier commit (the design commit, with docs-only commits after it). Allowed only when that
+    # commit's design files, rules/ and jkit/ are byte-identical to HEAD's -- then the verdict just obtained for the
+    # files at HEAD is the verdict for that commit too -- and the commit is an ancestor of HEAD
+    target = "HEAD"
+    if a.get("commit"):
+        c = _git("rev-parse", "--verify", "--quiet", f"{a['commit']}^{{commit}}", check=False)
+        if not c:
+            raise ToolError(f"unknown commit {a['commit']!r}", "give a commit sha on the current branch")
+        if subprocess.run(["git", "merge-base", "--is-ancestor", c, "HEAD"], cwd=root()).returncode != 0:
+            raise ToolError(f"commit {c[:10]} is not an ancestor of HEAD", "tag a commit of the current branch")
+        diff = _git("diff", "--name-only", c, "HEAD", "--", rel(d), "rules", "jkit")
+        if diff:
+            raise ToolError(f"commit {c[:10]} differs from HEAD in the design, rules/ or jkit/ - its gate verdict is not "
+                            "HEAD's", "tag HEAD, or a commit whose design, rules and builder/gate code equal HEAD's",
+                            differing=diff.splitlines()[:20])
+        committed = _git("show", f"{c}:{rel(os.path.join(d, 'gate.json'))}", check=False)
+        try:
+            cg = json.loads(committed) if committed else {}
+        except ValueError:
+            cg = {}
+        if not cg.get("ok"):
+            raise ToolError(f"commit {c[:10]} has no passing committed gate.json", "commit_design first")
+        target = c
+    _git("tag", "-a", tag, target, "-m", a.get("message") or f"{did} v{v}: gate PASS (fingerprint {fp[:12]})")
+    res = {"ok": True, "id": did, "tag": tag, "commit": _git("rev-parse", "--short", target),
            "gate": {"ok": True, "cached_verdict": cached, "fingerprint": fp}}
     if a.get("push"):
         p = subprocess.run(["git", "push", "-q", "origin", tag], cwd=root(), capture_output=True, text=True)
@@ -730,8 +753,9 @@ TOOLS = [
                         "push": {"type": "boolean", "default": False},
                         "allow_stale_previews": {"type": "boolean", "default": False}}, ["id", "message"])},
     {"name": "tag_release", "fn": t_tag_release, "write": True,
-     "description": "Tag <id>-v<n> on HEAD ONLY if the tree is clean and the gate passes on exactly the files at HEAD. Tags are what workshops receive.",
+     "description": "Tag <id>-v<n> on HEAD (or on `commit`, an ancestor of HEAD whose design, rules/ and jkit/ are identical to HEAD's, e.g. the design commit before docs commits) ONLY if the tree is clean and the gate passes on exactly the files at HEAD. Tags are what workshops receive; existing tags are never moved.",
      "input_schema": S({"id": ID, "version": {"type": "integer", "minimum": 1}, "message": {"type": "string"},
+                        "commit": {"type": "string", "description": "commit to tag (default HEAD)"},
                         "push": {"type": "boolean", "default": False}}, ["id"])},
     {"name": "ring_size", "fn": t_ring_size, "write": False,
      "description": "Convert a ring size (hk|cn|us|uk|au|jp|eu|iso|circ|mm + value) to inner circumference/diameter mm and all equivalents. HK and mainland CN are different tables.",

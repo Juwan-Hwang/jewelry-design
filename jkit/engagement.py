@@ -557,12 +557,49 @@ def _stem_solid(hd, z_l, ch):
     ro, zt, zb = ro - dl, zt - dl, zb + dl
     rt = min(st["edge"], 0.45 * (zt - zb), 0.45 * ro)
     tp = hd.get("gallery_skirt_taper") or 0.0
+    if st.get("top_deg"):
+        return _stem_solid_sloped(hd, st, ro, zt, z1, zb, rt, tp, dl)
     w = cq.Workplane("XZ").moveTo(0, zb)
     if tp > 0 and zb < z1 - 1e-6:
         w = w.lineTo(ro - tp, zb).spline([(ro, min(z1, zt - rt - 1e-3))], tangents=[(0, 1), (0, 1)], includeCurrent=True)
     else:
         w = w.lineTo(ro, zb)
     w = w.lineTo(ro, zt - rt).radiusArc((ro - rt, zt), -rt).lineTo(0, zt).close()
+    post = w.revolve(360, (0, 0, 0), (0, 1, 0)).val()
+    return post.cut(_bowl(hd, dl))
+
+
+def _stem_solid_sloped(hd, st, ro, zt, z1, zb, rt, tp, dl):
+    """head.stem.top_deg (v8): the crotch floor is a CONE falling outward at top_deg instead of a flat plate, so between
+    two claws it reads as a V trough running down into the stem wall. The floor keeps its height (the collar top) at the
+    claw ROOT radius (head.gallery_radius), so root_depth still buries the roots by the same amount there; the rim is
+    rounded by stem.edge, tangent to the cone and to the wall."""
+    a = math.radians(st["top_deg"])
+    r_ref = hd["gallery_radius"]
+    zc = zt - math.tan(a) * (ro - r_ref)                # cone meets the wall (sharp corner before rounding)
+    z_axis = zt + math.tan(a) * r_ref
+    din, dout = np.array([0.0, 1.0]), np.array([-math.cos(a), math.sin(a)])
+    turn = math.acos(float(np.clip(din @ dout, -1, 1)))
+    L = rt * math.tan(turn / 2)
+    A = np.array([ro, zc]) - din * L
+    B = np.array([ro, zc]) + dout * L
+    ctr = A + np.array([-rt, 0.0])
+    mid_dir = (A + B) / 2 - ctr
+    M = ctr + rt * mid_dir / np.linalg.norm(mid_dir)
+    if A[1] <= zb + 0.05:
+        raise BuildError("STEM_TOP_STEEP", f"head.stem.top_deg {st['top_deg']}: the floor cone reaches the post bottom",
+                         "lower head.stem.top_deg or raise head.gallery_height")
+    w = cq.Workplane("XZ").moveTo(0, zb)
+    neck = st.get("neck") or 0.0
+    if neck > 0:  # trumpet stem: the wall narrows by `neck` towards the post bottom in ONE S over the whole post
+        z_top_wall = float(A[1]) - 1e-3
+        w = w.lineTo(ro - neck, zb).spline([(ro, z_top_wall)], tangents=[(0, 1), (0, 1)], includeCurrent=True)
+    elif tp > 0 and zb < z1 - 1e-6:
+        w = w.lineTo(ro - tp, zb).spline([(ro, min(z1, A[1] - 1e-3))], tangents=[(0, 1), (0, 1)], includeCurrent=True)
+    else:
+        w = w.lineTo(ro, zb)
+    w = (w.lineTo(float(A[0]), float(A[1])).threePointArc((float(M[0]), float(M[1])), (float(B[0]), float(B[1])))
+         .lineTo(0, z_axis).close())
     post = w.revolve(360, (0, 0, 0), (0, 1, 0)).val()
     return post.cut(_bowl(hd, dl))
 

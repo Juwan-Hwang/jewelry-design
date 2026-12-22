@@ -55,7 +55,18 @@ list_types → write_design (start from the example; leave out blocks you do not
 - Pavé geometry is coupled: moving `pave.end_deg` / `gap` / `d_end` changes stone count, bead positions and the openings
   between beads. Re-gate after every change; `openings.min_gap` and `stones.min_spacing` are the usual casualties.
 - The multi-stone rules were ratified 2026-12-20 (now in `rules/gate.json` → `rules`); only the warn-only `production.*` stay `pending`. Never edit `rules/`.
-- **ring-03-six-claw v7 is the current worked example** = v6 below with a FUSED STEM instead of the collar:
+- **ring-03-six-claw v8 is the current worked example** = v7 below as a TALL setting with one-arc claws:
+  `head.culet_clearance` 0.65 → 1.85 (stone ~1.2 mm higher), `gallery_height` 2.0 (a long stem post), `gallery_drop`
+  4.9225, `gallery_radius` 1.16 / `gallery_wire_d` 0.72 (post r 1.52 kept; root radius up for crotch margin),
+  `prongs.profile.path.rise` `"spine"` with `rise_deg` 42 (ONE continuous arc root → stem, no straight run and no knee),
+  `head.stem.top_deg` 35 (the crotch floor is a cone falling outward: a V trough running into the stem wall, no flat
+  plate) with `stem.edge` 0.45, `taper.base_d` 1.12 / `tip_d` 0.93, talon `point_d` 0.88. Measured: tip p10 0.837,
+  shaft 1.058, seat 1.072, crotch radius 0.257, Pt950 5.03 g. Knobs: `rise_deg` 40 → tips 0.76-0.79 fail (the arc
+  is longer and thins the talon), 45 → crotch radius 0.11 fail (claws closer at the floor), 42 is the window;
+  `stem.top_deg` 25 → 35 widens the crotch radius (0.245 → 0.257); `stem.neck` 0.35 (trumpet post) + `gallery_wire_d`
+  1.5 narrowed the crotches to 0.11-0.12 (fail). The plain `"line"`/`"curve"` rise at 60-72° on a tall head fails
+  `PRONG_HITS_PAVILION`.
+- **ring-03-six-claw v7** (superseded by v8) = v6 below with a FUSED STEM instead of the collar:
   `head.stem` `{dish 0.7, root_depth 0.5, edge 0.25}` (the collar becomes a solid post of outer radius
   `gallery_radius + gallery_wire_d/2` = 1.08 + 0.44, flat top = the floor of the six V crotches, bowl of radius `dish`
   round the culet), `gallery_radius` 1.08 is now the claw ROOT radius (claws start `root_depth` below the floor, fused
@@ -150,6 +161,10 @@ Size is stored as **inner circumference mm** (`size.inner_circumference_mm`) plu
 | close-up: claws read as soft rubbery tubes | `cross_section.shape: crowned_ridge` (`ridge` 0.5-0.6), then `head.prong_d` up for the seat margin |
 | crease line where the claws leave the collar | `prongs.profile.root_fillet` 0.08-0.1 (with `root_flare`) |
 | close-up: the claws stand on a collar ring / pedestal wider than the claw cluster (Tiffany: one slim fused stem) | `head.stem` (v7 recipe) |
+| build `PRONG_SPINE_ANGLE` | `prongs.profile.path.rise_deg` must lie below the root→stem chord (and the spine must reach the stem start): `rise_deg` down, or `head.gallery_drop` up / `culet_clearance` up for a steeper chord |
+| build `PRONG_SPINE_TIGHT` | the one-arc spine bends tighter than 0.6 × the section depth: `rise_deg` closer to the chord, or a taller setting (`culet_clearance`, `gallery_height`) for a longer arc |
+| build `STEM_TOP_STEEP` | the `head.stem.top_deg` floor cone reaches the post bottom: `top_deg` down or `head.gallery_height` up |
+| close-up: a flat plate at the bottom of the V crotch between fused claws | `head.stem.top_deg` 25-35 (cone floor, v8) |
 | build `STEM_NEEDS_COLLAR` / `STEM_ROOT_HIGH` | `head.stem` needs `head.gallery_height`, `prongs.profile`, no hidden halo; `stem.root_depth` > 0.05 |
 | build `SHANK_MERGE_UNSUPPORTED` / `PRONG_FILLET_NEEDS_COLLAR` | set `head.gallery_height` (+ `shank.surface: fair` for merge), no hidden halo |
 | close-up shows stepped / saw-toothed highlights on the shank sides, or a seam under the head | `shank.surface: fair` (check with `render_views` `zebra_hero`) |

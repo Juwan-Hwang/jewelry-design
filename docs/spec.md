@@ -81,6 +81,12 @@ default; omit `hidden_halo` / `pave` to leave them off). A block of another type
                                    // gallery_radius is then the claw ROOT radius (keep gallery_radius - wire/2 >= 0.3:
                                    // GALLERY_HITS_PAVILION). Needs gallery_height + prongs.profile, no hidden halo
                                    // (STEM_NEEDS_COLLAR). The crotches are gated by openings.crotch_radius / _mouth.
+                                   // Optional (v8): "top_deg" — the floor is a CONE falling outward at this angle
+                                   // instead of flat (between two claws it reads as a V trough running down into the
+                                   // stem; height kept at the root radius gallery_radius; rim rounded tangent to cone
+                                   // and wall; STEM_TOP_STEEP if the cone reaches the post bottom); "neck" (with
+                                   // top_deg) — the wall narrows by `neck` mm towards the post bottom on one S (trumpet
+                                   // stem; pair with shank.cathedral.merge.inset >= neck). Absent = v7 flat top.
   },
   // shank.cathedral.merge (v5, needs shank.surface "fair" + head.gallery_height, no hidden halo; else
   // SHANK_MERGE_UNSUPPORTED): {"inset": 0.04, "rise": 0.7, "flare_exp": 2.0, "flare_top": 0.6, "lip": 0.9,
@@ -184,6 +190,13 @@ bearing bite (measured on the inner face whatever the section depth), `head.pron
   and turns upright into the stem on one arc (radius ≥ 0.6 × section depth) just under the girdle — the Tiffany V
   basket: straight claws fanning out of a narrow base along the pavilion. `rise_deg` must be below the root→stem chord
   angle (`PRONG_RISE_LINE` otherwise). Default `"curve"` = the Hermite rise above.
+- **path.rise `"spine"`** (ring-03 v8, tall Tiffany head): ONE continuous arc from the root to the stem start — no
+  straight run, no knee. The tangent leaves the root at `rise_deg` and its elevation grows to the stem direction as
+  smootherstep(u^bias) along the arc (zero curvature at both ends: G2 into the root and the straight stem); `bias` is
+  solved so the arc ends exactly at the stem start (bias > 1 gathers the curvature towards the top). `rise_deg` must lie
+  below the root→stem chord (`PRONG_SPINE_ANGLE`); a spine tighter than 0.6 × the section depth is refused
+  (`PRONG_SPINE_TIGHT`). The claw's length comes from the setting height: raise the stone (`head.culet_clearance`)
+  and lower the stem floor below the culet for long, gently curved claws.
 - **root_flare** `{width, depth, length}` (needs `surface: fair` and a collar gallery): width and depth grow by
   (1 − y/length)³ × the amounts as the claw comes down to the collar top (y = height above it): a G2 fillet-like flare
   into the collar (true OCCT fillets on the FINAL body failed at every radius tried; v5 `root_fillet` fillets collar + claws before the body boolean). Keep the

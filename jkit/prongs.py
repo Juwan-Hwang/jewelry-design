@@ -154,6 +154,58 @@ def _arc(X, d1, d2, rb, n=14):
     return C + rb * np.stack([np.cos(ang), np.sin(ang)], 1), A, B
 
 
+def _smoother(x):
+    x = np.clip(x, 0, 1)
+    return x ** 3 * (x * (6 * x - 15) + 10)
+
+
+SPINE_SAMPLES = 2001
+
+
+def spine(r0, Vp, th0, d_end, n=64):
+    """Curved claw spine from r0 (leaving at elevation th0, rad) to Vp (arriving along unit d_end): the tangent's
+    elevation runs th0 -> th_end along the arc as smootherstep(u ** bias) (zero curvature at both ends: G2 to the
+    stem); bias is solved by bisection so that the arc's chord points at Vp, then the arc is scaled to end there.
+    -> (n x 2 points, bias). bias > 1: the curvature gathers towards the top (straighter lower claw)."""
+    th1 = math.atan2(d_end[1], d_end[0])
+    ch = Vp - r0
+    a_ch = math.atan2(ch[1], ch[0])
+    if not (min(th0, th1) + 1e-3 < a_ch < max(th0, th1) - 1e-3):
+        raise ProfileError("PRONG_SPINE_ANGLE", f"the root->stem chord ({math.degrees(a_ch):.1f} deg) must lie between "
+                           f"rise_deg ({math.degrees(th0):.1f}) and the stem direction ({math.degrees(th1):.1f})",
+                           "lower prongs.profile.path.rise_deg (or move the gallery / head.gallery_drop)")
+    u = np.linspace(0.0, 1.0, SPINE_SAMPLES)
+
+    def tangents(b):
+        th = th0 + (th1 - th0) * _smoother(u ** b)
+        return np.stack([np.cos(th), np.sin(th)], 1)
+
+    def chord_angle(b):
+        t = tangents(b)
+        v = (0.5 * (t[1:] + t[:-1]) * np.diff(u)[:, None]).sum(0)
+        return math.atan2(v[1], v[0])
+
+    sgn = 1.0 if th1 > th0 else -1.0  # larger bias keeps the tangent near th0 longer
+    lo, hi = math.log(0.05), math.log(20.0)
+    if not (sgn * (chord_angle(math.exp(hi)) - a_ch) < 0 < sgn * (chord_angle(math.exp(lo)) - a_ch)):
+        raise ProfileError("PRONG_SPINE_ANGLE", "no spine from rise_deg reaches the stem start",
+                           "move prongs.profile.path.rise_deg towards the root->stem chord")
+    for _ in range(60):
+        mid = 0.5 * (lo + hi)
+        if sgn * (chord_angle(math.exp(mid)) - a_ch) > 0:
+            lo = mid
+        else:
+            hi = mid
+    b = math.exp(0.5 * (lo + hi))
+    t = tangents(b)
+    cum = np.vstack([[0.0, 0.0], np.cumsum(0.5 * (t[1:] + t[:-1]) * np.diff(u)[:, None], axis=0)])
+    L = float(np.linalg.norm(ch) / np.linalg.norm(cum[-1]))
+    pts = r0 + L * cum
+    pts += np.outer(u, Vp - pts[-1])  # absorb the bisection residue (< 1e-9 mm)
+    idx = np.unique(np.round(np.linspace(0, SPINE_SAMPLES - 1, n)).astype(int))
+    return pts[idx], b
+
+
 class Centreline:
     """Dense 2D polyline (rho, z) with arc length and named marks; widths/depths are functions of arc length."""
 
@@ -241,7 +293,22 @@ def centreline(H, P, root, rise_dir, stem_r, z_v, w_claw, via=(), stem_only_to=N
     Vp = np.array([stem_r - math.tan(sp) * (H.gb - z_v), z_v])
     C = Centreline()
     knots = [np.asarray(root, float)] + [np.asarray(v, float) for v in via] + [Vp]
-    if pa.get("rise") == "line" and not via and np.linalg.norm(Vp - knots[0]) >= 0.05:
+    if pa.get("rise") == "spine" and not via and np.linalg.norm(Vp - knots[0]) >= 0.05:
+        # curved spine (Tiffany Setting, v8): ONE continuous arc from the root to the stem start, no straight run and
+        # no knee: the claw leaves the root at rise_deg and steepens gradually to the stem direction; its curvature is
+        # zero at both ends (G2 into the straight stem) and its distribution along the claw is solved so that the arc
+        # ends exactly at the stem start
+        need = 0.6 * max(P["taper"]["base_d"] or w_claw, w_claw) * (1.0 if P["cross_section"]["shape"] == "round"
+                                                                    else P["cross_section"]["aspect"])
+        seg, bias = spine(np.asarray(root, float), Vp, math.radians(pa["rise_deg"]), d1)
+        if _min_radius(seg) < need:
+            raise ProfileError("PRONG_SPINE_TIGHT", f"the spine bends tighter than {need:.2f} mm (the claw would fold)",
+                               "raise prongs.profile.path.rise_deg towards the root->stem chord, or move the gallery")
+        C.add(seg)
+        C.mark_here("stem_start")
+        C.rise_deg_effective = pa["rise_deg"]
+        C.spine_bias = bias
+    elif pa.get("rise") == "line" and not via and np.linalg.norm(Vp - knots[0]) >= 0.05:
         # straight rise (Tiffany): a straight line from the root along rise_deg, turning into the stem on one arc
         # (radius >= 0.6 x the section depth); fair claws smooth the joins to G2
         r0 = np.asarray(root, float)
