@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-**A jewelry CAD toolchain built for AI, plus my own ring designs.** One `design.json` in; workshop-ready STEP / STL /
+**jkit is a jewelry CAD toolchain built for AI.** One `design.json` in; workshop-ready STEP / STL /
 drawing PDF / renders out. Every piece must first pass a **deterministic manufacturing gate** (wall thickness, prongs,
 openings, stone seats, ring size… all measured on the built geometry) before it can be delivered.
 
@@ -12,15 +12,17 @@ openings, stone seats, ring size… all measured on the built geometry) before i
   <img src="designs/ring-01-solitaire/out/renders/hero.png" width="32%" alt="ring-01 solitaire, 18K white gold">
 </p>
 
-## Designs
+## Examples
 
-| Design | Style | Metal | Size | Gate | Metal weight |
+Three example rings built and gated end to end with jkit; they double as its regression tests.
+
+| Example | Style | Metal | Size | Gate | Metal weight |
 |---|---|---|---|---|---|
 | [ring-03-six-claw](designs/ring-03-six-claw) | High six-prong setting; prongs flow into a slim fluted post; low shoulders | Pt950 | HK 12 | 207/207 pass | 4.91 g |
 | [ring-02-cathedral-halo](designs/ring-02-cathedral-halo) | Cathedral shoulders + hidden halo + pavé | Pt950 | HK 12 | 296/296 pass | 6.33 g |
 | [ring-01-solitaire](designs/ring-01-solitaire) | Classic solitaire | 18K white gold | HK 12 | 55/55 pass | 3.27 g |
 
-Each design directory holds `design.json` (the single source of truth), `gate.json` (gate result and fingerprint) and
+Each example directory holds `design.json` (the single source of truth), `gate.json` (gate result and fingerprint) and
 `out/` (`metal.step`, STL, `preview.glb`, `drawing.pdf` with stone schedule, `renders/`, `report.json`). The iteration
 history of ring-03, with an honest version-by-version comparison against the reference piece, is in
 [docs/design-log-ring-03.md](docs/design-log-ring-03.md).
@@ -92,4 +94,4 @@ tests/  scripts/  .github/workflows/   tests, pre-commit, CI (full build + gate 
 
 Every borrowed piece of code, data, rule and threshold is cited with its source and license in
 [CREDITS.md](CREDITS.md) (MIT/Apache copied with notice; GPL/LGPL/non-commercial studied only and reimplemented).
-Code and designs in this repository © 2026 Juwan-Hwang, all rights reserved; third-party content under its own license.
+Code and examples in this repository © 2026 Juwan-Hwang, all rights reserved; third-party content under its own license.

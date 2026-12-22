@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文**
 
-**为 AI 设计的珠宝 CAD 工具链 + 我自己的戒指设计。** 一个 `design.json` 进，工坊可用的 STEP / STL / 图纸 PDF / 渲染图出；
+**jkit：为 AI 设计的珠宝 CAD 工具链。** 一个 `design.json` 进，工坊可用的 STEP / STL / 图纸 PDF / 渲染图出；
 每件作品都要先过一道**确定性制造闸门**（壁厚、镶爪、开孔、石位、圈号……全部在实测几何上测量），过了才能交付。
 
 *AI-first jewelry CAD: one JSON spec in, workshop-ready STEP/STL/drawing/renders out, gated by deterministic,
@@ -14,15 +14,17 @@ source-cited manufacturing checks measured on the built geometry.*
   <img src="designs/ring-01-solitaire/out/renders/hero.png" width="32%" alt="ring-01 单钻 18K 白金">
 </p>
 
-## 作品 Designs
+## 示例
 
-| 设计 | 款式 | 金属 | 圈号 | 闸门 | 金重 |
+三枚用 jkit 从规格到闸门全流程做出的示例戒指，同时也是工具的回归测试。
+
+| 示例 | 款式 | 金属 | 圈号 | 闸门 | 金重 |
 |---|---|---|---|---|---|
 | [ring-03-six-claw](designs/ring-03-six-claw) | 六爪高镶，爪延伸成带槽细柱，低肩 | Pt950 | 港码 12 | 207/207 通过 | 4.91 g |
 | [ring-02-cathedral-halo](designs/ring-02-cathedral-halo) | 教堂肩 + 隐形光环 + 密钉 | Pt950 | 港码 12 | 296/296 通过 | 6.33 g |
 | [ring-01-solitaire](designs/ring-01-solitaire) | 经典单钻 | 18K 白金 | 港码 12 | 55/55 通过 | 3.27 g |
 
-每个设计目录下：`design.json`（唯一真源）、`gate.json`（闸门结果与指纹）、`out/`（`metal.step`、STL、`preview.glb`、
+每个示例目录下：`design.json`（唯一真源）、`gate.json`（闸门结果与指纹）、`out/`（`metal.step`、STL、`preview.glb`、
 `drawing.pdf` 含石表、`renders/`、`report.json`）。ring-03 的迭代过程与和参考款的逐版诚实对比见
 [docs/design-log-ring-03.md](docs/design-log-ring-03.md)。
 
@@ -86,4 +88,4 @@ tests/  scripts/  .github/workflows/   测试、pre-commit、CI（每次推送�
 ## 致谢与许可
 
 借用的代码、数据、规则与阈值都在 [CREDITS.md](CREDITS.md) 注明出处和许可（MIT/Apache 带声明复制；GPL/LGPL/非商用仅参考、
-自行重写）。本仓库代码与设计 © 2026 Juwan-Hwang，保留所有权利；第三方内容遵循各自许可。
+自行重写）。本仓库代码与示例 © 2026 Juwan-Hwang，保留所有权利；第三方内容遵循各自许可。
