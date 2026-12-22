@@ -30,8 +30,10 @@ history of ring-03, with an honest version-by-version comparison against the ref
 
 ## Why jkit
 
-- **Built for AI**: headless, text in, exactly one JSON object out, reproducible. Any model (Claude, GPT, DeepSeek,
-  Qwen, local Ollama…) works through the same tool table, and none of them can bypass the gate. Principles in
+- **Built for AI, with a workbench for people**: every tool runs headless (text in, exactly one JSON object out,
+  reproducible), so any model (Claude, GPT, DeepSeek,
+  Qwen, local Ollama…) works through the same tool table and none of them can bypass the gate. People use the
+  `jkit serve` workbench: rotate the 3D model, click or lasso a spot and write what to change; the note goes to the agent. Principles in
   [PHILOSOPHY.md](PHILOSOPHY.md); the manual for models is [AGENTS.md](AGENTS.md).
 - **A gate, not taste**: `jkit gate` measures the **built geometry** (ray casting, ~10 s). Thresholds live only in
   [`rules/gate.json`](rules/gate.json), each with a source URL, locked by `rules/gate.lock`; every change must be logged

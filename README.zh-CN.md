@@ -30,8 +30,9 @@ source-cited manufacturing checks measured on the built geometry.*
 
 ## 为什么是 jkit
 
-- **给 AI 用的**：无界面、文本进、一个 JSON 出、可复现。任何模型（Claude、GPT、DeepSeek、Qwen、本地 Ollama……）
-  都通过同一张工具表操作，且都绕不过闸门。原则见 [PHILOSOPHY.md](PHILOSOPHY.md)，模型手册见 [AGENTS.md](AGENTS.md)。
+- **为 AI 设计，也给人留了工作台**：所有工具都能无界面运行（文本进、一个 JSON 出、可复现），任何模型（Claude、GPT、DeepSeek、Qwen、本地 Ollama……）
+  都通过同一张工具表操作，且都绕不过闸门。人用 `jkit serve`
+  工作台：旋转 3D 模型，点选或圈选某处写下要改什么，批注直接交给 agent 修改。原则见 [PHILOSOPHY.md](PHILOSOPHY.md)，模型手册见 [AGENTS.md](AGENTS.md)。
 - **闸门而不是审美判断**：`jkit gate` 在**构建出的几何**上量（射线法，约 10 秒），阈值只在
   [`rules/gate.json`](rules/gate.json)，每条附出处 URL，由 `rules/gate.lock` 锁定，改动必须写进变更记录
   （[docs/gate.md](docs/gate.md)）。不通过就不能 commit 设计、不能打 tag。
